@@ -122,14 +122,14 @@ let taskRows=[],taskSources=[],taskTraitMap=[],taskTraitOntology=[],currentTaskI
 const escHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function loadTaskDB(){try{const [a,b,c]=await Promise.all([fetch("data/task_keywords.csv"),fetch("data/task_sources.csv"),fetch("data/task_trait_hypotheses.csv")]);if(!a.ok||!b.ok||!c.ok)throw Error("HTTP "+a.status+"/"+b.status+"/"+c.status);taskRows=csv(await a.text());taskSources=csv(await b.text());taskTraitMap=csv(await c.text());renderTaskDB();}catch(e){$("taskStatus").textContent="Task DB 연결 실패: "+e.message+" · GitHub Pages 배포 및 data 폴더 확인 필요";}}
 const taskTraitAliases={
-B01:["분석","근거","데이터","논리","객관","analytical","data-driven","logical","evidence"],
-B02:["예방","선제","위험","리스크","예측","proactive","risk-aware","anticipatory"],
-B03:["협업","조율","소통","협의","협력","collaborative","communicative","cooperative"],
-B04:["실행","책임","완수","추진","운영","execution","responsible","persistent","ownership"],
-B05:["꼼꼼","정밀","세밀","정확","표준","품질","detail-oriented","careful","precise","meticulous"],
-B06:["개선","혁신","창의","실험","최적화","innovative","adaptive","creative","improvement"],
-B07:["전체","시스템","통합","구조","공정","systematic","holistic","systems thinking","big-picture"],
-B08:["고객","시장","외부","공급사","이해관계자","customer-oriented","stakeholder","service-minded"]
+B01:["분석","분석적","근거","데이터","논리","논리적","객관","객관적","analytical","data-driven","logical","evidence"],
+B02:["예방","예방적","선제","선제적","위험","리스크","예측","신중","proactive","risk-aware","anticipatory"],
+B03:["협업","조율","소통","의사소통","협의","협력","협동","대인관계","collaborative","communicative","cooperative"],
+B04:["실행","책임","책임감","성실","완수","끈기","추진","주도","운영","execution","responsible","persistent","ownership"],
+B05:["꼼꼼","꼼꼼함","정밀","세밀","정확","정확성","주의깊","표준","품질","체계적","detail-oriented","careful","precise","meticulous"],
+B06:["개선","혁신","혁신적","창의","창의적","실험","최적화","변화","유연","innovative","adaptive","creative","improvement"],
+B07:["전체","큰 그림","시스템","통합","구조","공정","체계적","조직적","systematic","holistic","systems thinking","big-picture"],
+B08:["고객","고객중심","고객 중심","시장","외부","공급사","이해관계자","서비스","customer-oriented","stakeholder","service-minded"]
 };
 function renderTaskClusterBridge(hypotheses){if(!state.rates.length)return '<div class="notice">현재 군집 단서 데이터가 연결되지 않았습니다. cluster_term_rates.csv를 업로드하면 태스크 행동 가설과 N1~N5 군집의 실제 단서 표현을 교차 확인합니다.</div>';const ids=[...new Set(hypotheses.map(x=>x.candidate_trait_id))];const blocks=ids.map(id=>{const aliases=taskTraitAliases[id]||[];const matches=state.rates.filter(r=>aliases.some(a=>String(r.term||"").toLowerCase().includes(a.toLowerCase())));const grouped={};matches.forEach(m=>{(grouped[m.cluster]??=[]).push(m)});const body=Object.keys(grouped).sort().map(c=>'<p><b>'+escHtml(c)+'</b>: '+grouped[c].sort((a,b)=>Number(b.lift)-Number(a.lift)).slice(0,5).map(x=>escHtml(x.term)+' (Lift '+Number(x.lift).toFixed(2)+')').join(' · ')+'</p>').join('');return '<div class="source"><b>'+escHtml((hypotheses.find(x=>x.candidate_trait_id===id)||{}).candidate_trait_name||id)+'</b><p class="hint">실제 군집 단서와 사전 정의된 유사 표현의 문자 기반 교차 결과이며, 심리적 연관성의 통계적 검증은 아닙니다.</p>'+ (body||'<p class="muted">현재 95개 단서와 직접 일치하는 표현이 없습니다.</p>')+'</div>';});return '<h4>Hugging Face 페르소나 군집과의 단서 교차</h4>'+blocks.join('');}
 async function loadTaskTraitOntology(){try{const r=await fetch("data/behavior_trait_ontology.csv");if(!r.ok)throw Error("HTTP "+r.status);taskTraitOntology=csv(await r.text());const box=$("taskTraitOntology");if(box)box.innerHTML=taskTraitOntology.map(t=>'<div class="source"><b>'+escHtml(t.trait_id)+' · '+escHtml(t.trait_name)+'</b><p>'+escHtml(t.definition)+'</p><p><b>태스크 근거:</b> '+escHtml(t.task_level_evidence_basis)+'</p><p><b>인터뷰 검증 질문:</b> '+escHtml(t.interview_question)+'</p><span class="pill">태스크 기반 가설</span></div>').join("");}catch(e){const box=$("taskTraitOntology");if(box)box.textContent="행동 요인 가설 데이터를 불러오지 못했습니다: "+e.message;}}
