@@ -263,7 +263,7 @@ function renderCohort(){
  if(!cohort.length){$("cohortResults").innerHTML='<div class="note">연령 필터 결과가 0건이거나 표본을 불러오지 못했습니다.</div>';return;}
  const stop=new Set(["그리고","또한","대한","위한","있습니다","합니다","하는","통해","관련","경험","업무","분야","경우","the","and","with","from","that","this","have","will"]);
  const docs=cohort.map(r=>[r.occupation,r.professional_persona,r.skills_and_expertise,r.skills_and_expertise_list,r.career_goals_and_ambitions,r.persona,r.education_level,r.bachelors_field].filter(Boolean).join(" "));
- const toks=docs.map(t=>(t.match(/[\\p{Script=Hangul}A-Za-z0-9]{2,}/gu)||[]).map(w=>w.toLowerCase()).filter(w=>!stop.has(w)));
+ const toks=docs.map(t=>(t.match(/[\p{Script=Hangul}A-Za-z0-9]{2,}/gu)||[]).map(w=>w.toLowerCase()).filter(w=>!stop.has(w)));
  const df={};toks.forEach(ts=>[...new Set(ts)].forEach(w=>df[w]=(df[w]||0)+1));
  const vocab=Object.keys(df).filter(w=>df[w]>=2).sort((a,b)=>df[b]-df[a]).slice(0,600);
  const idf=Object.fromEntries(vocab.map(w=>[w,Math.log((cohort.length+1)/(df[w]+1))+1]));
