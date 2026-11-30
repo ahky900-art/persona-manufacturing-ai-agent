@@ -55,6 +55,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;p
 </section>
 <section class="panel" id="jobs"><h2>대기업 직무 온톨로지</h2><p class="sub">기업별 직무소개와 인터뷰를 실제 근거 문장에 연결하고, 업무활동 → 역량 → 페르소나 특성으로 매핑합니다.</p>
 <div class="grid" id="roleCards"></div>
+<h3 style="margin-top:22px">기업별 세부 직무 노드</h3><div id="jobCatalog"></div>
 <h3 style="margin-top:22px">공식 기업 자료 레지스터</h3><div id="sourcesList"></div>
 <div class="note">직무 역량은 회사가 공개한 공식 점수가 아닙니다. 인터뷰 문장에 근거해 분석자가 추출한 키워드이며, 근거 URL·문장·추출일·검토 상태를 함께 저장하는 구조로 관리합니다.</div>
 </section>
@@ -96,6 +97,14 @@ const ROLES={
 "영업·마케팅":["영업","마케팅","고객","시장","브랜드","매출","상품기획","커뮤니케이션"],
 "기획·경영지원":["전략","기획","재무","인사","조직","사업관리","프로젝트","예산"]
 };
+const COMPANY_JOBS=[
+["현대자동차","공정기술","공정·생산기술"],["현대자동차","데이터 사이언티스트·최적화 분석","데이터·AI"],["현대자동차","구매","구매·SCM"],["현대자동차","신차품질","품질·신뢰성"],
+["삼성전자","반도체 공정개발","공정·생산기술"],["삼성전자","소자·회로 R&D","연구개발·설계"],["삼성전자","글로벌 제조·인프라","설비·기계"],
+["SK하이닉스","제조","공정·생산기술"],["SK하이닉스","Tech R&D·소자","연구개발·설계"],["SK하이닉스","Infra","설비·기계"],
+["LG전자","생산기술원·Smart Factory","공정·생산기술"],["LG전자","HW R&D","연구개발·설계"],["LG전자","B2B 영업","영업·마케팅"],
+["포스코그룹","생산기술","공정·생산기술"],["포스코그룹","설비기술","설비·기계"],["포스코그룹","공정기술","데이터·AI"],["포스코그룹","제조AI","데이터·AI"],
+["한화첨단소재","구매·원가","구매·SCM"],["한화첨단소재","생산관리","공정·생산기술"],["한화첨단소재","공정혁신","데이터·AI"],["한화첨단소재","품질·R&D","품질·신뢰성"]
+];
 const SOURCES=[
 {co:"현대자동차",type:"공식 직무소개",url:"https://talent.hyundai.com/team/introduction.hc",desc:"차량시스템·에너지솔루션·로보틱스·기술경영·소재개발"},
 {co:"현대자동차",type:"직무 인터뷰",url:"https://talent.hyundai.com/team/list.hc",desc:"데이터 사이언티스트·플랫폼·마케팅·공정기술·품질"},
@@ -222,6 +231,7 @@ const SOURCES=[
 const $=id=>document.getElementById(id);
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active");}));
 $("roleCards").innerHTML=Object.entries(ROLES).map(([k,v])=>'<div class="card"><b>'+k+'</b><p>'+v.map(x=>'<span class="tag">'+x+'</span>').join("")+'</p></div>').join("");
+$("jobCatalog").innerHTML='<div style="overflow:auto"><table><thead><tr><th>기업</th><th>세부 직무</th><th>온톨로지 분류</th></tr></thead><tbody>'+COMPANY_JOBS.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td></tr>').join("")+'</tbody></table></div>';
 $("sourcesList").innerHTML=SOURCES.map(s=>'<div class="source"><div><b>'+s.co+' · '+s.type+'</b><div class="small">'+s.desc+'</div></div><a href="'+s.url+'" target="_blank" rel="noopener">공식 자료 열기 ↗</a></div>').join("");
 $("sourceFoot").innerHTML=SOURCES.map(s=>'<div class="source"><span>'+s.co+' · '+s.type+'</span><a href="'+s.url+'" target="_blank" rel="noopener">열기 ↗</a></div>').join("");
 const questions=[
@@ -240,7 +250,7 @@ const PROFILES={
 "공정·생산기술":[2,2,3,2,2,3,2,1],"설비·기계":[3,1,3,3,1,3,2,1],"연구개발·설계":[3,3,1,3,2,2,3,1],"품질·신뢰성":[3,3,2,3,2,2,2,2],"구매·SCM":[2,2,2,2,3,2,2,3],"데이터·AI":[3,3,1,2,2,2,3,1],"영업·마케팅":[2,2,1,1,3,3,2,3],"기획·경영지원":[2,2,1,2,3,2,2,3]
 };
 const PERSONA={"공정·생산기술":"현장 문제해결형","설비·기계":"실행·기술탐구형","연구개발·설계":"분석·탐구형","품질·신뢰성":"정밀 검증형","구매·SCM":"협상·조율형","데이터·AI":"데이터 분석형","영업·마케팅":"시장·고객 이해형","기획·경영지원":"전략·조정형"};
-$("survey").addEventListener("submit",e=>{e.preventDefault();const a=questions.map((q,i)=>Number(document.querySelector('input[name="q'+i+'"]:checked').value));const interests=[...$("interestOptions").querySelectorAll("input:checked")].map(x=>x.value);let scores=Object.entries(PROFILES).map(([role,w])=>{let s=w.reduce((v,x,i)=>v+x*a[i],0)/w.reduce((v,x)=>v+x,0);if(interests.includes(role))s+=.45;return [role,s]});scores.sort((x,y)=>y[1]-x[1]);const max=scores[0][1];$("matchResult").innerHTML='<div class="result"><div class="small">진단된 개인 페르소나</div><h2>'+PERSONA[scores[0][0]]+'</h2><p>1순위 추천 직무: <b>'+scores[0][0]+'</b></p>'+scores.map(([r,s])=>'<div><b>'+r+'</b> <span class="small">'+Math.round(s/max*100)+'점 (상대 지수)</span><div class="bar"><span style="width:'+Math.round(s/max*100)+'%"></span></div></div>').join("")+'<p class="small">상대 지수는 설문 응답과 초기 설계 가중치의 비교값이며, 기업별 공식 적합도나 합격 가능성이 아닙니다.</p><b>보완 권장:</b> '+(scores[0][0]==="데이터·AI"?"실제 데이터 분석 프로젝트와 문제 정의 사례를 확보하세요.":scores[0][0]==="공정·생산기술"?"공정 흐름 이해와 현장 문제 개선 사례를 정리하세요.":scores[0][0]==="구매·SCM"?"원가·납기·품질 간 트레이드오프 조정 사례를 정리하세요.":"해당 직무의 실제 업무 산출물과 프로젝트 경험을 구체화하세요.")+'</div>';});
+$("survey").addEventListener("submit",e=>{e.preventDefault();const a=questions.map((q,i)=>Number(document.querySelector('input[name="q'+i+'"]:checked').value));const interests=[...$("interestOptions").querySelectorAll("input:checked")].map(x=>x.value);let scores=Object.entries(PROFILES).map(([role,w])=>{let s=w.reduce((v,x,i)=>v+x*a[i],0)/w.reduce((v,x)=>v+x,0);if(interests.includes(role))s+=.45;return [role,s]});scores.sort((x,y)=>y[1]-x[1]);const max=scores[0][1];const roleScore=Object.fromEntries(scores);const companyRank=COMPANY_JOBS.map(x=>[x[0],x[1],roleScore[x[2]]||0]).sort((a,b)=>b[2]-a[2]).slice(0,5);$("matchResult").innerHTML='<div class="result"><div class="small">진단된 개인 페르소나</div><h2>'+PERSONA[scores[0][0]]+'</h2><p>1순위 추천 직무: <b>'+scores[0][0]+'</b></p>'+scores.map(([r,s])=>'<div><b>'+r+'</b> <span class="small">'+Math.round(s/max*100)+'점 (상대 지수)</span><div class="bar"><span style="width:'+Math.round(s/max*100)+'%"></span></div></div>').join("")+'<h3 style="margin-top:18px">기업별 세부 직무 추천 TOP 5</h3><table><thead><tr><th>기업</th><th>직무</th><th>상대 지수</th></tr></thead><tbody>'+companyRank.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+Math.round(x[2]/max*100)+'</td></tr>').join("")+'</tbody></table>'+'<p class="small">상대 지수는 설문 응답과 초기 설계 가중치의 비교값이며, 기업별 공식 적합도나 합격 가능성이 아닙니다.</p><b>보완 권장:</b> '+(scores[0][0]==="데이터·AI"?"실제 데이터 분석 프로젝트와 문제 정의 사례를 확보하세요.":scores[0][0]==="공정·생산기술"?"공정 흐름 이해와 현장 문제 개선 사례를 정리하세요.":scores[0][0]==="구매·SCM"?"원가·납기·품질 간 트레이드오프 조정 사례를 정리하세요.":"해당 직무의 실제 업무 산출물과 프로젝트 경험을 구체화하세요.")+'</div>';});
 $("survey").addEventListener("reset",()=>{$("matchResult").innerHTML="";});
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 let cohort=[];
