@@ -1,4 +1,8 @@
 source_id,company,source_type,source_title,source_url,source_scope,collection_note
 SRC-MOBIS-01,현대모비스,공식 직무소개,현대모비스 JOBS 직무 소개,https://careers.mobis.com/jobs,"구매/구매개발·생산기술·생산관리·품질·SCM·영업관리·상품기획","공식 직무소개 본문에 공개된 업무를 태스크 단위로 분해"
-SRC-HYUNDAI-01,현대자동차,공식 직무 인터뷰,현대자동차 Team Hyundai 직무 인터뷰,https://talent.hyundai.com/team/list.hc,"구매·생산·품질·영업 등 직무 인터뷰","인터뷰별 원문 페이지 확인 후 업무 태스크로 구조화; 현행 목록 페이지는 개별 인터뷰 링크 탐색 출발점"
-SRC-POSCOFM-01,포스코퓨처엠,공식 직무소개 및 현직자 인터뷰,포스코퓨처엠 직무소개,https://www.poscofuturem.com/recruitment/recruitment.do,"구매·설비기술·설비투자·생산기술·생산관리·MES","직무 소개 문장과 현직자 인터뷰 문장을 각각 태스크 단위로 분해"
+SRC-HYUNDAI-01,현대자동차,공식 직무 인터뷰,현대자동차 Team Hyundai 직무 인터뷰,https://talent.hyundai.com/team/list.hc,"구매·생산·품질·영업 등 직무 인터뷰","인터뷰별 원문 페이지 확인 후 업무 태스크로 구조화; 목록 페이지는 개별 인터뷰 탐색 출발점"
+SRC-POSCOFM-01,포스코퓨처엠,공식 직무소개 및 현직자 인터뷰,포스코퓨처엠 직무소개,https://www.poscofuturem.com/recruitment/recruitment.do,"구매·설비기술·설비투자·생산기술·생산관리·MES","직무 소개 문장과 현직자 인터뷰 문장을 태스크 단위로 분해"
+SRC-LGES-01,LG에너지솔루션,공식 직무소개,생산기술·품질 직무소개,https://www.lgensol.com/kr/career/job-guide-tab2,"생산운영·공정/요소기술·설비기술·품질전략·품질보증","직무 소개에서 확인한 수행 업무를 분리. 현장 행동은 인터뷰로 추가 검증 필요"
+SRC-SEA-01,삼성E&A,공식 직무소개,삼성E&A 직무소개 - 조달·사업관리·설계·시공·QHSE,https://ssa.samsungena.co.kr/kr/careers/talent-development,"조달·사업관리·설계·시공·QHSE","공식 직무소개에 명시된 역할 설명을 태스크 단위로 분해"
+SRC-POSCO-01,포스코,공식 채용 직무소개,2026 하반기 포스코그룹 채용 직무 수행업무,https://poscorecruit.com/,"생산기술·설비기술·공정기술","채용 직무별 수행업무를 기준으로 정리. 공고 시기별 직무명이 바뀔 수 있음"
+SRC-HHI-01,HD현대중공업,공식 직무소개,HD현대중공업 직무소개,https://ex-recruit.hd.com/RECRUIT_HHI/hr/rec/recruit/userhtml/controller/RecruitNowWebController/jobView.hr?company_id=100,"생산관리·설계","공식 직무 소개의 생산·설계 수행업무를 태스크 단위로 분리"
