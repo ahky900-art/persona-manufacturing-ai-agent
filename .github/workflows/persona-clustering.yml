@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "run_persona_age_clustering.py"
+      - "persona-analysis-requirements.txt"
       - ".github/workflows/persona-clustering.yml"
 permissions:
   contents: write
@@ -14,23 +15,24 @@ concurrency:
 jobs:
   cluster:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: "pip"
+          cache-dependency-path: persona-analysis-requirements.txt
       - name: Install analysis dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r persona-analysis-requirements.txt
-      - name: Run pinned age cohort clustering
+      - name: Download, filter, embed and cluster Nemotron records
         env:
           HF_HOME: ${{ runner.temp }}/hf-cache
           OMP_NUM_THREADS: "2"
           OPENBLAS_NUM_THREADS: "2"
-      - run: python run_persona_age_clustering.py --out docs/data --umap-sample 15000 --min-terms 1 --stability
+        run: python run_persona_age_clustering.py --out docs/data --umap-sample 15000 --min-terms 1 --stability
       - name: Commit generated analysis data
         run: |
           git config user.name "github-actions[bot]"
