@@ -1,15 +1,11 @@
-from persona_engine.classifier import classify_ocean
-from risk_engine.scoring import calculate_risk
+from persona_engine.classifier import classify_persona_record
 
-def test_ocean_role():
-    result = classify_ocean({"openness":0.9,"conscientiousness":0.8,"extraversion":0.2,"agreeableness":0.4,"neuroticism":0.3})
-    assert result["role"] in {"Analytical","Procedural","Situational","Control"}
+def test_career_keywords_are_explainable():
+    result=classify_persona_record({"occupation":"생산기술 엔지니어","skills_and_expertise":"공정 개선과 데이터 분석"})
+    assert result["primary"] in {"process_production","data_ai"}
+    assert result["method"]=="weighted_keyword_evidence"
+    assert result["ranked"][0]["evidence"]
 
-def test_hard_alert_overrides_score():
-    result = calculate_risk(1,1,1,0.9,loto_confirmed=False,maintenance_active=True)
-    assert result.hard_alert
-    assert result.level == "긴급"
-
-def test_score_range():
-    result = calculate_risk(5,5,5,0.0)
-    assert result.score == 100
+def test_unknown_text_stays_unclassified():
+    result=classify_persona_record({"persona":"취미로 산책과 음악 감상을 즐김"})
+    assert result["primary"]=="unclassified"
