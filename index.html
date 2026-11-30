@@ -26,7 +26,7 @@
 <div class="panel"><h2>분석 파이프라인</h2>
 <table><tbody><tr><th>원천</th><td>NVIDIA Nemotron-Personas-Korea · 공개 리비전 고정</td></tr><tr><th>연령 필터</th><td>25 ≤ age ≤ 35 · 168,244명</td></tr><tr><th>성격 단서</th><td>기존 95개 성격어 사전 · 인물별 0/1 출현 행렬</td></tr><tr><th>의미 임베딩</th><td>jhgan/ko-sroberta-multitask · 768차원</td></tr><tr><th>가중치</th><td>TF-IDF 가중 평균 임베딩</td></tr><tr><th>군집</th><td>K-means · K=5 · n_init=10 · seed=42</td></tr><tr><th>시각화</th><td>UMAP 2D · n_neighbors=30 · min_dist=0.1 · 표본 최대 15,000</td></tr></tbody></table>
 <p class="hint">연령과 직업은 군집 입력에 포함되지 않습니다. UMAP은 768차원 군집을 2차원으로 투영하는 시각화이며 군집 생성 알고리즘이 아닙니다.</p></div>
-<div class="panel"><h2>실제 분석 결과 연결</h2><p class="muted">첨부 ZIP에는 분석 스크립트와 연령별 집계가 있으며, 군집 결과 CSV·UMAP 좌표는 포함되어 있지 않습니다. 분석 실행 후 결과 파일을 아래에서 업로드하면 그래프와 표가 실제 결과로 채워집니다.</p><div id="dataStatus" class="notice">결과 파일 대기 중 · 임의의 N1~N5 결과는 표시하지 않습니다.</div><h3>분석 지표</h3><div id="metricDetails" class="hint">metrics.json 업로드 시 배정률, 실루엣, 미배정 인원, 표본 수를 표시합니다.</div></div>
+
 </div>
 <div class="grid"><div class="panel"><h2>기업별 인터뷰 행동 근거</h2><div id="companyEvidenceChart"></div></div><div class="panel"><h2>관찰된 행동 성향 차원</h2><div id="traitEvidenceChart"></div></div></div>
 <div class="grid"><div class="panel"><h2>인터뷰에서 관찰된 행동 단서</h2><div id="behaviorSamples"></div></div><div class="panel"><h2>권장 분석 파이프라인</h2><ol><li>공식 인터뷰 원문 확보</li><li>상황·판단·행동·결과 추출</li><li>10개 행동 성향으로 정규화</li><li>25~35세 군집 프로파일과 비교</li><li>개인 응답 기반 직무 적합 가능성·GAP 제시</li></ol><p class="hint">탐색용 참고치이며 채용 판정이 아닙니다.</p></div></div>
