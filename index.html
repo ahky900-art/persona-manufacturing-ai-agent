@@ -105,6 +105,118 @@ const SOURCES=[
 {co:"SK하이닉스",type:"공식 직무소개·인터뷰",url:"https://talent.skhynix.com/hub/ko/job/introduce",desc:"Tech R&D·제조·Infra·Marketing·Staff"},
 {co:"LG전자",type:"공식 채용·직무소개",url:"https://www.lge-recruit.com/",desc:"R&D·기계·전기전자·로봇·생산기술"},
 {co:"LG전자",type:"공식 채용 YouTube",url:"https://www.youtube.com/@lge-careers",desc:"B2B 영업·생산기술·HW R&D·마케팅"},
+{co:"LG Careers",type:"그룹 직무 인터뷰",url:"https://careers.lg.com/detail",desc:"LG전자·LG에너지솔루션·LG CNS 등"},
+{co:"포스코그룹",type:"공식 채용·직무소개",url:"https://www.poscorecruit.com/index.html",desc:"생산기술·설비기술·공정기술·AI·제조AI"},
+{co:"한화첨단소재",type:"공식 Job & Interview",url:"https://hwam.co.kr/kr/careers.do",desc:"구매·원가·생산관리·제품설계·품질·공무·R&D·공정혁신 엔지니어"},
+{co:"한화그룹",type:"한화인 직무 인터뷰",url:"https://www.hanwhacorp.co.kr/hanwha/hrmanagement/lifeathanwha.jsp",desc:"사업장·직무별 현장 인터뷰 콘텐츠"},
+{co:"한화생명",type:"공식 직무 인터뷰",url:"https://www.recruit-hanwhalife.com/",desc:"계리·투자·디지털금융·영업마케팅·경영지원"}
+!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="20대 취준생 페르소나와 대기업 직무 인터뷰 기반 커리어 매칭">
+<title>Career Persona Intelligence</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#15243b;--muted:#64748b;--line:#e1e8f0;--blue:#2459a6;--teal:#149b91;--soft:#edf3fb;--orange:#c56a2d;--shadow:0 8px 26px #2035500b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.58 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#12233d;color:white;padding:26px max(22px,calc((100vw - 1280px)/2)) 22px}
+.eyebrow{color:#a9c6f2;font-size:12px;font-weight:750;letter-spacing:.13em}h1{font-size:clamp(26px,3vw,36px);margin:6px 0}header p{margin:0;color:#d2dced;max-width:850px}
+main{max-width:1280px;margin:22px auto;padding:0 18px 56px}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}nav button,.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:10px 14px;cursor:pointer;font:inherit;font-weight:700}nav button.active,.btn.primary{background:var(--blue);border-color:var(--blue);color:white}
+.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow)}.panel.active{display:block}
+h2{font-size:22px;margin:0 0 5px}h3{font-size:16px;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:15px}.card p{margin:5px 0;color:var(--muted)}.metric{font-size:29px;font-weight:800;letter-spacing:-.03em}.muted{color:var(--muted)}.tag{display:inline-block;background:var(--soft);color:var(--blue);padding:3px 8px;border-radius:30px;font-size:12px;margin:3px 3px 0 0}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}.flow div{padding:13px 10px;border:1px solid var(--line);border-radius:10px;background:#f8fafd;text-align:center;font-weight:700}.flow small{display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:130px;resize:vertical}label{display:block;font-weight:700;margin:12px 0 5px}
+.note{padding:12px 14px;border:1px solid #d7e2f1;background:#f4f8fd;border-radius:9px;color:#35506f;margin:12px 0}.warning{border-color:#f0d7ad;background:#fff8ed;color:#87541b}
+.result{padding:14px;background:#f6f8fb;border:1px solid var(--line);border-radius:10px;margin-top:14px}.bar{height:9px;border-radius:9px;background:#e8edf4;overflow:hidden;margin:6px 0 12px}.bar span{display:block;height:100%;background:var(--teal)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f6f8fb}
+.source{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.source a{color:var(--blue);font-weight:700;text-decoration:none}.source a:hover{text-decoration:underline}
+.question{padding:12px 0;border-bottom:1px solid var(--line)}.scale{display:flex;gap:10px;align-items:center;margin-top:7px}.scale label{margin:0;font-weight:400;display:flex;align-items:center;gap:4px}.scale input{width:auto}
+.small{font-size:12px;color:var(--muted)}.hide{display:none!important}
+@media(max-width:760px){.row{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.panel{padding:15px}.source{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body>
+<header><div class="eyebrow">CAREER PERSONA INTELLIGENCE</div><h1>나의 페르소나로 찾는 대기업 직무</h1><p>Nemotron 20대 합성 페르소나 · 대기업 공식 직무 인터뷰 · 개인별 역량 진단과 직무 매칭</p></header>
+<main>
+<div class="topline"><span>취준생 자기이해·직무 탐색 연구용 대시보드</span><span>산재·안전 분석 모듈 제외 · v2.0 Career Edition</span></div>
+<nav>
+<button class="active" data-tab="overview">전체 구조</button><button data-tab="cohort">20대 페르소나</button><button data-tab="jobs">기업·직무 온톨로지</button><button data-tab="diagnosis">개인 진단</button><button data-tab="interviews">직무 인터뷰 수집</button><button data-tab="method">검증·출처</button>
+</nav>
+<section class="panel active" id="overview"><h2>Career Persona Intelligence</h2><p class="sub">취준생의 특성과 실제 기업 직무의 요구 역량을 근거 중심으로 연결합니다.</p>
+<div class="grid">
+<div class="card"><div class="muted">원천 데이터</div><div class="metric">1,000,000</div><div class="small">Nemotron-Personas-Korea · train</div></div>
+<div class="card"><div class="muted">연령 필터</div><div class="metric">20–29</div><div class="small">age 필드 서버 측 필터링</div></div>
+<div class="card"><div class="muted">기업 공식 소스</div><div class="metric">4+</div><div class="small">삼성 · 현대차 · SK하이닉스 · LG</div></div>
+<div class="card"><div class="muted">직무 대분류</div><div class="metric">8</div><div class="small">초기 역량 온톨로지</div></div>
+</div>
+<h3 style="margin-top:22px">분석 파이프라인</h3>
+<div class="flow"><div>① 원천 데이터<small>100만 레코드</small></div><div>② 20대 필터<small>age 20~29</small></div><div>③ 페르소나 군집<small>성격·행동·직무 맥락</small></div><div>④ 기업 직무 온톨로지<small>인터뷰 근거 키워드</small></div><div>⑤ 개인 매칭<small>설문·강점·역량 갭</small></div></div>
+<div class="note">핵심 설계 원칙: 합성 페르소나의 집단 패턴과 실제 개인의 자기보고 응답은 별도 데이터로 관리합니다. 합성 데이터만으로 개인을 진단하거나 채용 합격 가능성을 예측하지 않습니다.</div>
+<h3>운영 단계</h3><div class="grid">
+<div class="card"><b>데이터 진단</b><p>20대 연령 코호트의 직무 관련 문장과 특성을 탐색합니다.</p></div>
+<div class="card"><b>기업 직무 분석</b><p>공식 홈페이지·현직자 인터뷰·채용 YouTube의 실제 발언을 역량 노드에 연결합니다.</p></div>
+<div class="card"><b>개인별 추천</b><p>개인 설문 결과와 직무 요구 역량을 비교하고 추천 이유와 보완점을 제시합니다.</p></div>
+</div></section>
+<section class="panel" id="cohort"><h2>20대 페르소나 데이터</h2><p class="sub">원본 100만 레코드에 연령 조건을 직접 적용합니다. 분석 표본과 전체 필터 일치 건수를 구분해 표시합니다.</p>
+<div class="note">데이터 원천: <a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea" target="_blank" rel="noopener">NVIDIA Nemotron-Personas-Korea</a>. 26개 필드 중 age는 정수형입니다. 직무 분석에는 occupation, professional_persona, skills, career_goals, education 관련 필드만 사용합니다.</div>
+<div class="row"><div><label>분석 표본 수</label><select id="sampleN"><option>200</option><option selected>500</option><option>1000</option></select></div><div><label>연령 범위</label><input value="20~29세" disabled></div></div>
+<div class="btnrow"><button class="btn primary" id="loadCohort">20대 페르소나 조회</button><span id="cohortStatus" class="small">아직 조회하지 않았습니다.</span></div>
+<div class="grid"><div class="card"><div class="muted">20대 전체 필터 일치</div><div class="metric" id="cohortTotal">—</div><div class="small">HF Dataset Viewer 반환값</div></div><div class="card"><div class="muted">현재 분석 표본</div><div class="metric" id="cohortSample">—</div><div class="small">무작위 offset 표본</div></div><div class="card"><div class="muted">필터 상태</div><div class="metric" id="cohortPartial">대기</div><div class="small">partial 여부 확인</div></div></div>
+<div id="cohortResults"></div>
+<div class="small">주의: 이 화면의 직무성향은 직무 관련 문장에 대한 키워드 탐색 태그입니다. 통계적 군집(K-means/HDBSCAN) 결과로 오인하지 않도록 별도 검증 단계가 필요합니다.</div>
+</section>
+<section class="panel" id="jobs"><h2>대기업 직무 온톨로지</h2><p class="sub">기업별 직무소개와 인터뷰를 실제 근거 문장에 연결하고, 업무활동 → 역량 → 페르소나 특성으로 매핑합니다.</p>
+<div class="grid" id="roleCards"></div>
+<h3 style="margin-top:22px">공식 기업 자료 레지스터</h3><div id="sourcesList"></div>
+<div class="note">직무 역량은 회사가 공개한 공식 점수가 아닙니다. 인터뷰 문장에 근거해 분석자가 추출한 키워드이며, 근거 URL·문장·추출일·검토 상태를 함께 저장하는 구조로 관리합니다.</div>
+</section>
+<section class="panel" id="diagnosis"><h2>개인별 페르소나 진단</h2><p class="sub">질문 응답을 통해 개인의 업무 선호와 강점 패턴을 찾고, 직무 요구 역량과 비교합니다.</p>
+<div class="note">응답은 이 브라우저 안에서만 계산합니다. 서버에 저장하지 않습니다. 성격검사나 채용 합격 예측이 아닌 직무 탐색용 자기보고 도구입니다.</div>
+<form id="survey">
+<div id="questions"></div>
+<label>관심 직무 분야 (복수 선택)</label><div class="grid" id="interestOptions"></div>
+<label>전공·프로젝트·업무 경험 (선택)</label><textarea id="experience" placeholder="예: 산업공학, 생산 데이터 분석 프로젝트, 공정 개선 경험"></textarea>
+<div class="btnrow"><button class="btn primary" type="submit">나의 페르소나와 직무 매칭</button><button class="btn" type="reset">초기화</button></div></form>
+<div id="matchResult"></div>
+</section>
+<section class="panel" id="interviews"><h2>대기업 직무 인터뷰 수집</h2><p class="sub">공식 홈페이지와 기업 공식 YouTube 채널을 우선 수집합니다. 검색 결과의 채널 소유 여부를 확인한 후 근거 데이터로 승인합니다.</p>
+<div class="row"><div><label>기업</label><select id="company"><option>현대자동차</option><option>삼성전자</option><option>SK하이닉스</option><option>LG전자</option></select></div><div><label>직무 키워드</label><input id="jobKeyword" placeholder="예: 구매, 공정기술, 품질, R&D"></div></div>
+<div class="btnrow"><button class="btn primary" id="searchYoutube">YouTube 직무 영상 검색</button><span id="ytStatus" class="small">YouTube Data API 키가 서버에 설정되어야 검색됩니다.</span></div><div id="ytResults"></div>
+<h3 style="margin-top:22px">인터뷰 발언·자막 분석</h3><p class="small">YouTube Data API는 검색·제목·설명·채널 메타데이터를 제공하지만, 임의의 영상 자막/대본을 자동으로 내려받는 API는 아닙니다. 영상에서 확보한 자막 또는 홈페이지 인터뷰 본문을 붙여넣어 분석합니다.</p>
+<label>인터뷰 원문 / 자막</label><textarea id="transcript" placeholder="현직자의 실제 발언이나 공식 직무소개 문장을 붙여넣으세요."></textarea>
+<div class="btnrow"><button class="btn primary" id="analyzeText">Gemini 키워드·역량 분석</button><span id="geminiStatus" class="small">Gemini API 키가 서버에 설정되어야 의미 기반 분석을 수행합니다.</span></div><div id="analysisResult"></div>
+</section>
+<section class="panel" id="method"><h2>검증 기준과 출처</h2><div class="grid">
+<div class="card"><b>데이터 적합성</b><p>연령 필터의 전체 건수, 누락·중복, 표본 추출 편향을 확인합니다.</p></div>
+<div class="card"><b>군집 타당성</b><p>텍스트 임베딩 + K-means/HDBSCAN, 실루엣 점수, 군집 안정성, 전문가 해석을 검증합니다.</p></div>
+<div class="card"><b>직무 온톨로지</b><p>각 역량 노드에 기업·직무·URL·근거 문장·검토 상태를 부여합니다.</p></div>
+<div class="card"><b>개인 매칭</b><p>설문 신뢰도, 응답 일관성, 직무 전문가 평가와의 일치도를 확인합니다.</p></div>
+</div>
+<h3 style="margin-top:20px">해석상 한계</h3><ul><li>Nemotron은 실제 취준생 패널이 아니라 인구통계 분포를 반영한 합성 데이터입니다.</li><li>20대 코호트의 성격·행동 분포가 실제 지원자의 성격 분포를 대표한다고 단정할 수 없습니다.</li><li>개인 설문 결과는 자기보고이며, 실제 수행 역량은 프로젝트·경험·면접 근거로 별도 확인해야 합니다.</li><li>기업별 요구 역량 점수는 공식 수치가 아닌 분석자 추정치입니다.</li><li>채용 추천은 지원 여부를 결정하는 단독 근거로 사용하지 않습니다.</li></ul>
+<h3>원천·공식 자료</h3><div id="sourceFoot"></div>
+</section>
+<footer class="small" style="padding:18px 2px">Career Persona Intelligence · Research MVP · 개인정보 최소수집 · No hiring probability prediction</footer>
+</main>
+<script>
+const ROLES={
+"공정·생산기술":["공정","생산","양산","설비조건","라인","제조","공정개선","수율","작업편성"],
+"설비·기계":["설비","기계","보전","정비","유지보수","기구","고장","장비"],
+"연구개발·설계":["연구","개발","설계","실험","검증","소재","회로","제품"],
+"품질·신뢰성":["품질","검사","평가","신뢰성","불량","클레임","원인분석"],
+"구매·SCM":["구매","조달","원가","협력사","공급망","물류","재고","협상"],
+"데이터·AI":["데이터","분석","AI","인공지능","최적화","알고리즘","통계","자동화"],
+"영업·마케팅":["영업","마케팅","고객","시장","브랜드","매출","상품기획","커뮤니케이션"],
+"기획·경영지원":["전략","기획","재무","인사","조직","사업관리","프로젝트","예산"]
+};
+const SOURCES=[
+{co:"현대자동차",type:"공식 직무소개",url:"https://talent.hyundai.com/team/introduction.hc",desc:"차량시스템·에너지솔루션·로보틱스·기술경영·소재개발"},
+{co:"현대자동차",type:"직무 인터뷰",url:"https://talent.hyundai.com/team/list.hc",desc:"데이터 사이언티스트·플랫폼·마케팅·공정기술·품질"},
+{co:"현대자동차",type:"공식 채용 YouTube",url:"https://www.youtube.com/@recruit_hyundai",desc:"Team Hyundai 직무인터뷰·R&D·구매"},
+{co:"삼성전자",type:"공식 직무소개",url:"https://www.samsung.com/sec/about-us/careers/job-fields/kr/",desc:"연구개발·설계·소자개발 등"},
+{co:"삼성 커리어스",type:"영상 직무 콘텐츠",url:"https://www.samsungcareers.com/insight/story",desc:"DX·DS 사업부 및 직무로그"},
+{co:"SK하이닉스",type:"공식 직무소개·인터뷰",url:"https://talent.skhynix.com/hub/ko/job/introduce",desc:"Tech R&D·제조·Infra·Marketing·Staff"},
+{co:"LG전자",type:"공식 채용·직무소개",url:"https://www.lge-recruit.com/",desc:"R&D·기계·전기전자·로봇·생산기술"},
+{co:"LG전자",type:"공식 채용 YouTube",url:"https://www.youtube.com/@lge-careers",desc:"B2B 영업·생산기술·HW R&D·마케팅"},
 {co:"LG Careers",type:"그룹 직무 인터뷰",url:"https://careers.lg.com/detail",desc:"LG전자·LG에너지솔루션·LG CNS 등"}
 };
 const $=id=>document.getElementById(id);
