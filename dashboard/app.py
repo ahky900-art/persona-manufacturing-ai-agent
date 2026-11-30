@@ -45,6 +45,10 @@ SOURCES = [
 ("LG전자","공식 직무·채용","https://www.lge-recruit.com/","R&D·기계·전기전자·로봇·생산기술"),
 ("LG전자","공식 채용 YouTube","https://www.youtube.com/@lge-careers","B2B 영업·생산기술·HW R&D·마케팅"),
 ("LG Careers","그룹 직무 인터뷰","https://careers.lg.com/detail","LG전자·LG에너지솔루션·LG CNS 등"),
+("포스코그룹","공식 채용·직무소개","https://www.poscorecruit.com/index.html","생산기술·설비기술·공정기술·AI·제조AI"),
+("한화첨단소재","공식 Job & Interview","https://hwam.co.kr/kr/careers.do","구매·원가·생산관리·제품설계·품질·공무·R&D"),
+("한화그룹","한화인 직무 인터뷰","https://www.hanwhacorp.co.kr/hanwha/hrmanagement/lifeathanwha.jsp","사업장·직무별 현장 인터뷰"),
+("한화생명","공식 직무 인터뷰","https://www.recruit-hanwhalife.com/","계리·투자·디지털금융·영업마케팅·경영지원"),
 ]
 def text_of(row):
     return " ".join(str(row.get(k,"")) for k in ["occupation","professional_persona","skills_and_expertise","skills_and_expertise_list","career_goals_and_ambitions","persona","detailed_persona"])
