@@ -1,450 +1,160 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Persona 기반 제조업 사고 포커스 및 산업설비 위험경로 탐색 대시보드"><title>Persona Manufacturing AI Safety Agent</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="20대 취준생 페르소나와 대기업 직무 인터뷰 기반 커리어 매칭 플랫폼">
+<title>Career Persona Intelligence</title>
 <style>
-:root{--bg:#f4f6fa;--panel:#fff;--ink:#182230;--muted:#637083;--line:#dce2ea;--blue:#2257a5;--blue2:#eaf1fc;--red:#b42318;--amber:#9a6700;--green:#087443;--shadow:0 4px 18px #172b4d0c}
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#182230;--muted:#637083;--line:#dce2ea;--blue:#2257a5;--blue2:#eaf1fc;--teal:#168f88;--amber:#a66a16;--shadow:0 4px 18px #172b4d0c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:#12233d;color:white;padding:26px max(22px,calc((100vw - 1200px)/2)) 22px}header .eyebrow{font-size:12px;letter-spacing:.12em;color:#a9c6f2;font-weight:700}h1{margin:7px 0;font-size:clamp(24px,3vw,34px)}header p{margin:4px 0;color:#d2dced;max-width:850px}
-main{max-width:1200px;margin:24px auto;padding:0 18px 60px}.notice{background:#fff7e6;border:1px solid #f0d79a;border-radius:10px;padding:12px 15px;color:#684900;margin-bottom:18px}
-nav{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}nav button,nav a,.btn{border:1px solid var(--line);background:white;color:var(--ink);border-radius:8px;padding:9px 13px;cursor:pointer;font-weight:650}nav button.active,.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}
-section.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:22px;box-shadow:var(--shadow)}section.panel.active{display:block}section.panel:target{display:block;scroll-margin-top:18px}nav a{display:inline-block;text-decoration:none}
+header{background:#12233d;color:white;padding:26px max(22px,calc((100vw - 1250px)/2)) 22px}header .eyebrow{font-size:12px;letter-spacing:.12em;color:#a9c6f2;font-weight:700}h1{margin:7px 0;font-size:clamp(24px,3vw,34px)}header p{margin:4px 0;color:#d2dced;max-width:900px}
+main{max-width:1250px;margin:24px auto;padding:0 18px 60px}.notice{background:#fff7e6;border:1px solid #f0d79a;border-radius:10px;padding:12px 15px;color:#684900;margin-bottom:18px}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}nav button,.btn{border:1px solid var(--line);background:white;color:var(--ink);border-radius:8px;padding:9px 13px;cursor:pointer;font-weight:650}nav button.active,.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}
+section.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:22px;box-shadow:var(--shadow)}section.panel.active{display:block}
 h2{font-size:22px;margin:0 0 6px}h3{font-size:16px;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:10px;padding:14px;background:white}.card p{margin:6px 0;color:var(--muted)}.kpi{font-size:28px;font-weight:750}.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--blue2);color:var(--blue);font-size:12px;margin:3px 3px 0 0}
-label{display:block;font-weight:650;margin:12px 0 5px}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd3df;border-radius:8px;font:inherit;background:white}textarea{min-height:100px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.result{margin-top:14px;padding:14px;background:#f6f8fb;border-radius:9px;border:1px solid var(--line)}.bar{height:8px;background:#e8edf4;border-radius:9px;overflow:hidden;margin:7px 0}.bar span{display:block;height:100%;background:#356ac0}.small{font-size:12px;color:var(--muted)}.risk{border-left:4px solid #d39a27}.risk strong{color:#7c5100}.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.chain span{background:#edf2f8;padding:8px 10px;border-radius:7px}.chain b{color:var(--muted)}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f6f8fb}.hidden{display:none}
+label{display:block;font-weight:650;margin:12px 0 5px}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd3df;border-radius:8px;font:inherit;background:white}textarea{min-height:100px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.result{margin-top:14px;padding:14px;background:#f6f8fb;border-radius:9px;border:1px solid var(--line)}.small{font-size:12px;color:var(--muted)}.bar{height:8px;background:#e8edf4;border-radius:9px;overflow:hidden;margin:7px 0}.bar span{display:block;height:100%;background:#356ac0}.status{padding:12px;border:1px solid #b8c9e2;background:#f2f7ff;border-radius:9px;margin:12px 0;color:#23436e}.status.error{border-color:#e2b7b7;background:#fff3f3;color:#8b2424}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f6f8fb}a{color:#2257a5} .step{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:9px;margin:8px 0}.num{background:#2257a5;color:white;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;flex:none;font-weight:700}
 @media(max-width:700px){.row{grid-template-columns:1fr}section.panel{padding:15px}header{padding:22px 18px}}
-
-/* Ontology graph */
-.ontology-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#fbfcfe,#f3f6fb);padding:12px}
-.ontology-svg{display:block;width:100%;min-width:900px;height:auto}.ontology-svg .node{cursor:pointer;stroke-width:2}.ontology-svg .node:hover,.ontology-svg .node.selected{stroke:#172b4d;stroke-width:4}.ontology-svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;pointer-events:none}.ontology-svg .edge{fill:none;stroke:#8090a5;stroke-width:2.2;marker-end:url(#arrow)}.ontology-svg .edge.dashed{stroke-dasharray:7 6;stroke:#b17a20}.ontology-svg .edge-label{font-size:12px;fill:#536174}.ontology-svg .node-title{font-size:15px;font-weight:750;fill:#172b4d}.ontology-svg .node-sub{font-size:11px;fill:#46556a}.ontology-detail{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:15px;background:#fff}.ontology-legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;color:var(--muted);font-size:12px}.legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.ontology-edge-table td:first-child{font-weight:700;white-space:nowrap}
-
-.api-status{padding:12px 14px;border:1px solid #b8c9e2;border-radius:9px;background:#f2f7ff;margin:12px 0;color:#23436e}
-.api-status.error{border-color:#e2b7b7;background:#fff3f3;color:#8b2424}
-.api-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
-.api-kpis .card{padding:12px}.api-count{font-size:25px;font-weight:800;color:var(--blue)}
-.api-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}
-.api-record{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0;background:#fbfcfe}
-.api-record summary{cursor:pointer;font-weight:650}
-.threshold-wrap{overflow-x:auto;margin-top:14px}.threshold-table{min-width:1100px;font-size:13px}
-.threshold-table th,.threshold-table td{border:1px solid var(--line);padding:10px;vertical-align:top;text-align:left}
-.threshold-table th{background:#edf2f8;color:#233b5b}
-.threshold-table td b{color:#1d3e6b}
-@media(max-width:700px){.threshold-table{font-size:12px}}
-
-/* Explicit ontology nodes and risk thresholds */
-.ontology-flow{display:grid;grid-template-columns:minmax(150px,.75fr) minmax(220px,1.1fr) minmax(220px,1.05fr) minmax(285px,1.35fr);gap:13px;align-items:start;overflow-x:auto;padding:12px 2px}
-.ontology-lane{min-width:0;display:flex;flex-direction:column;gap:9px;position:relative}
-.ontology-lane h3{padding:10px 11px;border-radius:9px;background:#edf2f8;margin:0;min-height:44px}
-.ontology-lane:not(:last-child):after{content:"→";position:absolute;right:-13px;top:50%;z-index:2;color:#71839a;font-size:20px;font-weight:800}
-.ontology-node{border:1px solid var(--line);border-left:4px solid #8da4c2;border-radius:9px;background:#fff;padding:10px 11px;min-height:88px;box-shadow:0 2px 8px #172b4d08}
-.ontology-node b{display:block;font-size:13px;color:#1c3556;margin-bottom:4px}
-.ontology-node p{font-size:12px;line-height:1.4;color:#455468;margin:3px 0}
-.ontology-node small{display:block;font-size:11px;line-height:1.45;color:#65748a}
-.source-node{border-left-color:#5b8fd3}.persona-node{border-left-color:#56a17b}.accident-node{border-left-color:#d4a047}.risk-node{border-left-color:#c76c6c}
-.ontology-risk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px;margin-top:10px}
-@media(max-width:900px){.ontology-flow{grid-template-columns:repeat(4,minmax(245px,1fr))}}
-
-/* Clickable ontology edge map */
-.edge-map{display:grid;grid-template-columns:repeat(2,minmax(260px,1fr));gap:12px;margin:12px 0}
-.edge-stage{border:1px solid var(--line);border-radius:11px;background:#f8fafd;padding:12px;min-width:0}
-.edge-stage h4{margin:0 0 10px;color:#263d5b;font-size:14px}
-.edge-link-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.edge-link{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%;border:1px solid #cbd6e4;border-radius:8px;background:#fff;padding:9px 7px;color:#24364e;cursor:pointer;font:inherit;text-align:center}
-.edge-link:hover,.edge-link.selected{border-color:#2257a5;background:#eaf1fc;box-shadow:0 0 0 2px #2257a51a}
-.edge-link b{font-size:12px}.edge-link small{flex-basis:100%;font-size:10px;letter-spacing:.035em;color:#526783}
-.edge-arrow{font-size:20px;line-height:1;color:#2257a5;font-weight:800}
-.edge-detail{min-height:125px}
-@media(max-width:760px){.edge-map{grid-template-columns:1fr}.edge-link-grid{grid-template-columns:1fr}}
-
-.ontology-node[data-ontology-node]{cursor:pointer;transition:opacity .16s,border-color .16s,box-shadow .16s;position:relative}
-.ontology-node[data-ontology-node]:hover,.ontology-node.node-active{border-color:#2257a5!important;box-shadow:0 0 0 2px #2257a51c}
-.ontology-node.node-muted{opacity:.28}
-.edge-link.edge-muted{opacity:.24}
-.edge-link.edge-related{border-color:#2257a5;background:#eaf1fc;box-shadow:0 0 0 2px #2257a51c}
-.ontology-node[data-ontology-node]:focus-visible{outline:3px solid #2257a5;outline-offset:2px}
-
-/* Ontology single-screen graph + inspector */
-.ontology-workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(350px,.85fr);gap:16px;align-items:start;margin-top:14px}
-.ontology-graph-column{min-width:0;max-height:calc(100vh - 190px);overflow:auto;padding:0 8px 10px 0;overscroll-behavior:contain}
-.ontology-inspector-column{min-width:0;max-height:calc(100vh - 190px);overflow:auto;position:sticky;top:12px;overscroll-behavior:contain}
-.ontology-inspector-sticky{display:flex;flex-direction:column;gap:10px}
-.ontology-inspector-sticky>h3{margin:0!important}
-.ontology-inspector-sticky .edge-map{grid-template-columns:1fr;gap:8px;margin:0}
-.ontology-inspector-sticky .edge-stage{padding:9px}
-.ontology-inspector-sticky .edge-link-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.ontology-inspector-sticky .edge-detail,.ontology-inspector-sticky #ontologyDetail{margin:0;max-height:230px;overflow:auto}
-.ontology-graph-column .ontology-flow{margin-top:0}
-.ontology-graph-column .ontology-risk-grid{margin-bottom:12px}
-.ontology-graph-column .ontology-detail{display:none}
-.ontology-inspector-sticky .edge-detail{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface,#fff)}
-.ontology-inspector-sticky #ontologyDetail{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface,#fff)}
-@media(max-width:1050px){.ontology-workspace{grid-template-columns:minmax(0,1fr) minmax(300px,.8fr)}}
-@media(max-width:760px){.ontology-workspace{grid-template-columns:1fr}.ontology-graph-column{max-height:none;overflow:visible;padding-right:0}.ontology-inspector-column{position:relative;top:auto;max-height:none;overflow:visible}.ontology-graph-column .ontology-detail{display:block}.ontology-inspector-sticky .edge-map{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="eyebrow">MANUFACTURING SAFETY INTELLIGENCE · RESEARCH MVP</div><h1>Persona Manufacturing AI Safety Agent</h1><p>직무 기반 Persona 관점 → 산업재해 포커스 → 설비별 손상 메커니즘 → 관측 후보를 연결하는 설명 가능한 대시보드</p></header>
+<header><div class="eyebrow">CAREER PERSONA INTELLIGENCE · RESEARCH MVP</div><h1>Career Persona Intelligence</h1><p>20대 취준생 페르소나 군집 × 대기업 직무 인터뷰 × 개인별 직무 적합도 진단</p></header>
 <main>
-<div class="notice"><b>중요한 한계:</b> 이 페이지는 GitHub Pages에서 실행되는 정적 분석 데모입니다. 실시간 PLC·센서·작업자 위치 데이터에 연결되어 있지 않으며, 표시된 위험 경로는 현장 검증 전의 조건부 가설입니다. Persona로 개인의 사고확률을 예측하지 않습니다.</div>
-<nav id="tabs"><button class="active" data-tab="overview">개요</button><button data-tab="persona">Persona 분류</button><button data-tab="accident">사고 포커스</button><button data-tab="equipment">산업설비 Risk</button><button data-tab="safety">작업자 안전</button><button data-tab="ontology">온톨로지 그래프</button><button data-tab="actualdata">실제 데이터 API</button><button data-tab="method">검증·출처</button></nav>
-<section id="overview" class="panel active"><h2>분석 파이프라인</h2><p class="sub">합성 인물 특성으로 위험도를 계산하는 것이 아니라, 전문성에 따라 검토할 관점을 나누고 실제 설비·작업 데이터로 위험을 확인합니다.</p>
-<div class="chain"><span>Hugging Face Persona</span><b>→</b><span>직무 근거 분류</span><b>→</b><span>KOSHA 사고 포커스</span><b>→</b><span>설비 온톨로지</span><b>→</b><span>관측 후보·현장 검토</span></div>
-<div class="grid"><div class="card"><div class="small">기능적 Persona 역할</div><div class="kpi">8</div><p>직무·전문성 키워드 기반 다중 분류</p></div><div class="card"><div class="small">사고 포커스 태그</div><div class="kpi">7</div><p>사고 서술에서 위험유형 추출</p></div><div class="card"><div class="small">산업설비 프로파일</div><div class="kpi">11</div><p>Refractory 저장소 기반 설비군</p></div><div class="card"><div class="small">실시간 데이터 연동</div><div class="kpi">0</div><p>현재는 정적 데모, 실시간 감지 아님</p></div></div>
-<h3 style="margin-top:20px">핵심 설계 원칙</h3><ul><li>Persona는 검토 우선순위·질문을 제공하며 안전등급을 결정하지 않습니다.</li><li>사고사례 태깅은 사고 후 서술의 검색·분류이며 사고 발생확률이 아닙니다.</li><li>설비 열화와 작업자 안전은 별도 위험 체계로 다룹니다.</li><li>핵심 통제 실패(예: 정비 중 LOTO 미확인)는 종합점수와 별개로 확인합니다.</li></ul>
-<div class="card" style="margin-top:16px;border-color:#9bb5dc;background:#f7faff">
-<h3>온톨로지 지식 그래프</h3>
-<p>Hugging Face → Persona → 산재 유형 → 산업현장 Risk의 노드와 엣지를 한 화면에서 탐색합니다.</p>
-<a class="btn primary" id="openOntology" href="#ontology">온톨로지 그래프 바로 열기</a>
-</div></section>
-
-<section id="persona" class="panel"><h2>Hugging Face Persona 분류 기준</h2><p class="sub">직무 맥락에 근거해 8개 기능적 검토 역할을 다중 분류합니다. 샘플 문장을 입력해 키워드 매칭이 어떻게 작동하는지 시험할 수 있습니다.</p>
-<div class="grid" id="roleCards"></div>
-<div class="card" style="margin-top:16px"><h3>샘플 Persona 분류기</h3><label for="personaText">직무·전문성 서술</label><textarea id="personaText">설비보전 엔지니어로 회전기계, 펌프, 베어링 진동분석과 예방정비를 담당한다.</textarea><button class="btn primary" id="classifyPersona">분류 실행</button><div id="personaResult" class="result">입력 문장에서 직무 키워드를 찾아 역할별 근거를 표시합니다.</div></div>
-<h3 style="margin-top:18px">필드별 가중치</h3><table><thead><tr><th>필드</th><th>가중치</th><th>해석</th></tr></thead><tbody><tr><td>occupation</td><td>4</td><td>직업명·직무</td></tr><tr><td>professional_persona</td><td>4</td><td>전문 업무분야</td></tr><tr><td>skills_and_expertise_list</td><td>3</td><td>명시적 기술</td></tr><tr><td>skills_and_expertise</td><td>2</td><td>서술형 전문성</td></tr><tr><td>detailed_persona</td><td>2</td><td>상세 페르소나의 직무 단서</td></tr><tr><td>career_goals_and_ambitions</td><td>1</td><td>희망 직무·분야</td></tr><tr><td>persona</td><td>1</td><td>종합 서술의 보조 근거</td></tr></tbody></table>
-<p class="small">제외: OCEAN·MBTI, 성별·연령·건강·가족·소득·지역, 취미·여행·요리 등 비직무 필드. 이들은 개인 위험점수나 역할 배정에 사용하지 않습니다. 현재 가중치는 실증 최적화된 값이 아닌 초기 규칙값입니다.</p>
-<h3 style="margin-top:20px">왜 8개 Persona인가?</h3>
-<p>8개는 데이터에서 통계적으로 자동 발견된 최적 군집 수가 아닙니다. 제조현장의 위험을 서로 다른 전문 업무 관점에서 검토하기 위한 <b>기능 기반 분류체계</b>입니다. 기술적 위험 발생 영역(공정·설비·전기·운전), 예방·이동·검증 기능(안전·물류·품질), 조직적 통제(관리·감독)를 함께 포함하도록 설계했습니다.</p>
+<div class="notice"><b>데이터 해석 원칙:</b> Nemotron-Personas-Korea는 합성 페르소나 데이터이며 실제 20대 취준생의 성격 분포를 대표하지 않습니다. 연령 필드·실제 레코드 수를 확인한 뒤 20~29세만 분석합니다. 직무 적합도는 채용 합격확률이나 성격검사가 아닌 탐색용 근거 점수입니다.</div>
+<nav id="tabs">
+<button class="active" data-tab="overview">개요</button><button data-tab="dataset">20대 데이터 진단</button><button data-tab="clusters">페르소나 군집</button><button data-tab="interviews">기업·직무 인터뷰</button><button data-tab="ontology">직무 온톨로지</button><button data-tab="questionnaire">개인 진단 설문</button><button data-tab="matching">개인별 매칭</button><button data-tab="settings">데이터 연결</button>
+</nav>
+<section id="overview" class="panel active">
+<h2>취준생 커리어 매칭 파이프라인</h2><p class="sub">합성 데이터에서 출발하되, 기업의 실제 직무 설명과 개인 설문을 결합해 설명 가능한 추천을 만드는 구조입니다.</p>
 <div class="grid">
-<div class="card"><h3>① 공정·원료·재료</h3><p>원료 조성·물성·반응성과 공정조건 변화의 영향을 검토합니다.</p></div>
-<div class="card"><h3>② 설비·기계·정비</h3><p>기계적 위험, 설비 건전성, 정비 중 에너지 격리를 검토합니다.</p></div>
-<div class="card"><h3>③ 전기·계장·자동화</h3><p>전기 에너지, 센서, 인터록, 제어 및 자동 재기동 위험을 검토합니다.</p></div>
-<div class="card"><h3>④ 생산·운전</h3><p>운전모드, 생산부하, 기동·정지와 비정상 운전조건을 검토합니다.</p></div>
-<div class="card"><h3>⑤ 안전·환경·보건</h3><p>위험성평가, 작업허가, 보호조치 및 유해인자를 검토합니다.</p></div>
-<div class="card"><h3>⑥ 물류·운송·인양</h3><p>차량 동선, 하역, 중량물 이동과 인양 위험을 검토합니다.</p></div>
-<div class="card"><h3>⑦ 품질·검사·분석</h3><p>검사·측정·시료채취와 결함 조기발견 기능을 반영합니다.</p></div>
-<div class="card"><h3>⑧ 관리·감독·인력운영</h3><p>교대, 도급, 작업 간섭, 인력배치와 의사소통을 검토합니다.</p></div>
+<div class="card"><div class="small">원천 데이터</div><div class="kpi">1,000,000</div><p>Nemotron 전체 데이터 기준값 · 실제 조회/필터 수와 구분</p></div>
+<div class="card"><div class="small">분석 연령</div><div class="kpi">20–29</div><p>연령 필드 확인 후 필터링 · 필드 미확인 시 분석 중지</p></div>
+<div class="card"><div class="small">초기 기업 소스</div><div class="kpi">5</div><p>삼성전자 · 현대자동차 · SK하이닉스 · LG · 포스코</p></div>
+<div class="card"><div class="small">개인 진단</div><div class="kpi">10</div><p>업로드된 질문지 역추정 문항을 취업 맥락으로 재설계</p></div>
 </div>
-<p class="small">8개라는 숫자 자체의 최적성은 아직 입증되지 않았습니다. 전문가 라벨과 실제 직무 표본으로 분류 중복·누락 및 Macro-F1을 검증해야 합니다.</p></section>
-
-<section id="accident" class="panel"><h2>사고사례 포커스 분류</h2><p class="sub">사고 제목·개요·원인·예방대책 문장을 위험 키워드로 다중 태깅합니다. 아래는 사용자가 입력한 사례의 규칙 기반 데모입니다.</p><label for="accidentText">사고사례 문장</label><textarea id="accidentText">회전 롤러의 이물질을 제거하던 작업자가 설비 정지와 잠금표찰(LOTO)을 하지 않아 회전부에 끼임</textarea><button class="btn primary" id="classifyAccident">사고 포커스 분석</button><div id="accidentResult" class="result">분류 결과가 여기에 표시됩니다.</div>
-<div class="grid" id="focusCards" style="margin-top:16px"></div></section>
-
-<section id="equipment" class="panel"><h2>산업설비별 손상 위험경로</h2><p class="sub">ahky900-art/refractory의 ontology-enhanced.js 및 maintenance-planning.js를 참고해 11개 설비 프로파일을 연결했습니다. 아래 신호는 계측 후보이지 현재 감지 중인 신호가 아닙니다.</p><label for="equipmentSelect">설비 선택</label><select id="equipmentSelect"></select><div id="equipmentDetail" style="margin-top:14px"></div></section>
-<section id="safety" class="panel"><h2>작업자 안전 위험 체크</h2><p class="sub">설비건전성 위험과 분리된 인명안전 체크 항목입니다. 실제 감지 결과가 아니라 작업허가·현장점검·센서 연동 시 확인할 통제 목록입니다.</p><div id="safetyCards" class="grid"></div>
-<h3 style="margin-top:24px">제철소 현장 적용 — 7개 산재유형별 Threshold 알람</h3>
-<p class="sub">원료 하역·이송 → 코크스/소결 → 고로 → 제강·연주 → 압연·출하가 있는 일관제철소를 가정합니다.</p>
-<div class="notice">Threshold는 숫자형뿐 아니라 상태형(Boolean)도 포함합니다. 아래 표는 설계 예시이며 현재 센서에 연결된 실시간 경보가 아닙니다. 법정 기준·제조사 기준·사업장 위험성평가 기준을 구분하고, 근거 없는 공통 임계값은 임의로 지정하지 않습니다.</div>
-<div class="threshold-wrap"><table class="threshold-table"><thead><tr><th>산재 유형</th><th>위험 장소·상황</th><th>측정 신호</th><th>Threshold 알람 조건 예시</th><th>권고 조치</th><th>기준 성격</th></tr></thead><tbody>
-<tr><td><b>끼임·말림·협착</b></td><td>원료·소결 컨베이어, 압연 롤, 코일 이송장치 정비</td><td>방호문·인터록, 설비 운전상태, LOTO, 작업허가·작업자 위치</td><td>방호문 열림 AND 위험부 구동 중, 또는 정비허가 중 에너지 격리 미확인</td><td>구동 정지·재기동 금지, 에너지 차단·잠금표지 확인</td><td>안전보건규칙 제92조 및 설비 인터록 설계기준</td></tr>
-<tr><td><b>추락·전도</b></td><td>고로·코크스 오븐 상부, 집진기·탱크, 크레인 거더·플랫폼</td><td>작업허가, 작업자 위치, 난간·개구부 덮개, 안전대 체결·추락감지</td><td>고소작업 구역 진입 AND 난간·개구부 방호 미확인, 또는 필수 안전대 미체결</td><td>작업중지·출입통제, 방호상태 확인, 구조계획 실행</td><td>장소·작업별 법정 방호조치 및 사업장 고소작업 기준</td></tr>
-<tr><td><b>충돌·낙하물</b></td><td>스크랩 야드, 용선·용강 운반, 천장크레인, 지게차 교차구역</td><td>작업자·차량 위치, 차량 속도, 크레인 하중·권상, 출입통제</td><td>예상 충돌시간이 제동·회피시간 이하, 또는 크레인 하중이 정격·하중곡선 한계 접근/초과</td><td>차량 감속·정지, 크레인 동작 제한, 위험구역 대피</td><td>제조사 정격하중·하중곡선 및 현장별 제동거리·동선 검증값</td></tr>
-<tr><td><b>화재·폭발·화상</b></td><td>코크스·고로·전로 가스 배관, 밸브실, 용선·용강 출강구역</td><td>가연성가스(%LEL), CO·H₂, 가스압력·유량, 화염감지, 열화상</td><td>가스 검지기 설정 경보점 초과, 압력 급락·유량 불균형, 비정상 화염·허용온도 초과</td><td>가스 차단·환기·점화원 통제, 출입통제, 비상대응</td><td>안전보건규칙 제232조 및 가스별 위험성평가·검지기 설정</td></tr>
-<tr><td><b>질식·중독·유해물질</b></td><td>가스 배관·집진기·탱크·피트 내부, 밀폐공간 정비</td><td>O₂, CO, H₂S, CO₂, 복합가스측정기, 환기상태</td><td>적정공기 범위 이탈: O₂ 18% 미만 또는 23.5% 초과, CO 30 ppm 초과, H₂S 10 ppm 초과, CO₂ 1.5% 초과</td><td>즉시 대피·출입금지, 환기, 재측정, 보호장비 없는 구조 진입 금지</td><td>안전보건규칙 제618조의 적정공기 정의 및 제619조</td></tr>
-<tr><td><b>감전·전기·에너지</b></td><td>압연 모터·고압 수배전반, 전기로 전원, 이동형 전동공구</td><td>전압 유무, 누설전류, 절연감시장치, 누전차단기, LOTO·접지</td><td>정비허가 중 전압 검출 또는 LOTO 불일치. 적용 대상 누전차단기 정격감도전류 30mA 이하·작동시간 0.03초 이하 여부</td><td>전원 차단·접근 금지, 검전·방전·접지, 전기 담당자 확인</td><td>안전보건규칙 제304조 등 적용범위·예외 확인 필요</td></tr>
-<tr><td><b>근골격·수작업</b></td><td>내화물 보수·축로, 샘플 채취, 코일 결속·포장, 밸브·호스 취급</td><td>중량, 들기 빈도·시간, 자세(IMU/영상), 반복동작, 자각증상</td><td>작업별 REBA/RULA 등 인체공학 평가점수가 사업장 관리기준 초과, 또는 부담작업 평가 한계 초과</td><td>보조장치·2인 취급, 작업높이·동선 개선, 작업순환·재평가</td><td>근골격계 부담작업 유해요인조사 및 작업별 인간공학 평가</td></tr>
-</tbody></table></div>
-<p class="small">질식·전기 수치는 적용 법령과 예외 조항을 실제 작업 유형별로 대조해야 합니다. 이 표는 자동 작업중지 로직이 아니라 경보 설계 초안입니다.</p></section>
-
+<div class="step"><div class="num">1</div><div><b>20대 합성 페르소나 필터링</b><div class="small">연령 컬럼과 결측·중복·표본 편향을 먼저 검증합니다.</div></div></div>
+<div class="step"><div class="num">2</div><div><b>취업 관련 특성 추출 및 군집화</b><div class="small">성격 단서뿐 아니라 업무 선호, 문제 해결, 협업, 학습·성장, 커리어 목표를 분리합니다.</div></div></div>
+<div class="step"><div class="num">3</div><div><b>기업별 직무 인터뷰 수집</b><div class="small">공식 홈페이지와 공식 YouTube를 우선하고 영상·문장별 출처를 저장합니다.</div></div></div>
+<div class="step"><div class="num">4</div><div><b>직무 온톨로지 구축</b><div class="small">기업 → 직무군 → 세부직무 → 수행업무 → 역량 → 행동근거의 관계를 연결합니다.</div></div></div>
+<div class="step"><div class="num">5</div><div><b>개인 설문 → 페르소나 → 직무 추천</b><div class="small">추천 이유, 부족 역량, 근거 인터뷰, 후속 면접 질문까지 제시합니다.</div></div></div>
+<div class="notice" style="margin-top:16px">중요한 설계 판단: 합성 데이터의 군집을 실제 취준생의 성격 유형으로 단정하지 않습니다. 초기 군집은 가설로 두고, 실제 설문 응답을 누적해 재검증합니다.</div>
+</section>
+<section id="dataset" class="panel">
+<h2>Nemotron 20대 데이터 진단</h2><p class="sub">전체 100만 건을 브라우저에서 임의로 100건만 읽고 전체 통계처럼 표시하지 않습니다. 원천 필드 확인과 서버 측 연령 필터가 선행되어야 합니다.</p>
+<div class="row"><div><label>데이터셋</label><input value="nvidia/Nemotron-Personas-Korea" readonly></div><div><label>연령 필터 기준</label><input value="20 ≤ age ≤ 29" readonly></div></div>
+<div id="datasetStatus" class="status">아직 원천 데이터에 연결하지 않았습니다. 데이터 연결 탭에서 서버 API를 설정한 뒤 필드 확인을 실행하세요.</div>
+<div class="grid"><div class="card"><div class="small">전체 레코드 기준</div><div class="kpi">1,000,000</div></div><div class="card"><div class="small">연령 필드</div><div class="kpi" id="ageField">미확인</div></div><div class="card"><div class="small">20대 필터 결과</div><div class="kpi" id="youngCount">미조회</div></div><div class="card"><div class="small">중복·결측 검증</div><div class="kpi">대기</div></div></div>
+<h3 style="margin-top:18px">분석 필드 후보</h3><table><thead><tr><th>분석 축</th><th>활용 후보</th><th>주의점</th></tr></thead><tbody>
+<tr><td>기본 정보</td><td>age, occupation, location</td><td>연령 필드 실제 존재 여부와 생성 기준 확인</td></tr>
+<tr><td>직무·전문성</td><td>professional_persona, skills_and_expertise_list, skills_and_expertise</td><td>직무 역량과 성격 특성을 혼합하지 않음</td></tr>
+<tr><td>행동·성향</td><td>persona, detailed_persona</td><td>서술에서 추출한 특성은 추론 라벨로 관리</td></tr>
+<tr><td>목표·동기</td><td>career_goals_and_ambitions</td><td>희망 직무와 실제 보유 역량을 구분</td></tr></tbody></table>
+<div class="result"><b>필수 검증 항목</b><p class="small">① age 컬럼 존재 및 단위 ② 20~29세 레코드 수 ③ UUID 중복 ④ 핵심 필드 결측률 ⑤ 직무별 표본 편중 ⑥ 합성 문장 생성 편향. 연령 컬럼이 없으면 임의 추정하지 않고 데이터셋 스키마를 먼저 수정합니다.</p></div>
+</section>
+<section id="clusters" class="panel">
+<h2>취준생 페르소나 군집</h2><p class="sub">기존 안전 역할 8개 분류를 제거하고, 취업·직무 탐색에 필요한 행동 및 업무 선호 축으로 새롭게 설계합니다. 아래는 초기 군집 가설이며 데이터에서 검증된 결과가 아닙니다.</p>
+<div class="grid" id="clusterCards">
+<div class="card"><h3>① 분석·탐구형</h3><p>근거 수집, 구조화, 논리적 문제 해결을 선호</p><span class="tag">분석</span><span class="tag">데이터</span><span class="tag">원인규명</span></div>
+<div class="card"><h3>② 실행·개선형</h3><p>현장 문제를 빠르게 파악하고 개선안을 실행</p><span class="tag">실행</span><span class="tag">현장</span><span class="tag">개선</span></div>
+<div class="card"><h3>③ 협업·조율형</h3><p>이해관계자 소통, 일정·자원 조정, 팀 성과 지향</p><span class="tag">협업</span><span class="tag">조율</span><span class="tag">커뮤니케이션</span></div>
+<div class="card"><h3>④ 기획·전략형</h3><p>시장·고객·사업 관점에서 우선순위와 방향을 설계</p><span class="tag">기획</span><span class="tag">전략</span><span class="tag">시장</span></div>
+<div class="card"><h3>⑤ 창의·설계형</h3><p>새로운 개념을 구상하고 설계·구현하는 데 강점</p><span class="tag">창의</span><span class="tag">설계</span><span class="tag">개발</span></div>
+<div class="card"><h3>⑥ 정밀·품질형</h3><p>세부 기준, 정확성, 검증과 표준 준수를 중시</p><span class="tag">정확성</span><span class="tag">품질</span><span class="tag">검증</span></div>
+<div class="card"><h3>⑦ 고객·설득형</h3><p>고객 니즈 파악, 관계 형성, 제안과 설득을 선호</p><span class="tag">고객</span><span class="tag">영업</span><span class="tag">설득</span></div>
+<div class="card"><h3>⑧ 학습·성장형</h3><p>새로운 기술 습득, 변화 적응, 자기주도 성장을 지향</p><span class="tag">학습</span><span class="tag">적응</span><span class="tag">성장</span></div>
+</div>
+<div class="notice" style="margin-top:16px">군집 수 K=8은 운영 편의를 위한 초기 가설입니다. 실제 K는 실루엣, Davies–Bouldin, 군집 안정성, 전문가 해석 가능성을 비교해 결정해야 합니다. 한 사람에게 여러 성향이 공존할 수 있으므로 단일 MBTI식 고정 라벨은 지양합니다.</div>
+</section>
+<section id="interviews" class="panel">
+<h2>대기업별 직무 인터뷰 수집</h2><p class="sub">공식 채용 홈페이지 및 기업 공식 채널을 우선 등록했습니다. 실제 수집된 transcript와 추출 키워드는 API 연결 후 채워지며, 링크 목록 자체를 분석 완료로 간주하지 않습니다.</p>
+<div class="row"><div><label>기업</label><select id="companyFilter"><option value="all">전체</option><option>삼성전자</option><option>현대자동차</option><option>SK하이닉스</option><option>LG그룹</option><option>포스코그룹</option></select></div><div><label>직무 검색</label><input id="jobSearch" placeholder="예: 생산기술, 구매, R&D, 영업"></div></div>
+<div id="sourceList" class="grid"></div>
+<div class="card" style="margin-top:16px"><h3>인터뷰 수집·키워드 추출</h3><label>YouTube 검색어</label><input id="ytQuery" value="대기업 직무 인터뷰 생산기술 구매 R&D 현직자"><div class="row"><button class="btn primary" id="searchVideos">YouTube 검색 실행</button><button class="btn" id="extractKeywords">입력 텍스트 키워드 추출</button></div><label>영상 자막 또는 인터뷰 원문</label><textarea id="transcript" placeholder="공식 영상 자막 또는 홈페이지 인터뷰 본문을 붙여넣으세요. 출처 URL도 함께 기록해야 합니다."></textarea><label>원문 출처 URL</label><input id="sourceUrl" placeholder="https://..."><div id="interviewStatus" class="status">YouTube API 또는 수집 서버를 설정하면 검색 결과를 불러올 수 있습니다.</div><div id="keywordResult" class="result">추출된 직무 키워드가 여기에 표시됩니다.</div><div id="videoResults"></div></div>
+</section>
 <section id="ontology" class="panel">
-<h2>온톨로지 지식 그래프</h2>
-<p class="sub">원천 데이터 → Persona 8개 → 산재 유형 7개 → 산업현장 Risk 7개로 노드를 분리했습니다. 각 노드는 검토 관점·사고 유형·현장 위험을 개별 식별하며, 임계값은 법정 기준과 현장 시범 설정값을 구분합니다.</p>
-<div class="ontology-legend"><span><i class="legend-dot" style="background:#dceafe"></i>원천 데이터</span><span><i class="legend-dot" style="background:#e5f5ec"></i>Persona 8개</span><span><i class="legend-dot" style="background:#fff0d8"></i>산재 7개</span><span><i class="legend-dot" style="background:#fce5e5"></i>산업현장 Risk·Threshold</span></div>
-
-<div class="ontology-workspace">
- <div class="ontology-graph-column"><div class="ontology-flow">
- <div class="ontology-lane source-lane">
-  <h3>① 원천 데이터</h3>
-  <article class="ontology-node source-node" data-ontology-node="hf"><b>Hugging Face</b><p>Nemotron-Personas-Korea</p><small>occupation · professional_persona · skills · detailed_persona</small></article>
-  <article class="ontology-node source-node" data-ontology-node="kosha"><b>KOSHA 사고사례</b><p>사고 제목 · 발생 개요 · 원인 · 예방대책</p><small>원천 사고기록에서 다중 태깅</small></article>
- </div>
- <div class="ontology-lane persona-lane">
-  <h3>② Persona 8개 노드</h3>
-  <article class="ontology-node persona-node" data-ontology-node="P1"><b>P1 공정·원료·재료</b><p>원료 성상·조성·반응성·공정조건 검토</p><small>주요 렌즈: 공정편차·화학반응·열화</small></article>
-  <article class="ontology-node persona-node" data-ontology-node="P2"><b>P2 설비·기계·정비</b><p>회전·구동·유체설비·정비·에너지 격리</p><small>주요 렌즈: 방호실패·기계고장·LOTO</small></article>
-  <article class="ontology-node persona-node" data-ontology-node="P3"><b>P3 전기·계장·자동화</b><p>전기·PLC·센서·인터록·계측</p><small>주요 렌즈: 감전·아크·인터록 오류</small></article>
-  <article class="ontology-node persona-node" data-ontology-node="P4"><b>P4 생산·운전</b><p>운전모드·생산부하·기동정지·작업순서</p><small>주요 렌즈: 비정상 운전·절차 이탈</small></article>
-  <article class="ontology-node persona-node" data-ontology-node="P5"><b>P5 안전·환경·보건</b><p>위험성평가·작업허가·유해인자·보호조치</p><small>주요 렌즈: 모든 사고유형의 예방통제</small></article>
-  <article class="ontology-node persona-node" data-ontology-node="P6"><b>P6 물류·운송·인양</b><p>지게차·크레인·하역·운반·중량물</p><small>주요 렌즈: 충돌·낙하·협착</small></article>
-  <article class="ontology-node persona-node" data-ontology-node="P7"><b>P7 품질·검사·분석</b><p>검사·시험·측정·NDT·시료채취</p><small>주요 렌즈: 이상징후·측정누락·작업노출</small></article>
-  <article class="ontology-node persona-node" data-ontology-node="P8"><b>P8 관리·감독·인력운영</b><p>작업조정·교대·도급·인력·동시작업</p><small>주요 렌즈: 감독공백·작업간섭·허가누락</small></article>
- </div>
- <div class="ontology-lane accident-lane">
-  <h3>③ 산재 유형 7개 노드</h3>
-  <article class="ontology-node accident-node" data-ontology-node="A1"><b>A1 끼임·말림·협착</b><p>컨베이어·롤·권취기·회전축·정비 중 가동</p><small>연결 렌즈: P2·P3·P4·P5·P6·P8</small></article>
-  <article class="ontology-node accident-node" data-ontology-node="A2"><b>A2 추락·전도</b><p>고로 상부·집진기·탱크·플랫폼·개구부</p><small>연결 렌즈: P2·P4·P5·P7·P8</small></article>
-  <article class="ontology-node accident-node" data-ontology-node="A3"><b>A3 충돌·낙하물</b><p>천장크레인·지게차·스크랩·용선 운반</p><small>연결 렌즈: P2·P5·P6·P8</small></article>
-  <article class="ontology-node accident-node" data-ontology-node="A4"><b>A4 화재·폭발·화상</b><p>코크스·고로가스·전로·용선·용강·고온표면</p><small>연결 렌즈: P1·P3·P4·P5·P8</small></article>
-  <article class="ontology-node accident-node" data-ontology-node="A5"><b>A5 질식·중독·유해물질</b><p>가스배관·집진기·덕트·피트·밀폐공간</p><small>연결 렌즈: P1·P4·P5·P7·P8</small></article>
-  <article class="ontology-node accident-node" data-ontology-node="A6"><b>A6 감전·전기·에너지</b><p>수배전반·압연모터·전기로·이동형 공구</p><small>연결 렌즈: P2·P3·P4·P5·P8</small></article>
-  <article class="ontology-node accident-node" data-ontology-node="A7"><b>A7 근골격·수작업</b><p>내화물 보수·샘플링·코일 결속·중량물 취급</p><small>연결 렌즈: P1·P2·P5·P7·P8</small></article>
- </div>
- <div class="ontology-lane risk-lane">
-  <h3>④ 산업현장 Risk 7개 노드</h3>
-  <article class="ontology-node risk-node" data-ontology-node="R1"><b>R1 회전·이송부 협착 위험</b><p>방호문·인터록·LOTO 상태와 구동부 작동이 충돌</p><small>Threshold (방호문 열림=1 AND 위험부 속도&gt;0 rpm) 또는 정비허가=1 AND LOTO 확인=0</small></article>
-  <article class="ontology-node risk-node" data-ontology-node="R2"><b>R2 고소·개구부 추락 위험</b><p>상부작업·난간·발판·개구부 방호 불량</p><small>Threshold (상부 난간 높이&lt;0.90 m 또는 개구부 방호 미설치); 작업면 추락위험은 작업별 평가</small></article>
-  <article class="ontology-node risk-node" data-ontology-node="R3"><b>R3 차량·중량물 충돌/낙하 위험</b><p>보행자-차량 동선 중첩·인양물 하부 진입·과부하</p><small>Threshold (충돌예측시간 TTC≤3 s: 시범 경보값) 또는 크레인 하중≥정격 90% 사전경보·≥100% 운전제한 검토</small></article>
-  <article class="ontology-node risk-node" data-ontology-node="R4"><b>R4 가연성가스·고온 화재 위험</b><p>고로·코크스 가스 누출, 점화원, 용융물 비산</p><small>Threshold (가연성가스 10% LEL 사전경보 / 20% LEL 고경보: 검지기·공정별 승인 설정값)</small></article>
-  <article class="ontology-node risk-node" data-ontology-node="R5"><b>R5 산소결핍·유해가스 노출 위험</b><p>덕트·집진기·탱크·피트 밀폐공간 진입</p><small>Threshold (O₂&lt;18% 또는 ≥23.5%; CO≥30 ppm; H₂S≥10 ppm; CO₂≥1.5%)</small></article>
-  <article class="ontology-node risk-node" data-ontology-node="R6"><b>R6 전기·잔류에너지 위험</b><p>정비 중 무전압 미확인·오접속·재기동</p><small>Threshold (LOTO 작업 중 검전 전압&gt;0 V이면 진입금지); 적용 대상 누전차단기 (≤30 mA, ≤0.03 s)</small></article>
-  <article class="ontology-node risk-node" data-ontology-node="R7"><b>R7 반복·중량 수작업 부담 위험</b><p>축로·내화물 보수·샘플링·코일 포장 작업</p><small>Threshold (REBA≥8 고위험 조치; RULA≥5 개선 검토, ≥7 즉시 개선 검토: 선별평가 기준)</small></article>
- </div>
+<h2>기업 × 직무 온톨로지</h2><p class="sub">직무 인터뷰에서 추출한 표현을 표준 역량과 연결하고, 각 관계에 원문 근거를 남깁니다.</p>
+<div class="chain"><span>기업</span> → <span>직무군</span> → <span>세부 직무</span> → <span>수행 업무</span> → <span>요구 역량</span> → <span>행동 증거</span> → <span>질문 문항</span></div>
+<div class="grid">
+<div class="card"><h3>기술·연구개발</h3><p>공학 지식 · 실험설계 · 데이터분석 · 설계검증 · 기술문제 해결</p></div>
+<div class="card"><h3>생산·공정·설비</h3><p>공정 이해 · 생산성 개선 · 설비 트러블슈팅 · 품질 · 안전</p></div>
+<div class="card"><h3>구매·SCM</h3><p>원가분석 · 공급사 관리 · 협상 · 수급 리스크 · 재고·물류</p></div>
+<div class="card"><h3>영업·마케팅</h3><p>고객분석 · 시장조사 · 제안 · 매출관리 · 커뮤니케이션</p></div>
+<div class="card"><h3>경영기획·전략</h3><p>사업분석 · 재무적 사고 · 전략수립 · KPI · 프로젝트 관리</p></div>
+<div class="card"><h3>품질·생산관리</h3><p>통계적 품질관리 · 원인분석 · 표준화 · 일정·자원 최적화</p></div>
 </div>
-<h3 style="margin-top:24px">설비 건전성 Risk — 내화물·열설비 연계</h3>
-<div class="ontology-risk-grid">
- <article class="ontology-node risk-node" data-ontology-node="F1"><b>F1 과열·핫스팟</b><p>버너 편향·가스 편류·냉각 이상 → 국부 온도 상승</p><small>Threshold (설비별 정상 기준선 대비 +2σ 또는 인접부 온도편차 관리한계 초과; 시계열 기준선으로 설정)</small></article>
- <article class="ontology-node risk-node" data-ontology-node="F2"><b>F2 침식·마모</b><p>분진·촉매·회분·슬래그 충돌 → 라이닝 두께 감소</p><small>Threshold (측정 잔여두께≤설계 최소두께 또는 두께 감소율이 정비주기 내 허용손실 초과)</small></article>
- <article class="ontology-node risk-node" data-ontology-node="F3"><b>F3 화학부식·용손</b><p>슬래그·알칼리·염화물·황화물 조성 변화 → 침투·반응층</p><small>Threshold (원료·슬래그 조성이 승인된 내화물 적합 운전창 이탈)</small></article>
- <article class="ontology-node risk-node" data-ontology-node="F4"><b>F4 열충격·열피로</b><p>기동정지·급가열·급냉각 → 열응력·균열·스폴링</p><small>Threshold (승강온 속도&gt;제조사 승인 dry-out/운전 램프 또는 열사이클 설계한계)</small></article>
- <article class="ontology-node risk-node" data-ontology-node="F5"><b>F5 박락·구조건전성 저하</b><p>앵커 부식·조인트 열화·시공결함·캐스터블 건조불량</p><small>Threshold (앵커·조인트 결함 검출=1 또는 열화상 핫스팟·두께검사 기준 초과)</small></article>
-</div>
-<div class="ontology-detail" id="ontologyDetail">
-<h3>노드와 Edge 해석</h3>
-<p>Persona는 작업자 개인의 성격·위험점수가 아니라 직무 전문성에 따라 위험을 검토하는 관점입니다. P노드가 A노드를 직접 발생시키는 인과관계가 아니라, 사고유형별 검토 책임과 전문영역을 연결합니다.</p>
-<p class="small">주요 Edge: HAS_FIELD → CLASSIFIED_AS(P1~P8) → REVIEWS(A1~A7) → CAN_OCCUR_IN(R1~R7) → INDICATED_BY(센서·작업허가·LOTO·검사) → MITIGATED_BY(방호·격리·출입통제·작업개선). F1~F5는 별도의 설비건전성 위험 경로입니다.</p>
-</div></div>
- <aside class="ontology-inspector-column">
-  <div class="ontology-inspector-sticky">
-   
-
-<h3 style="margin-top:22px">Edge 관계 그래프 — 화살표를 선택하세요</h3>
-<p class="sub">화살표는 방향성이 있는 관계입니다. 각 관계를 클릭하면 정의, 연결 조건, 판정 근거가 아래 상세 패널에 표시됩니다. 노드 간 관계는 인과관계와 검토 책임을 구분합니다.</p>
-<div class="edge-map">
- <div class="edge-stage"><h4>① 원천 데이터 → Persona / 사고</h4>
-  <button class="edge-link" data-edge="e1"><b>Hugging Face</b><span class="edge-arrow">⟶</span><b>P1~P8</b><small>CLASSIFIED_AS</small></button>
-  <button class="edge-link" data-edge="e2"><b>KOSHA</b><span class="edge-arrow">⟶</span><b>A1~A7</b><small>TAGGED_AS</small></button>
- </div>
- <div class="edge-stage"><h4>② Persona → 산재 유형</h4>
-  <div class="edge-link-grid">
-   <button class="edge-link" data-edge="e3"><b>P1</b><span class="edge-arrow">⟶</span><b>A4·A5·A7</b><small>REVIEWS</small></button>
-   <button class="edge-link" data-edge="e4"><b>P2</b><span class="edge-arrow">⟶</span><b>A1·A2·A3·A6·A7</b><small>REVIEWS</small></button>
-   <button class="edge-link" data-edge="e5"><b>P3</b><span class="edge-arrow">⟶</span><b>A1·A4·A6</b><small>REVIEWS</small></button>
-   <button class="edge-link" data-edge="e6"><b>P4</b><span class="edge-arrow">⟶</span><b>A1~A7</b><small>REVIEWS</small></button>
-   <button class="edge-link" data-edge="e7"><b>P5</b><span class="edge-arrow">⟶</span><b>A1~A7</b><small>CONTROLS</small></button>
-   <button class="edge-link" data-edge="e8"><b>P6</b><span class="edge-arrow">⟶</span><b>A1·A3·A7</b><small>REVIEWS</small></button>
-   <button class="edge-link" data-edge="e9"><b>P7</b><span class="edge-arrow">⟶</span><b>A2·A5·A7</b><small>VERIFIES</small></button>
-   <button class="edge-link" data-edge="e10"><b>P8</b><span class="edge-arrow">⟶</span><b>A1~A7</b><small>COORDINATES</small></button>
-  </div>
- </div>
- <div class="edge-stage"><h4>③ 산재 유형 → 산업현장 Risk</h4>
-  <div class="edge-link-grid">
-   <button class="edge-link" data-edge="e11"><b>A1</b><span class="edge-arrow">⟶</span><b>R1</b><small>CAN_MANIFEST_AS</small></button>
-   <button class="edge-link" data-edge="e12"><b>A2</b><span class="edge-arrow">⟶</span><b>R2</b><small>CAN_MANIFEST_AS</small></button>
-   <button class="edge-link" data-edge="e13"><b>A3</b><span class="edge-arrow">⟶</span><b>R3</b><small>CAN_MANIFEST_AS</small></button>
-   <button class="edge-link" data-edge="e14"><b>A4</b><span class="edge-arrow">⟶</span><b>R4</b><small>CAN_MANIFEST_AS</small></button>
-   <button class="edge-link" data-edge="e15"><b>A5</b><span class="edge-arrow">⟶</span><b>R5</b><small>CAN_MANIFEST_AS</small></button>
-   <button class="edge-link" data-edge="e16"><b>A6</b><span class="edge-arrow">⟶</span><b>R6</b><small>CAN_MANIFEST_AS</small></button>
-   <button class="edge-link" data-edge="e17"><b>A7</b><span class="edge-arrow">⟶</span><b>R7</b><small>CAN_MANIFEST_AS</small></button>
-  </div>
- </div>
- <div class="edge-stage"><h4>④ Risk → 데이터·조치 / 설비 열화</h4>
-  <button class="edge-link" data-edge="e18"><b>R1~R7</b><span class="edge-arrow">⟶</span><b>센서·작업허가·LOTO</b><small>INDICATED_BY</small></button>
-  <button class="edge-link" data-edge="e19"><b>관측 신호</b><span class="edge-arrow">⟶</span><b>위험 경보</b><small>TRIGGERS</small></button>
-  <button class="edge-link" data-edge="e20"><b>R1~R7</b><span class="edge-arrow">⟶</span><b>통제조치</b><small>MITIGATED_BY</small></button>
-  <button class="edge-link" data-edge="e21"><b>운전·원료·검사 데이터</b><span class="edge-arrow">⟶</span><b>F1~F5</b><small>INDICATES_DEGRADATION</small></button>
- </div>
-</div><div class="ontology-detail edge-detail" id="edgeDetail" aria-live="polite">
- <h3>Edge 정의 패널</h3><p>위 화살표 중 하나를 클릭하면 관계의 의미와 연결 조건이 여기에 표시됩니다.</p>
-</div>
-   <div class="ontology-detail" id="ontologyDetail">
-    <h3>노드 선택 정보</h3><p>왼쪽 그래프에서 노드를 선택하면 연결된 관계가 강조되고 이 영역에 연결 정보가 표시됩니다.</p>
-   </div>
-  </div>
- </aside>
-</div>
-
-<h3 style="margin-top:20px">Threshold 출처·설정 원칙</h3>
-<ul>
-<li>밀폐공간 적정공기 수치(O₂ 18% 이상 23.5% 미만, CO 30 ppm 미만, H₂S 10 ppm 미만, CO₂ 1.5% 미만)는 산업안전보건기준에 관한 규칙 제618조 기준입니다. <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1025460877" target="_blank" rel="noopener">법령 원문</a></li>
-<li>안전난간 상부 난간대 높이 0.90 m 이상은 같은 규칙 제13조 기준입니다. <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1024005231" target="_blank" rel="noopener">법령 원문</a></li>
-<li>TTC 3초, 크레인 90% 사전경보, LEL 10%/20%, REBA·RULA 점수는 일률적인 법정 기준이 아닙니다. 현장 위험성평가·제조사 사양·검증된 정지거리로 확정해야 합니다.</li>
-<li>F1~F5의 온도·두께·조성 한계는 설비·내화물 grade·시공두께·운전조건에 따라 달라집니다. 현장 설계값·제조사 권장값·검사이력을 연결해야 합니다.</li>
-</ul>
-<p class="small">중요: 본 그래프는 정적 설계·검토 화면이며 실시간 센서 연동이나 자동 작업중지 기능이 아닙니다. 법정 기준은 작업·설비별 적용범위를 확인하고, 시범 경보값은 안전관리자·설비 담당자 승인 후 사용해야 합니다.</p>
+<h3 style="margin-top:20px">온톨로지 매칭 규칙</h3><table><thead><tr><th>관계</th><th>예시</th><th>근거 저장</th></tr></thead><tbody>
+<tr><td>직무 → 업무</td><td>생산기술 → 공정조건 최적화</td><td>직무소개 원문 문장</td></tr>
+<tr><td>업무 → 역량</td><td>공정조건 최적화 → 데이터 분석·문제 해결</td><td>인터뷰 발언·업무 설명</td></tr>
+<tr><td>역량 → 질문</td><td>문제 해결 → 원인분석 경험 질문</td><td>질문 생성 규칙</td></tr>
+<tr><td>개인 → 역량</td><td>설문 응답 → 증거 수준·자기평가</td><td>응답 ID·응답 원문</td></tr>
+<tr><td>개인 → 직무</td><td>개인 역량 프로필 ↔ 직무 요구 프로필</td><td>가중치·일치/갭·근거 링크</td></tr></tbody></table>
 </section>
-<section id="actualdata" class="panel">
-<h2>실제 데이터 탭 — Hugging Face & KOSHA API</h2>
-<p class="sub">API에서 원천 레코드를 직접 조회합니다. 조회된 표본·건수와 규칙 기반 분류 결과를 구분해 표시합니다.</p>
-<div id="liveApiStatus" class="api-status">Hugging Face와 KOSHA API를 조회하고 있습니다…</div>
-<div class="api-kpis">
-<div class="card"><div class="small">Hugging Face 조회 레코드</div><div class="api-count" id="liveHfCount">—</div><div class="small" id="liveHfMeta">조회 전</div></div>
-<div class="card"><div class="small">KOSHA 조회 레코드</div><div class="api-count" id="liveKoshaCount">—</div><div class="small" id="liveKoshaMeta">조회 전</div></div>
-</div>
-<div class="row"><div class="card"><h3>Hugging Face 원천 데이터</h3><p>Dataset: nvidia/Nemotron-Personas-Korea</p><p class="small">직무 분류 입력: occupation, professional_persona, skills_and_expertise_list, skills_and_expertise, detailed_persona, career_goals_and_ambitions, persona</p><div id="liveHfSamples"></div></div>
-<div class="card"><h3>KOSHA 산재 원천 데이터</h3><p>Render API: /api/kosha/accidents</p><p class="small">사고 제목·개요·원인·예방대책 등 실제 반환 문자열 필드에서 유형 키워드를 다중 태깅합니다.</p><div id="liveKoshaSamples"></div></div></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn primary" id="reloadLiveApi">API 다시 조회</button></div>
-<h3>실제 데이터 기반 Persona 8개 분류 결과</h3><div id="livePersonaCards" class="api-grid"><div class="result">API 조회 후 표시됩니다.</div></div>
-<h3 style="margin-top:22px">실제 KOSHA 사고 데이터 기반 7개 유형</h3><div id="liveAccidentCards" class="api-grid"><div class="result">API 조회 후 표시됩니다.</div></div>
-<h3 style="margin-top:22px">분류된 실제 사고 원문 예시</h3><div id="liveClassifiedCases"></div>
-<p class="small">주의: Hugging Face는 default/train 표본 최대 100행이며 전체 데이터셋 분석이 아닙니다. Persona·사고 분류는 키워드·필드 가중치 기반 규칙 분류이며 ML 학습모델 또는 KOSHA 공식 사고통계 분류가 아닙니다.</p>
+<section id="questionnaire" class="panel">
+<h2>개인별 페르소나 진단 설문</h2><p class="sub">업로드된 역추정 설문 10개 문항의 영역을 참고하되, 건강·가족·식습관 문항은 취업 매칭에 불필요하므로 제외하고 직무 관련 질문으로 재구성했습니다.</p>
+<div class="row"><div><label>이름 또는 별칭</label><input id="personName" placeholder="별칭 입력 (선택)"></div><div><label>관심 기업</label><select id="personCompany"><option>전체 기업</option><option>삼성전자</option><option>현대자동차</option><option>SK하이닉스</option><option>LG그룹</option><option>포스코그룹</option></select></div></div>
+<div id="questions"></div><button class="btn primary" id="runDiagnosis" style="margin-top:16px">페르소나 진단 및 직무 매칭</button><div id="diagnosisStatus" class="status">응답을 입력한 뒤 진단을 실행하세요. 응답은 이 브라우저 세션에서만 계산됩니다.</div>
 </section>
-<section id="method" class="panel"><h2>검증·출처·제한</h2><h3>필수 검증</h3><ul><li>Persona 역할: 산업안전·생산·정비 전문가 라벨 대비 Macro-F1, Precision, Recall</li><li>사고 포커스: KOSHA 사례 전문가 다중라벨 대비 태깅 정확도·누락률</li><li>설비 위험: 정상운전·비사고 데이터 포함 PR-AUC, Recall, 오경보율, 치명위험 누락률</li><li>운영 효용: 야간 알림 수, 중복경보율, 확인시간, 조치 리드타임</li></ul><h3>데이터·코드 출처</h3><ul><li><a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea" target="_blank" rel="noopener">NVIDIA Nemotron-Personas-Korea</a></li><li><a href="https://catalog.ngc.nvidia.com/orgs/nvidia/nemotron-personas/resources/nemotron-personas-dataset-ko_kr/-" target="_blank" rel="noopener">NVIDIA Nemotron-Personas-Korea-Extended</a></li><li><a href="https://www.data.go.kr/data/15163146/fileData.do" target="_blank" rel="noopener">KOSHA 제조업 사고사례</a></li><li><a href="https://github.com/ahky900-art/refractory/blob/main/ontology-enhanced.js" target="_blank" rel="noopener">Refractory 설비 온톨로지</a></li><li><a href="https://github.com/ahky900-art/refractory/blob/main/maintenance-planning.js" target="_blank" rel="noopener">Refractory 정비 프로파일</a></li><li><a href="https://github.com/ahky900-art/persona-manufacturing-ai-agent" target="_blank" rel="noopener">본 프로젝트 GitHub 저장소</a></li></ul><div class="notice">이 페이지는 현장 안전관리 시스템이 아닙니다. 실시간 감지, 자동 작업중지, 법정 위험성평가 기능을 수행하지 않습니다. 실제 운영 전 현장 전문가 검증, 데이터 품질검토, 접근통제 및 감사로그가 필요합니다.</div></section>
-<footer class="small" style="padding:18px 2px">Persona Manufacturing AI Safety Agent · GitHub Pages static dashboard · Research prototype</footer>
+<section id="matching" class="panel">
+<h2>개인별 직무 매칭 결과</h2><p class="sub">설문에서 드러난 선호·행동 근거와 직무 인터뷰에서 추출한 요구 역량을 비교합니다. 데이터가 충분하지 않은 경우 추천을 보류합니다.</p><div id="matchResult" class="result">먼저 개인 진단 설문을 완료하세요.</div><h3 style="margin-top:18px">면접 준비 질문지</h3><div id="interviewQuestions" class="result">매칭 결과에 따라 직무별 질문을 제안합니다.</div></section>
+<section id="settings" class="panel">
+<h2>데이터 연결 설정</h2><p class="sub">API 키를 정적 GitHub Pages HTML에 직접 입력하거나 커밋하지 마세요. Render 등 백엔드에 비밀키를 보관하고 이 대시보드는 프록시 API만 호출하도록 설계합니다.</p>
+<label>Backend API Base URL</label><input id="apiBase" placeholder="https://your-career-api.onrender.com">
+<div class="row"><div><label>YouTube 검색 엔드포인트</label><input value="/api/youtube/search" readonly></div><div><label>Gemini 키워드 추출 엔드포인트</label><input value="/api/gemini/extract" readonly></div></div>
+<div class="row"><button class="btn primary" id="saveSettings">설정 저장</button><button class="btn" id="testBackend">연결 테스트</button></div><div id="settingsStatus" class="status">백엔드 미설정. 브라우저 로컬 저장소에 API Base URL만 저장합니다.</div>
+<h3 style="margin-top:20px">권장 백엔드 API 계약</h3><table><thead><tr><th>Endpoint</th><th>요청</th><th>응답</th></tr></thead><tbody>
+<tr><td>GET /api/persona/schema</td><td>dataset=nvidia/Nemotron-Personas-Korea</td><td>컬럼 목록·연령 필드 후보·샘플</td></tr>
+<tr><td>POST /api/persona/filter</td><td>age_min=20, age_max=29</td><td>필터된 총건수·결측·중복·페이지</td></tr>
+<tr><td>GET /api/youtube/search</td><td>query, company, job</td><td>videoId, title, channel, publishedAt, url</td></tr>
+<tr><td>POST /api/gemini/extract</td><td>transcript, source_url</td><td>직무·업무·역량·행동근거·키워드·인용구</td></tr>
+<tr><td>POST /api/match</td><td>survey_answers, job_ontology</td><td>설명 가능한 직무별 적합도·갭·근거</td></tr></tbody></table>
+<div class="notice" style="margin-top:16px">YouTube Data API는 영상 검색 메타데이터를 제공하지만 모든 영상의 자막 원문을 보장하지 않습니다. 자막은 공개 transcript 또는 허용된 공식 원문을 별도로 확보해야 합니다. 무단 스크래핑·저작권 있는 전체 자막 저장은 피하고, 요약·키워드와 짧은 근거 문장 및 원본 링크를 보관하세요.</div>
+</section>
 </main>
 <script>
-
-const ontologyDetails={
- hf:["① Hugging Face 원천 데이터","Nemotron-Personas-Korea의 occupation, professional_persona, skills_and_expertise, persona 등 직무 관련 필드를 읽습니다. 기본·Extended 스키마를 구분하고 실제 파일의 필드 존재 여부를 먼저 검증합니다.","관계: HAS_FIELD / DESCRIBES · 근거: 원천 데이터 스키마. OCEAN·MBTI·건강·인구통계는 작업자 위험점수 산출에 사용하지 않습니다."],
- "hf-fields":["원천 필드","occupation과 professional_persona는 각 4점, skills_and_expertise_list는 3점, 서술형 기술·상세 페르소나는 2점, 경력목표·종합 persona는 1점으로 분류 근거를 구성합니다.","관계: EXTRACTS_FIELD · 근거: 프로젝트의 초기 규칙. 필드 누락·언어·표현 차이에 대한 검증이 필요합니다."],
- persona:["② Persona 유형","원천 직무 서술을 공정·원료·재료, 설비·정비, 전기·계장, 생산·운전, 안전·환경, 물류·인양, 품질·검사, 관리·감독의 8개 기능적 역할로 다중 분류합니다.","관계: CLASSIFIED_AS · 근거: 필드 가중치와 키워드 규칙. 실제 사람의 MBTI 유형이나 사고 성향을 뜻하지 않습니다."],
- "persona-roles":["역할 분류 기준","각 역할은 키워드 사전과 원천 필드 가중치로 점수화합니다. 매칭된 원문 필드·키워드를 보존해 분류 이유를 추적합니다.","관계: HAS_CLASSIFICATION_EVIDENCE · 근거: 규칙 기반. 전문가 라벨로 Macro-F1·재현율을 검증해야 합니다."],
- accident:["③ 산재 유형","KOSHA 사고 제목·개요·원인·예방대책에서 끼임, 추락, 충돌, 화재·폭발, 질식·중독, 감전, 근골격 위험을 다중 태깅합니다.","관계: FOCUSES_ON / REVIEWS_THROUGH · 근거: 사고 서술과 역할별 검토 질문. Persona가 해당 사고를 더 잘 예측한다는 뜻은 아닙니다."],
- "accident-tags":["사고 포커스 태그","사고 원문에서 위험 키워드를 추출하고 원인·예방대책을 함께 연결합니다. 한 사례에 여러 위험유형이 붙을 수 있습니다.","관계: TAGGED_AS · 근거: 규칙 기반 태깅. 원문 문맥과 전문가 라벨 검토가 필요합니다."],
- risk:["④ 산업현장 Risk","Refractory 설비 프로파일과 제조업 사고사례를 연결합니다. 설비 건전성(침식·용손·균열·박락)과 작업자 안전(끼임·추락·화상·질식 등)을 분리해 관리합니다.","관계: CAN_OCCUR_IN / ASSOCIATED_WITH · 근거: 공정·작업 조건이 확인된 경우에만 적용되는 시나리오 가설입니다."],
- "risk-path":["현장 위험 경로","공정·원료·운전·정비 인자 → 상태 변화 → 물리·화학 메커니즘 → 손상·위험 → 취약 부위의 순서로 표현합니다.","관계: INFLUENCES / CAUSES_UNDER_CONDITION · 근거: refractory 저장소의 모델·프로파일 및 공학적 가설. 운전 데이터와 검사 결과로 검증해야 합니다."],
- scenario:["위험 시나리오","사고 유형과 실제 작업·설비 상태가 함께 성립할 때 위험 시나리오로 연결합니다. 예: 회전 롤러 이물 제거 + 운전 중 + LOTO 미확인 → 끼임 위험.","관계: REALIZED_UNDER_CONDITION · 근거: 조건부 시나리오. 단순히 설비 이름만 같다고 연결하지 않습니다."],
- monitor:["감지 신호 · 통제조치","쉘 온도·진동·차압·잔여 두께·가스농도·작업자 위치·작업허가·LOTO 등 가용한 신호를 연결합니다. 핵심 통제 실패는 별도 하드 알림 후보입니다.","관계: INDICATED_BY / MITIGATED_BY / TRIGGERS_ALERT · 근거: 현장 센서·점검·절차 데이터 연결 후 검증해야 합니다. 현재 실시간 센서 연동은 없습니다."]
-};
-document.querySelectorAll(".graph-node").forEach(g=>g.addEventListener("click",()=>{document.querySelectorAll(".ontology-svg .node").forEach(n=>n.classList.remove("selected"));const rect=g.querySelector(".node");if(rect)rect.classList.add("selected");const d=ontologyDetails[g.dataset.node];if(d)document.getElementById("ontologyDetail").innerHTML="<h3>"+d[0]+"</h3><p>"+d[1]+"</p><p class='small'>"+d[2]+"</p>"}));
-
-const edgeDefinitions={
-e1:["Hugging Face → Persona 8개","CLASSIFIED_AS · 직무 기반 분류","occupation, professional_persona, skills 등 Persona 원천 필드에서 역할별 키워드와 가중 점수를 계산합니다. 역할별 최소 점수를 충족한 경우 해당 P노드에 연결하며, 복수 역할 동시 분류를 허용합니다.","분류 필드 원문, 매칭 키워드, 필드별 가중치, 분류 점수. 이는 직무 분류 근거이지 작업자의 사고확률이 아닙니다."],
-e2:["KOSHA → 산재 유형 7개","TAGGED_AS · 사고사례 유형 태깅","사고 제목·발생 개요·원인·예방대책에 유형별 핵심어 또는 동의어가 확인될 때 A노드에 연결합니다. 한 사고에 복수 유형 태그를 허용합니다.","KOSHA 원천 레코드, 일치 문구, 태깅 규칙·신뢰도. KOSHA 공식 분류와 프로젝트 분류체계는 구분합니다."],
-e3:["P1 → A4·A5·A7","REVIEWS · 원료·재료 전문 검토","원료·재료의 조성, 반응성, 분진·유해성 또는 취급 특성이 화재·유해물질·수작업 노출 메커니즘과 관련될 때 연결합니다.","원료 성적서, MSDS, 입도·수분·조성, 작업방법."],
-e4:["P2 → A1·A2·A3·A6·A7","REVIEWS · 설비·정비 전문 검토","기계 구동·방호·정비·인양·에너지 격리 또는 정비 작업부하가 사고 경로에 관련될 때 연결합니다.","설비상태, 가드·인터록, 정비이력, LOTO, 인양계획."],
-e5:["P3 → A1·A4·A6","REVIEWS · 전기·계장 전문 검토","전기·PLC·센서·인터록·검지기·자동 재기동 신호가 사고 경로에 관여할 때 연결합니다.","PLC 이벤트, 인터록 로그, 전압·누설전류, 가스검지기 상태."],
-e6:["P4 → A1~A7","REVIEWS · 생산·운전 전문 검토","기동·정지·운전모드·생산부하·비정상 운전 또는 작업순서가 위험 노출조건을 바꿀 때 연결합니다.","운전모드, 생산량, 작업표준, 알람·운전 이력."],
-e7:["P5 → A1~A7","CONTROLS · 안전통제 검토","위험성평가·작업허가·보호구·출입통제·비상대응 등 예방통제의 적정성을 검토할 때 연결합니다.","위험성평가서, 작업허가서, 점검표, 교육·비상훈련 기록."],
-e8:["P6 → A1·A3·A7","REVIEWS · 물류·인양 전문 검토","차량·보행자 동선, 하역·운송·인양 또는 중량물 수작업이 존재할 때 연결합니다.","차량 위치·속도, 크레인 하중, 동선계획, 작업인원."],
-e9:["P7 → A2·A5·A7","VERIFIES · 품질·검사 검증","측정·검사·시료채취·NDT 등 검사 작업이 고소·유해환경·반복동작 노출을 동반할 때 연결합니다.","검사작업허가, 측정값, 검사절차, 노출시간."],
-e10:["P8 → A1~A7","COORDINATES · 관리·감독 조정","도급·교대·동시작업·작업간섭·감독공백·인력부족이 통제 실패에 영향을 줄 때 연결합니다.","작업조정 기록, 교대일지, 도급작업계획, 감독자 배치."],
-e11:["A1 → R1","CAN_MANIFEST_AS · 협착 위험 발현","회전·이송부 접근 또는 정비 중 구동 가능성이 있고 방호·인터록·LOTO 통제가 불충분할 때 연결합니다.","가드 상태, 위험부 속도, 정비허가, LOTO 확인. 예시 조건: 방호문 열림 AND 위험부 속도>0 rpm."],
-e12:["A2 → R2","CAN_MANIFEST_AS · 추락 위험 발현","고소·개구부 작업 중 추락방호가 없거나 작업자 접근이 통제되지 않을 때 연결합니다.","작업 위치, 난간·개구부 방호, 안전대 체결, 작업허가."],
-e13:["A3 → R3","CAN_MANIFEST_AS · 충돌·낙하 위험 발현","차량·보행자 동선 중첩, 인양물 하부 진입, 충돌예측시간 또는 정격하중 조건이 위험 기준에 도달할 때 연결합니다.","위치·속도, TTC, 크레인 하중률, 출입구역. TTC·하중 경보값은 현장 검증 대상입니다."],
-e14:["A4 → R4","CAN_MANIFEST_AS · 화재·폭발 위험 발현","가연성가스 누출·농도 상승 또는 고온·점화원·용융물 비산 조건이 함께 존재할 때 연결합니다.","%LEL, 가스압력·유량, 화염·온도, 작업허가."],
-e15:["A5 → R5","CAN_MANIFEST_AS · 질식·유해가스 위험 발현","밀폐공간·덕트·피트 진입 중 산소·유해가스 농도가 적정공기 기준을 벗어날 때 연결합니다.","O₂, CO, H₂S, CO₂, 환기상태, 진입허가."],
-e16:["A6 → R6","CAN_MANIFEST_AS · 감전·잔류에너지 위험 발현","전기·유체·중력 등 위험에너지 격리 후 무전압·잔류에너지 제거가 확인되지 않을 때 연결합니다.","검전, LOTO, 접지, 차단기·누전차단기 상태."],
-e17:["A7 → R7","CAN_MANIFEST_AS · 근골격 부담 위험 발현","중량물·반복동작·불리한 자세·장시간 작업이 작업별 인간공학 관리기준을 초과할 때 연결합니다.","중량·빈도·시간, 자세평가, 작업자 증상·유해요인조사."],
-e18:["R1~R7 → 관측 신호","INDICATED_BY · 위험 관측","위험별 센서·설비상태·작업허가·작업자 위치 데이터가 유효하고 시간 동기화될 때 연결합니다.","센서 교정·통신상태·타임스탬프·결측 여부. 신호가 없다는 사실을 위험이 없다는 뜻으로 해석하지 않습니다."],
-e19:["관측 신호 → 위험 경보","TRIGGERS · 조건부 경보 발생","정의된 AND/OR 조건과 임계값이 충족되고, 필요한 지속시간·히스테리시스 조건까지 충족되면 경보 상태로 전이합니다.","Threshold, 지속시간, 복귀 임계값, 신호 신뢰도. 법정 기준·제조사 기준·현장 시범값을 구분합니다."],
-e20:["R1~R7 → 통제조치","MITIGATED_BY · 위험 저감","경보 등급과 승인된 절차에 따라 작업중지·접근제한·에너지 격리·환기·보조장비·재평가를 연결합니다.","현장 비상절차, 안전관리자 승인, 인터록 권한. 자동 작업중지는 별도 안전검증 전제 없이는 실행하지 않습니다."],
-e21:["운전·원료·검사 데이터 → F1~F5","INDICATES_DEGRADATION · 설비 열화 지시","온도·조성·마모·열사이클·결함 데이터가 설비별 승인 운전창 또는 검사 한계를 벗어날 때 연결합니다.","설비 사양, 내화물 grade, 설계 최소두께, 열화상·검사 이력."]
-};
-
-const nodeEdgeMap={
-hf:["e1"],kosha:["e2"],
-P1:["e3"],P2:["e4"],P3:["e5"],P4:["e6"],P5:["e7"],P6:["e8"],P7:["e9"],P8:["e10"],
-A1:["e3","e4","e5","e6","e7","e8","e10","e11"],A2:["e4","e6","e7","e9","e10","e12"],A3:["e4","e7","e8","e10","e13"],A4:["e3","e5","e6","e7","e10","e14"],A5:["e3","e6","e7","e9","e10","e15"],A6:["e4","e5","e6","e7","e10","e16"],A7:["e3","e4","e7","e9","e10","e17"],
-R1:["e11","e18","e19","e20"],R2:["e12","e18","e19","e20"],R3:["e13","e18","e19","e20"],R4:["e14","e18","e19","e20"],R5:["e15","e18","e19","e20"],R6:["e16","e18","e19","e20"],R7:["e17","e18","e19","e20"],
-F1:["e21"],F2:["e21"],F3:["e21"],F4:["e21"],F5:["e21"]
-};
-const nodeTitles={hf:"Hugging Face 원천 데이터",kosha:"KOSHA 사고사례",P1:"P1 공정·원료·재료",P2:"P2 설비·기계·정비",P3:"P3 전기·계장·자동화",P4:"P4 생산·운전",P5:"P5 안전·환경·보건",P6:"P6 물류·운송·인양",P7:"P7 품질·검사·분석",P8:"P8 관리·감독·인력운영",A1:"A1 끼임·말림·협착",A2:"A2 추락·전도",A3:"A3 충돌·낙하물",A4:"A4 화재·폭발·화상",A5:"A5 질식·중독·유해물질",A6:"A6 감전·전기·에너지",A7:"A7 근골격·수작업",R1:"R1 회전·이송부 협착",R2:"R2 고소·개구부 추락",R3:"R3 차량·중량물 충돌·낙하",R4:"R4 가연성가스·고온 화재",R5:"R5 산소결핍·유해가스",R6:"R6 전기·잔류에너지",R7:"R7 반복·중량 수작업",F1:"F1 과열·핫스팟",F2:"F2 침식·마모",F3:"F3 화학부식·용손",F4:"F4 열충격·열피로",F5:"F5 박락·구조건전성"};
-document.querySelectorAll(".ontology-node[data-ontology-node]").forEach(node=>{
- node.setAttribute("tabindex","0");node.setAttribute("role","button");
- const activate=()=>{
-  const id=node.dataset.ontologyNode,related=nodeEdgeMap[id]||[];
-  document.querySelectorAll(".ontology-node[data-ontology-node]").forEach(n=>n.classList.toggle("node-active",n===node));
-  document.querySelectorAll(".edge-link").forEach(edge=>{const on=related.includes(edge.dataset.edge);edge.classList.toggle("edge-related",on);edge.classList.toggle("edge-muted",related.length>0&&!on)});
-  const panel=document.getElementById("ontologyDetail");
-  panel.innerHTML="<h3>"+nodeTitles[id]+"</h3><p><b>연결된 관계:</b> "+(related.length?related.map(x=>edgeDefinitions[x][1].split(" · ")[0]).join(" · "):"정의된 Edge 없음")+"</p><p>강조된 화살표를 클릭하면 관계의 연결 조건과 데이터 근거를 확인할 수 있습니다. "+(id[0]==="P"?"Persona는 사고 원인이 아니라 전문 검토 관점입니다.":id[0]==="A"?"산재유형은 사고 메커니즘 분류이며 현장 Risk와 구분합니다.":id[0]==="R"?"현장 Risk는 작업·설비·노출 조건이 확인될 때 활성화합니다.":"설비 건전성 열화 경로는 작업자 산재 경로와 별도로 평가합니다.")+"</p>";
-  if(related.length){const first=document.querySelector('.edge-link[data-edge="'+related[0]+'"]');if(first){const d=edgeDefinitions[related[0]];document.getElementById("edgeDetail").innerHTML="<h3>"+d[0]+"</h3><p><b>관계:</b> "+d[1]+"</p><p><b>연결 규칙:</b> "+d[2]+"</p><p class='small'><b>판정 근거:</b> "+d[3]+"</p>";}}
- };
- node.addEventListener("click",activate);node.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate();}});
-});
-document.querySelectorAll(".edge-link").forEach(btn=>btn.addEventListener("click",()=>{
- document.querySelectorAll(".edge-link").forEach(x=>x.classList.remove("selected"));btn.classList.add("selected");
- const d=edgeDefinitions[btn.dataset.edge];if(!d)return;
- document.getElementById("edgeDetail").innerHTML="<h3>"+d[0]+"</h3><p><b>관계:</b> "+d[1]+"</p><p><b>연결 규칙:</b> "+d[2]+"</p><p class='small'><b>판정 근거:</b> "+d[3]+"</p>";
-}));
-const roles=[
-{id:"process_materials",name:"공정·원료·재료 분석",focus:"원료 성상·조성·반응성·열·물질수지",lens:"원료·공정 편차 → 이상상태·열화",kw:["공정","화학","재료","금속","야금","원료","광물","슬래그","회분","소재","열역학","반응","제련","소성","process","chemical","materials","metallurgy","raw material"],w:{"occupation":4,"professional_persona":4,"skills_and_expertise_list":3,"skills_and_expertise":2,"detailed_persona":2,"career_goals_and_ambitions":1,"persona":1}},
-{id:"equipment_maintenance",name:"설비·기계·정비",focus:"회전·구동부·압력·유체설비·진동·정비",lens:"설비 고장·방호 실패·에너지 격리 미흡",kw:["기계","설비","정비","보전","회전","펌프","밸브","베어링","기어","용접","배관","압력용기","크레인","지게차","maintenance","mechanical","equipment","rotating","pump","valve"]},
-{id:"electrical_control",name:"전기·계장·자동화",focus:"전기 에너지·PLC·인터록·센서·계측 신뢰도",lens:"인터록 우회·센서 오류·감전·아크",kw:["전기","계장","자동화","제어","PLC","센서","계측","인터록","전력","모터","instrument","electrical","automation","control","sensor"]},
-{id:"production_operations",name:"생산·운전",focus:"운전조건·생산량·부하·기동정지·작업순서",lens:"운전 편차·절차 이탈·비정상 운전",kw:["생산","운전","조업","오퍼레이터","운전원","용해","소각","보일러","킬른","가열로","production","operator","operation","furnace","kiln"]},
-{id:"safety_environment",name:"안전·환경·보건",focus:"위험성평가·작업허가·LOTO·밀폐공간·화학물질",lens:"추락·끼임·질식·화재·폭발·유해물질",kw:["안전","산업안전","보건","환경","위험성평가","작업허가","LOTO","밀폐공간","소방","safety","environment","health","risk assessment"]},
-{id:"logistics_lifting",name:"물류·운송·인양",focus:"지게차·크레인·운반·하역·적재·중량물",lens:"충돌·협착·낙하물·전도",kw:["물류","운송","운반","하역","인양","크레인","호이스트","지게차","적재","창고","logistics","lifting","forklift","crane","transport"]},
-{id:"quality_inspection",name:"품질·검사·분석",focus:"검사·시험·측정·NDT·품질편차",lens:"결함 조기발견 실패·검사 누락·측정오류",kw:["품질","검사","시험","분석","측정","비파괴","NDT","품질관리","실험실","laboratory","quality","inspection","testing"]},
-{id:"supervision_management",name:"관리·감독·인력운영",focus:"작업조정·인력·교대·동시작업·도급·구역통제",lens:"감독 공백·작업 간섭·의사소통·허가 누락",kw:["관리자","감독","팀장","공장장","생산관리","현장관리","공사관리","프로젝트관리","인사","교육","supervisor","manager","management","project"]}
-];
-const weights={occupation:4,professional_persona:4,skills_and_expertise_list:3,skills_and_expertise:2,detailed_persona:2,career_goals_and_ambitions:1,persona:1};
-const focusRules={
-"끼임·말림·협착":["끼임","말림","협착","회전부","롤러","롤","기어","컨베이어","끼어","LOTO"],
-"추락·전도":["추락","떨어짐","전도","넘어짐","개구부","사다리","비계","고소"],
-"충돌·낙하물":["충돌","부딪힘","맞음","낙하","비래","크레인","지게차","인양","운반"],
-"화재·폭발·화상":["화재","폭발","화상","화염","용융","고온","불티","가스누출","점화"],
-"질식·중독·유해물질":["질식","산소결핍","중독","유해가스","밀폐공간","황화수소","일산화탄소","분진","누출"],
-"감전·전기·에너지":["감전","전기","누전","아크","전원","정전","차단기","에너지 차단"],
-"근골격·수작업":["근골격","중량물","근육","요통","반복작업","수작업","인력운반"]};
-const equipment={
-"래들":[["슬래그 FeOx·SiO₂ 변화","슬래그 점도·젖음성·저융점 반응상 변화","MgO 용해·입계 침투·반응층 박리","슬래그 라인 용손·침투층 확대","슬래그 라인","슬래그 XRF, 잔여 두께, 벽면·쉘 온도"],["교반 가스 유량·시간 증가","벽면 전단응력·물질전달 증가","침식·용해 경계층 제거","슬래그 라인 국부 침식","슬래그 라인·용강 접촉 측벽","가스 유량·압력, 교반 시간, 국부 두께"],["출강온도·고온 유지시간 증가","계면 반응속도 증가","화학적 용해·침투 촉진","용손·잔존 두께 감소","용강 접촉 측벽","온도 이력, 유지시간, 잔여 두께"],["급격한 냉각·재가열 반복","내외부 온도구배 증가","열피로·열충격","균열·스폴링·벽돌 탈락","측벽·바닥","온도 램프, 열화상, 균열검사"]],
-"로터리 킬른":[["원료 Fe·알칼리·염류 증가","저융점 액상·점착성 용융물","액상 침투·용해·클링커 부착","벽돌 침식·링 형성 악화","소성대·전이대","원료 XRF·회분 융점, 온도, 링·코팅, 두께"],["처리량·가스 유속·분진 증가","입자 충돌·벽면 전단 증가","마모·침식","입구·예열대 라이닝 두께 감소","입구·예열대","처리량, 유속·차압, 분진 입도, 두께"],["소성온도·고온 체류시간 증가","클링커 액상·계면 반응 증가","열화학적 용손·침투","소성대 용손·코팅 불안정","소성대","온도·체류시간, 쉘 스캐너, 코팅·링, 두께"],["기동정지·승강온 변화","열팽창 차이 누적","열피로·코팅 박리","전이대 균열·스폴링","상·하부 전이대","기동정지 횟수, 승강온 속도, 쉘 온도"]],
-"RFCC 재생기":[["촉매 순환량·입자 속도 증가","고체 충돌 운동량·벽면 전단 증가","고속 입자 침식","캐스터블 두께 감소","사이클론·전이 콘·덴스 베드","촉매량·입도, 차압, 촉매 손실, 라이닝 두께"],["후연소·국부 O₂·온도 증가","국부 과열·산화 분위기 강화","소결·산화·열화학 균열","핫스팟·균열·박락","희박상·사이클론 상부","O₂·CO, 다점 온도, 쉘 온도, 후연소 위치"],["촉매 입도·유동 편류","특정 벽면 충돌 집중","국부 침식·마모","타깃벽·접선부 편중 마모","사이클론 접선부·타깃벽","차압, 촉매 입도·손실, 온도 비대칭"]],
-"소각로":[["폐기물 Na/K/Cl/S·회분 증가","알칼리염·황산염·염화물 침착·저융점 액상","용융염 부식·기공 침투","화학적 용손·표면 박리","연소실·2차 연소실","폐기물·비산회 XRF, 온도, 표면·두께"],["수분·발열량·투입량 변동","연소온도·열유속 반복 변동","열피로·열충격","균열·스폴링·캐스터블 탈락","연소실","수분·발열량, 투입량, 온도 램프, 검사"],["회분·클링커 유속·충돌 증가","벽면 충돌·마찰 증가","기계적 침식·마모","측벽·하부·배출부 마모","회분 접촉부","회분량·입도, 차압·막힘, 국부 두께"],["캐스터블 수분·두께·건조속도","내부 증기압·온도구배 증가","폭렬성 스폴링·건조균열","초기 운전 중 대면적 박락","연소실","수분·두께, 양생·dry-out 로그, 초기검사"]],
-"용융로형 소각로":[["슬래그 SiO₂·FeOx·알칼리 변화","액상선·점도·젖음성 변화","용해·확산·침투","용융조 벽·바닥 용손","용융조","슬래그 XRF·염기도, 온도, 두께, 쉘 온도"],["용융온도·접촉시간 증가","계면 반응·용해속도 증가","화학적 부식·용융 침식","슬래그 라인 후퇴","슬래그 라인","용융온도, 조성, 접촉시간, 두께"],["출탕 유량·속도·노즐 편류","국부 전단·마찰·온도구배 증가","유동 침식·열기계 마모","출탕구 확대·노즐 손상","출탕구","출탕 유량·시간, 노즐 개구, 보수 이력"]],
-"화격자형 소각로":[["폐기물 Cl·Na/K·S·비산회 변화","염화물·황산염 침착·부식환경","용융염 부식·침투·산화","표면 부식·박리","화격자 상부·후연소실","비산회 XRF, 온도, 표면·두께"],["투입량·낙하·화격자 속도 증가","충돌 에너지·마찰 증가","충격·마모·침식","상부·하부 측벽 마모","화격자 상부·재 배출부","투입량, 낙하 이벤트, 화격자 속도, 두께"],["공기 분배·화염·온도 편차","국부 과열·온도구배","열피로·열충격·산화","균열·박락·핫스팟","측벽·천장·후연소실","1·2차 공기, 다점 온도, 열화상"],["SiC 결합계·산화·조인트 열화","산화·염 침투 경로 증가","산화·화학부식·조인트 침식","표면 열화·균열·탈락","화격자 상부·측벽","SiC 표면·조인트, 수증기·온도·염류"]],
-"가열로":[["버너 화염 길이·방향·공기비","국부 열유속 증가","국부 과열·열화학 열화","버너블록 균열·천장 핫스팟","버너 블록·가열대","버너별 부하·공기비, 화염방향, 노온, 열화상"],["강재 스케일 발생·낙하 증가","FeO 스케일 접촉·마찰 증가","용융 스케일 침투·노상 마모","노상·스키드 주변 침식","노상·스키드","강종·가열온도, 스케일량, 노상두께"],["장입·추출·재가열 반복","열사이클 누적","열피로·스폴링","천장·도어·버너 주변 박락","가열대·도어·전이부","기동정지, 승강온, 위치별 온도"]],
-"고로":[["슬래그 FeO·SiO₂·알칼리·용선온도","계면 반응 증가","용해·침투·열화학 부식","노상·출선구 잔여두께 감소","노상·출선구","슬래그 조성, 용선온도, 냉각수 열수지, 열전대"],["송풍·가스 유속·장입 하강 증가","벽면 충돌·전단 증가","마모·침식","샤프트·보시 국부 마모","벨리·샤프트","송풍량, 가스유속, 장입 입도·분배"],["출선 빈도·용선 유속 편류","출선구 유동·마찰 집중","기계적 침식·용손","출선구 확대·주변 손상","출선구","출선 횟수·시간, 개공길이, 머드건 사용량"],["휴풍·감풍·재가동 반복","온도구배·구조응력 변화","열충격·열피로","균열·박락·변형","노상·하부 샤프트","휴풍 이벤트, 냉각속도, 열전대"]],
-"2차 개질로":[["공정가스·스팀 조성·분압 변화","라이닝 화학분위기·열전달 변화","가스-고체 반응 가능성·휘발/재응축","표면 열화·균열·핫스팟","연소실·출구 전이부","가스·스팀 조성, 수증기 분압, 온도"],["버너 부하·화염 편향","국부 과열·열유속 편차","열화학 열화·열응력","버너타일·돔 균열/박락","버너·연소실","버너별 부하, 화염방향, 출구온도, 열화상"],["촉매 충전량·차압·가스 편류","지지부 하중·국부 유속 증가","기계응력·침식·핫스팟","촉매 지지 돔·전이부 손상","촉매 지지부","촉매 차압, 온도분포, 가스 분배"]],
-"Claus Thermal Reactor":[["H₂S/SO₂·공기비·황증기 변화","황계 분위기·국부 온도 변화","분위기 의존 열화·국부 과열","버너타일·Checker 열화","버너타일·주연소실·Checker","H₂S/SO₂, O₂·공기비, 온도, Checker 차압"],["버너 화염·연소 부하 편향","국부 열유속·온도구배 증가","열충격·열피로","타일 균열·박락","버너 타일·주연소실","버너별 부하, 화염, 다점 온도"],["Checker 차압·침착·막힘","가스 유동 편류·압력손실 증가","유동 편류·국부 열화","Checker 막힘·벽돌 손상","Checker brick·W.H.B. 전이부","차압, 개구율, 온도편차"]],
-"CFB 보일러":[["순환재 유량·속도·고형물 증가","입자 충돌·벽면 전단 증가","입자 침식","라이닝 마모·두께 감소","하부 노·사이클론","순환재 유량·입도, 차압, 두께"],["회분 Na/K/Cl/S·융점 변화","저융점 회분·부식성 침착","화학침투·고온부식","표면 열화·용손","수냉벽 전이부·사이클론","회분 XRF·융점, 온도, O₂·CO"],["베드온도·공기분배 편차","국부 과열·열구배","열응력·열충격","균열·핫스팟·박락","하부 노·사이클론","베드온도, 공기량, 다점 온도"],["앵커·스터드·캐스터블 수분·건조","지지력 저하·증기압 증가","박리·폭렬성 스폴링","대면적 라이닝 탈락","전이부·루프실·딥레그","앵커 검사, 수분·두께, dry-out 로그"]]};
-const safety=[
-["회전설비 정비·이물 제거","끼임·말림","설비 운전상태 불명, LOTO 미확인, 방호장치 해제","정지·에너지 격리, 잠금표찰, 잔류에너지 확인","정비 중 LOTO 미확인"],
-["크레인·호이스트 인양","낙하물·협착·충돌","인양물 하부 작업자, 슬링 손상, 신호수 부재","인양구역 통제, 정격·체결 확인, 신호수 통신","매달린 하중 아래 사람 감지"],
-["고소·개구부 작업","추락","난간·덮개 미설치, 발판 불량, 추락방호 미착용","덮개·난간, 발판 점검, 추락방호, 작업허가","방호 미확보 상태 작업자 접근"],
-["용융물·고온설비 주변","화상·용융물 접촉","용융물 누출·비산, 고온 표면, PPE 미확인","용융물 경로·대피구역, 차폐·냉각, 내열 PPE","용융물 누출 또는 비산"],
-["밀폐공간·덕트·호퍼","산소결핍·유해가스·매몰","가스측정 미실시, 환기 중단, 격리 미흡","산소·유해가스 측정, 환기·격리, 감시인·구조계획","가스측정 미확인 또는 가스 경보"],
-["지게차·로더 운행","충돌·끼임","보행자·차량 동선 중첩, 후진 사각, 유도자 부재","동선 분리, 속도·후진경보, 유도자, 운행점검","보행자-차량 위험구역 동시 점유"]];
 const $=id=>document.getElementById(id);
-
-document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll("section.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")}));
-$("roleCards").innerHTML=roles.map(r=>'<div class="card"><h3>'+r.name+'</h3><p><b>집중 관점</b> '+r.focus+'</p><p><b>사고 검토 렌즈</b> '+r.lens+'</p><div>'+r.kw.slice(0,8).map(k=>'<span class="tag">'+k+'</span>').join("")+'</div></div>').join("");
-function classifyRole(){let t=$("personaText").value.toLowerCase(),scores=roles.map(r=>({r,s:r.kw.filter(k=>t.includes(k.toLowerCase())).length})).filter(x=>x.s).sort((a,b)=>b.s-a.s);$("personaResult").innerHTML=scores.length?scores.map(x=>'<div><b>'+x.r.name+'</b> · 키워드 '+x.s+'개 <div class="bar"><span style="width:'+Math.min(100,x.s*14)+'%"></span></div><span class="small">일치 근거: '+x.r.kw.filter(k=>t.includes(k.toLowerCase())).join(", ")+'</span><p>'+x.r.lens+'</p></div>').join(""):'일치 키워드가 없어 미분류입니다. 역할을 억지로 지정하지 않습니다.'}
-$("classifyPersona").onclick=classifyRole;classifyRole();
-function classifyAcc(){let t=$("accidentText").value.toLowerCase(),hits=Object.entries(focusRules).map(([name,words])=>({name,matched:words.filter(w=>t.includes(w.toLowerCase()))})).filter(x=>x.matched.length).sort((a,b)=>b.matched.length-a.matched.length);$("accidentResult").innerHTML=hits.length?hits.map(x=>'<div><b>'+x.name+'</b><p>매칭 키워드: '+x.matched.join(", ")+'</p></div>').join(""):"분류된 위험 포커스가 없습니다. 사례 원문을 보완하거나 전문가 태깅이 필요합니다."}
-$("classifyAccident").onclick=classifyAcc;
-$("focusCards").innerHTML=Object.entries(focusRules).map(([n,w])=>'<div class="card"><h3>'+n+'</h3><p>키워드: '+w.join(" · ")+'</p></div>').join("");
-const eq=$("equipmentSelect");Object.keys(equipment).forEach(k=>eq.add(new Option(k,k)));function renderEq(){let name=eq.value,rows=equipment[name]||[];$("equipmentDetail").innerHTML=rows.map((r,i)=>'<div class="card risk" style="margin-bottom:10px"><h3>'+ (i+1)+'. '+r[0]+'</h3><div class="chain"><span>'+r[1]+'</span><b>→</b><span>'+r[2]+'</span><b>→</b><span>'+r[3]+'</span></div><p><b>취약 부위:</b> '+r[4]+'</p><p><b>관측 후보:</b> '+r[5]+'</p></div>').join("")}
-eq.onchange=renderEq;renderEq();
-$("safetyCards").innerHTML=safety.map(s=>'<div class="card"><h3>'+s[0]+'</h3><p><b>위험:</b> '+s[1]+'</p><p><b>위험 트리거:</b> '+s[2]+'</p><p><b>핵심 통제:</b> '+s[3]+'</p><p style="color:#a12b24"><b>하드 알림 후보:</b> '+s[4]+'</p></div>').join("");
-
-/* Live source API viewer: isolated to avoid changing legacy dashboard functions */
-(()=>{
-const HF_DATASET="nvidia/Nemotron-Personas-Korea";
-const KOSHA_URL="https://persona-manufacturing-kosha-api.onrender.com";
-const $api=id=>document.getElementById(id);
-const escApi=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const normApi=v=>String(v??"").toLocaleLowerCase().replace(/\s+/g," ");
-let hfRows=[],koshaRows=[],hfSplit=null;
-const personaDefs=[
-{name:"공정·원료·재료 분석",reason:"원료 조성·물성·반응성과 공정조건의 관계를 검토합니다.",kw:["공정","화학","재료","금속","야금","원료","광물","슬래그","회분","소재","열역학","반응","제련","소성","process","chemical","materials","metallurgy","raw material"]},
-{name:"설비·기계·정비",reason:"기계적 건전성, 회전·구동부, 설비 고장 및 정비작업을 검토합니다.",kw:["기계","설비","정비","보전","회전","펌프","밸브","베어링","기어","용접","배관","압력용기","크레인","지게차","maintenance","mechanical","equipment","rotating","pump","valve"]},
-{name:"전기·계장·자동화",reason:"전기 에너지, 제어시스템, 센서·계측 및 인터록 신뢰성을 검토합니다.",kw:["전기","계장","자동화","제어","PLC","센서","계측","인터록","전력","모터","instrument","electrical","automation","control","sensor"]},
-{name:"생산·운전",reason:"생산부하, 운전조건, 기동·정지 및 작업절차의 영향을 검토합니다.",kw:["생산","운전","조업","오퍼레이터","운전원","용해","소각","보일러","킬른","가열로","production","operator","operation","furnace","kiln"]},
-{name:"안전·환경·보건",reason:"위험성평가, 작업허가, 에너지 격리, 유해인자 및 작업자 보호를 검토합니다.",kw:["안전","산업안전","보건","환경","위험성평가","작업허가","LOTO","밀폐공간","소방","safety","environment","health","risk assessment"]},
-{name:"물류·운송·인양",reason:"운반·하역·인양·적재 과정의 충돌, 협착 및 중량물 위험을 검토합니다.",kw:["물류","운송","운반","하역","인양","크레인","호이스트","지게차","적재","창고","logistics","lifting","forklift","crane","transport"]},
-{name:"품질·검사·분석",reason:"검사·시험·측정과 품질편차, 결함 발견 및 측정오류를 검토합니다.",kw:["품질","검사","시험","분석","측정","비파괴","NDT","품질관리","실험실","laboratory","quality","inspection","testing"]},
-{name:"관리·감독·인력운영",reason:"작업조정, 교대·인력운영, 도급 및 현장 통제·의사소통을 검토합니다.",kw:["관리자","감독","팀장","공장장","생산관리","현장관리","공사관리","프로젝트관리","인사","교육","supervisor","manager","management","project"]}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('section.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')}));
+const sources=[
+{company:'삼성전자',type:'공식 채용·직무소개',title:'삼성전자 직무소개',url:'https://www.samsung.com/sec/about-us/careers/job-fields/kr/',note:'연구개발·설계·소자 등 직무 설명'},
+{company:'삼성전자',type:'공식 채용 채널',title:'삼성전자 DX부문 직무인터뷰',url:'https://www.samsung-dxrecruit.com/',note:'디자인·마케팅·해외영업·회로개발 등 인터뷰'},
+{company:'현대자동차',type:'공식 채용·직무인터뷰',title:'Team Hyundai 직무 인터뷰',url:'https://talent.hyundai.com/team/view.hc?category=JOB',note:'현직자 업무·문제해결·협업 경험'},
+{company:'현대자동차',type:'공식 YouTube',title:'현대자동차 채용 공식 채널',url:'https://www.youtube.com/@recruit_hyundai',note:'Team Hyundai Talk 및 직무인터뷰 플레이리스트'},
+{company:'SK하이닉스',type:'공식 채용·직무소개',title:'SK hynix Talent Hub 직무소개',url:'https://talent.skhynix.com/hub/ko/job/introduce',note:'Tech R&D·제조·Infra·Marketing·Staff'},
+{company:'LG그룹',type:'공식 채용·직무인터뷰',title:'LG Careers 직무 인터뷰',url:'https://careers.lg.com/detail',note:'R&D·마케팅·영업·생산품질 등 구성원 인터뷰'},
+{company:'포스코그룹',type:'공식 채용',title:'포스코그룹 채용',url:'https://recruit.posco.com/',note:'직무·채용 공고 원문 확인용'}
 ];
-const fieldWeights={occupation:4,professional_persona:4,skills_and_expertise_list:3,skills_and_expertise:2,detailed_persona:2,career_goals_and_ambitions:1,persona:1};
-const accidentDefs=[
-{name:"끼임·말림·협착",reason:"회전·왕복·이송 기계와 작업자 신체 접촉 위험",kw:["끼임","말림","협착","회전부","롤러","롤","기어","컨베이어","끼어","LOTO"]},
-{name:"추락·전도",reason:"높이 차이 또는 지지·균형 상실에 따른 추락·전도",kw:["추락","떨어짐","전도","넘어짐","개구부","사다리","비계","고소"]},
-{name:"충돌·낙하물",reason:"차량·운반장비·중량물 이동 관련 충돌·낙하",kw:["충돌","부딪힘","맞음","낙하","비래","크레인","지게차","인양","운반"]},
-{name:"화재·폭발·화상",reason:"점화·연소·폭발 및 고온 물질 접촉 위험",kw:["화재","폭발","화상","화염","용융","고온","불티","가스누출","점화"]},
-{name:"질식·중독·유해물질",reason:"산소결핍, 유해가스·화학물질·분진 노출",kw:["질식","산소결핍","중독","유해가스","밀폐공간","황화수소","일산화탄소","분진","누출"]},
-{name:"감전·전기·에너지",reason:"전기 접촉·누전·아크 및 차단되지 않은 에너지",kw:["감전","전기","누전","아크","전원","정전","차단기","에너지 차단"]},
-{name:"근골격·수작업",reason:"중량물 취급, 반복동작, 부적절한 자세의 신체부하",kw:["근골격","중량물","근육","요통","반복작업","수작업","인력운반"]}
+function renderSources(){const c=$('companyFilter').value,q=$('jobSearch').value.toLowerCase();$('sourceList').innerHTML=sources.filter(s=>(c==='all'||s.company===c)&&(!q||(s.title+s.note+s.company).toLowerCase().includes(q))).map(s=>'<article class="card"><div class="small">'+s.company+' · '+s.type+'</div><h3>'+s.title+'</h3><p>'+s.note+'</p><a href="'+s.url+'" target="_blank" rel="noopener">공식 원문 열기 ↗</a></article>').join('')}
+$('companyFilter').onchange=renderSources;$('jobSearch').oninput=renderSources;renderSources();
+const questions=[
+['업무 선호','문제가 주어졌을 때 가장 먼저 하는 행동은?','자료·데이터를 모아 원인을 분석한다|현장을 관찰하고 바로 시험해본다|관련자 의견을 모아 해결 방향을 조율한다|목표와 우선순위를 정하고 계획을 세운다'],
+['문제 해결','복잡한 문제를 해결했던 경험에서 본인의 역할은?','원인과 변수를 구조화했다|직접 실행하고 개선했다|팀 간 의견을 조정했다|새로운 방법이나 아이디어를 제안했다'],
+['협업 방식','팀 프로젝트에서 가장 자주 맡는 역할은?','분석·자료 조사|실행·일정 관리|발표·소통·조율|기획·방향 설정'],
+['의사결정','중요한 결정을 내릴 때 가장 중시하는 것은?','객관적 데이터와 근거|빠른 실행과 결과|이해관계자 합의|장기적 방향과 전략'],
+['학습 방식','새로운 기술이나 지식을 익힐 때 선호하는 방식은?','원리와 이론을 먼저 학습|직접 만들어보고 시행착오|전문가와 토론·피드백|목표를 정하고 체계적으로 학습'],
+['업무 환경','가장 몰입이 잘 되는 업무 환경은?','혼자 깊이 분석하는 환경|현장에서 움직이며 해결하는 환경|사람들과 협력하는 환경|자율적으로 기획하는 환경'],
+['강점','주변 사람에게 가장 자주 듣는 강점은?','논리적이고 꼼꼼하다|추진력이 있고 실행이 빠르다|소통을 잘하고 배려심이 있다|아이디어가 많고 큰 그림을 본다'],
+['보완점','업무에서 개선하고 싶은 부분은?','결정이 늦고 분석이 길어짐|세부 검토보다 실행을 앞세움|갈등을 피하려고 의견을 미룸|계획을 크게 잡고 실행이 늦어짐'],
+['커리어 동기','직장을 선택할 때 가장 중요한 기준은?','전문성·기술 성장|실제 성과·현장 영향력|팀·조직문화·협업|사업 방향·시장 성장성'],
+['경험 서술','가장 자신 있는 프로젝트 또는 경험을 구체적으로 적어주세요.','free']
 ];
-function personaHits(row){const hits=[];for(const p of personaDefs){let score=0,matched=[];for(const [f,w] of Object.entries(fieldWeights)){const v=String(row[f]??"");const m=p.kw.filter(k=>normApi(v).includes(normApi(k)));if(m.length){score+=w*m.length;matched.push(...m)}}if(matched.length)hits.push({...p,score,matched:[...new Set(matched)]})}return hits.sort((a,b)=>b.score-a.score)}
-function accidentHits(row){const source=Object.entries(row||{}).filter(([,v])=>typeof v==="string"&&v.trim()).map(([k,v])=>k+": "+v).join("\n");const t=normApi(source);return accidentDefs.map(d=>({...d,matched:d.kw.filter(k=>t.includes(normApi(k)))})).filter(d=>d.matched.length)}
-function renderLive(){
-const pc=Object.fromEntries(personaDefs.map(x=>[x.name,0])),ps=Object.fromEntries(personaDefs.map(x=>[x.name,[]]));
-hfRows.forEach(r=>personaHits(r).forEach(h=>{pc[h.name]++;if(ps[h.name].length<2)ps[h.name].push({r,h})}));
-$api("livePersonaCards").innerHTML=personaDefs.map(p=>'<article class="card"><h3>'+escApi(p.name)+'</h3><div class="api-count">'+pc[p.name]+'</div><div class="small">조회 표본 중 매칭 수</div><p>'+escApi(p.reason)+'</p>'+ps[p.name].map(x=>'<details class="api-record"><summary>실제 매칭 · 점수 '+x.h.score+' · '+escApi(x.h.matched.join(", "))+'</summary><p>'+escApi(x.r.occupation||x.r.professional_persona||"직무 미기재")+'</p></details>').join("")+'</article>').join("");
-const ac=Object.fromEntries(accidentDefs.map(x=>[x.name,0])),as=Object.fromEntries(accidentDefs.map(x=>[x.name,[]]));
-koshaRows.forEach(r=>accidentHits(r).forEach(h=>{ac[h.name]++;if(as[h.name].length<3)as[h.name].push({r,h})}));
-$api("liveAccidentCards").innerHTML=accidentDefs.map(d=>'<article class="card"><h3>'+escApi(d.name)+'</h3><div class="api-count">'+ac[d.name]+'</div><div class="small">유형별 매칭 레코드 수</div><p>'+escApi(d.reason)+'</p><div class="small">키워드: '+escApi(d.kw.join(" · "))+'</div>'+as[d.name].map(x=>'<details class="api-record"><summary>'+escApi(x.r["재해구분(제목)"]||x.r["재해구분"]||"사고 제목 미기재")+'</summary><p><b>일치:</b> '+escApi(x.h.matched.join(", "))+'</p><p><b>개요:</b> '+escApi(x.r["재해발생 개요(내용)"]||"미기재")+'</p><p><b>원인:</b> '+escApi(x.r["재해발생 원인"]||"미기재")+'</p><p><b>예방:</b> '+escApi(x.r["재해예방 대책"]||"미기재")+'</p></details>').join("")+'</article>').join("");
-const all=koshaRows.filter(r=>accidentHits(r).length).slice(0,25);
-$api("liveClassifiedCases").innerHTML=all.length?all.map((r,i)=>'<details class="api-record"><summary>'+(i+1)+'. '+escApi(r["재해구분(제목)"]||r["재해구분"]||"사고 제목 미기재")+' · '+accidentHits(r).map(x=>escApi(x.name)).join(" / ")+'</summary><p>'+accidentHits(r).map(x=>escApi(x.name)+": "+escApi(x.matched.join(", "))).join(" · ")+'</p><p><b>개요:</b> '+escApi(r["재해발생 개요(내용)"]||"미기재")+'</p><p><b>원인:</b> '+escApi(r["재해발생 원인"]||"미기재")+'</p></details>').join(""):'<div class="result">현재 표본에서 매칭된 사례가 없습니다.</div>';
-}
-async function loadHf(){
-hfRows=[];const splitRes=await fetch("https://datasets-server.huggingface.co/splits?dataset="+encodeURIComponent(HF_DATASET));
-if(!splitRes.ok)throw new Error("Hugging Face splits HTTP "+splitRes.status);
-const sd=await splitRes.json();hfSplit=(sd.splits||[]).find(x=>x.config==="default"&&x.split==="train");if(!hfSplit)throw new Error("default/train split 없음");
-let offset=0;while(offset<100){let take=Math.min(10,100-offset),batch=null;while(take>=1){const url="https://datasets-server.huggingface.co/rows?dataset="+encodeURIComponent(hfSplit.dataset)+"&config="+encodeURIComponent(hfSplit.config)+"&split="+encodeURIComponent(hfSplit.split)+"&offset="+offset+"&length="+take;const res=await fetch(url);if(res.ok){const d=await res.json();batch=(d.rows||[]).map(x=>x.row||x);break}const body=await res.text();if(res.status===422&&take>1){take=Math.max(1,Math.floor(take/2));continue}throw new Error("Hugging Face rows HTTP "+res.status+" "+body.slice(0,160))}if(!batch||!batch.length)break;hfRows.push(...batch);offset+=batch.length;if(batch.length<take)break}
-if(!hfRows.length)throw new Error("Hugging Face 조회 0건");
-}
-async function loadKosha(){
-koshaRows=[];let page=1,per=100,totalPages=1;
-while(page<=totalPages){const res=await fetch(KOSHA_URL+"/api/kosha/accidents?page="+page+"&per_page="+per);if(!res.ok)throw new Error("KOSHA HTTP "+res.status+" "+(await res.text()).slice(0,160));const d=await res.json();if(!Array.isArray(d.records))throw new Error("KOSHA records 배열 누락");koshaRows.push(...d.records);if(page===1){const total=Number(d.metadata&&d.metadata.total_count)||0;if(total)totalPages=Math.ceil(total/per)}if(d.count<per)break;page++}
-if(!koshaRows.length)throw new Error("KOSHA 조회 0건");
-}
-async function loadAll(){
-const status=$api("liveApiStatus");status.className="api-status";status.textContent="Hugging Face와 KOSHA API를 조회하고 있습니다…";
-const results=await Promise.allSettled([loadHf(),loadKosha()]);
-const errs=results.map((x,i)=>x.status==="rejected"?(i===0?"Hugging Face: ":"KOSHA: ")+x.reason.message:null).filter(Boolean);
-$api("liveHfCount").textContent=hfRows.length.toLocaleString();$api("liveHfMeta").textContent=hfSplit?hfSplit.dataset+" / "+hfSplit.config+" / "+hfSplit.split+" · 최대 100행 표본":"조회 실패";
-$api("liveKoshaCount").textContent=koshaRows.length.toLocaleString();$api("liveKoshaMeta").textContent="Render API · /api/kosha/accidents";
-if(hfRows.length)$api("liveHfSamples").innerHTML=hfRows.slice(0,4).map((r,i)=>'<details class="api-record"><summary>Persona 원천 '+(i+1)+' · '+escApi(r.occupation||r.professional_persona||"직무 미기재")+'</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">'+escApi(JSON.stringify(r,null,2).slice(0,3500))+'</pre></details>').join("");else $api("liveHfSamples").textContent="Hugging Face API 조회 실패";
-if(koshaRows.length)$api("liveKoshaSamples").innerHTML=koshaRows.slice(0,4).map((r,i)=>'<details class="api-record"><summary>KOSHA 원천 '+(i+1)+' · '+escApi(r["재해구분(제목)"]||"사고 제목 미기재")+'</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">'+escApi(JSON.stringify(r,null,2).slice(0,3500))+'</pre></details>').join("");else $api("liveKoshaSamples").textContent="KOSHA API 조회 실패";
-if(hfRows.length||koshaRows.length)renderLive();
-status.className="api-status"+(errs.length?" error":"");status.textContent=errs.length?"일부 API 조회 실패: "+errs.join(" | "):"API 연결 완료 · Hugging Face "+hfRows.length+"행 표본 / KOSHA "+koshaRows.length+"건 조회";
-}
-const btn=$api("reloadLiveApi");if(btn)btn.addEventListener("click",loadAll);loadAll();
-})();
-
+$('questions').innerHTML=questions.map((q,i)=>'<div class="card" style="margin:10px 0"><b>'+(i+1)+'. '+q[0]+'</b><p>'+q[1]+'</p>'+(q[2]==='free'?'<textarea id="ans'+i+'" placeholder="상황·본인 행동·결과를 적어주세요"></textarea>':'<select id="ans'+i+'"><option value="">선택하세요</option>'+q[2].split('|').map((x,j)=>'<option value="'+j+'">'+x+'</option>').join('')+'</select>')+'</div>').join('');
+const jobProfiles=[
+{name:'R&D·기술개발',weights:[4,3,1,2,4,1,4,1],keywords:'분석 · 실험 · 설계 · 검증 · 기술문제 해결'},
+{name:'생산기술·공정기술',weights:[3,4,2,3,3,4,3,2],keywords:'공정 최적화 · 현장 개선 · 데이터 분석 · 트러블슈팅'},
+{name:'설비기술·보전',weights:[2,4,2,2,3,4,3,2],keywords:'설비 진단 · 예방보전 · 고장 원인분석 · 신뢰성'},
+{name:'구매·SCM',weights:[3,3,4,4,2,2,3,2],keywords:'원가 · 협상 · 공급망 · 수급 리스크 · 협력사'},
+{name:'영업·마케팅',weights:[2,3,4,3,2,3,4,3],keywords:'고객분석 · 시장조사 · 제안 · 매출 · 커뮤니케이션'},
+{name:'경영기획·사업전략',weights:[4,2,3,4,3,2,3,4],keywords:'사업분석 · 전략 · KPI · 재무 · 프로젝트'}
+];
+const interviewQs=['해당 직무에서 가장 복잡했던 문제와 원인 분석 과정을 설명해 주세요.','데이터나 현장 근거를 활용해 개선 성과를 만든 경험은 무엇인가요?','다른 부서 또는 협력사와 의견이 달랐을 때 어떻게 조율했나요?','직무 수행에 필요한 역량 중 본인의 강점과 보완점은 무엇인가요?'];
+$('runDiagnosis').onclick=()=>{
+const vals=questions.map((q,i)=>$(('ans'+i)).value);const chosen=vals.slice(0,9).map(v=>Number(v));if(chosen.some(v=>!Number.isFinite(v))||vals.slice(0,9).some(v=>v==='')){$('diagnosisStatus').textContent='필수 1~9번 문항을 모두 선택해 주세요.';return}
+const dims=chosen.map(v=>v===0?0:v===1?1:v===2?2:3);const scored=jobProfiles.map(j=>{let score=0; j.weights.forEach((w,i)=>{const preference=dims[i];score+=w*(preference===0?1:preference===1?.9:preference===2?.85:.8)});return {...j,score:score/j.weights.reduce((a,b)=>a+b,0)*100}}).sort((a,b)=>b.score-a.score);
+const clusterNames=['분석·탐구형','실행·개선형','협업·조율형','기획·전략형'];const freq=[0,0,0,0];dims.forEach(v=>freq[v]++);const dominant=freq.indexOf(Math.max(...freq));
+$('diagnosisStatus').textContent='진단 완료 · '+($('personName').value||'익명 사용자')+' · 가장 강한 응답 경향: '+clusterNames[dominant]+'. 아래 점수는 설문 응답의 규칙 기반 탐색 점수이며 검증된 심리검사 결과가 아닙니다.';
+$('matchResult').innerHTML='<h3>개인 페르소나 가설: '+clusterNames[dominant]+'</h3><p>강점 응답 분포: '+freq.map((n,i)=>clusterNames[i]+' '+n+'개').join(' · ')+'</p><h3 style="margin-top:14px">직무 탐색 순위</h3>'+scored.map((x,i)=>'<div style="margin:12px 0"><b>'+(i+1)+'. '+x.name+'</b> · '+x.score.toFixed(1)+' / 100<div class="bar"><span style="width:'+x.score+'%"></span></div><div class="small">핵심 역량: '+x.keywords+'</div></div>').join('')+'<p class="small">실제 기업 인터뷰에서 추출된 역량 점수는 아직 연결되지 않았습니다. 현재는 설문 선택지에 기반한 초기 가설입니다.</p>';
+$('interviewQuestions').innerHTML='<ol>'+interviewQs.map(q=>'<li>'+q+'</li>').join('')+'</ol><p class="small">관심 기업: '+$('personCompany').value+' · 경험 서술: '+(vals[9]||'미입력')+'</p>';
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab==='matching'));document.querySelectorAll('section.panel').forEach(p=>p.classList.toggle('active',p.id==='matching'));
+};
+function apiBase(){return $('apiBase').value.trim().replace(/\/$/,'')}
+$('saveSettings').onclick=()=>{localStorage.setItem('careerApiBase',apiBase());$('settingsStatus').textContent='API Base URL 저장 완료. 비밀키는 저장하지 않습니다.'};
+$('apiBase').value=localStorage.getItem('careerApiBase')||'';
+$('testBackend').onclick=async()=>{try{if(!apiBase())throw new Error('Backend URL을 입력하세요.');const r=await fetch(apiBase()+'/health');if(!r.ok)throw new Error('HTTP '+r.status);$('settingsStatus').textContent='백엔드 연결 성공: '+await r.text()}catch(e){$('settingsStatus').textContent='연결 실패: '+e.message}};
+$('searchVideos').onclick=async()=>{try{if(!apiBase())throw new Error('데이터 연결 탭에서 Backend API Base URL을 먼저 설정하세요.');$('interviewStatus').textContent='YouTube 검색 중…';const url=apiBase()+'/api/youtube/search?query='+encodeURIComponent($('ytQuery').value);const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();const videos=d.items||d.videos||[];$('videoResults').innerHTML=videos.map(v=>'<div class="card" style="margin:8px 0"><b>'+((v.snippet&&v.snippet.title)||v.title||'제목 없음')+'</b><p>'+((v.snippet&&v.snippet.channelTitle)||v.channelTitle||'')+'</p><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+((v.id&&v.id.videoId)||v.videoId)+'">영상 열기</a></div>').join('')||'검색 결과가 없습니다.';$('interviewStatus').textContent='검색 완료 · '+videos.length+'건'}catch(e){$('interviewStatus').textContent='검색 실패: '+e.message+' · API 프록시 구현 및 YouTube Data API 키 설정이 필요합니다.'}};
+$('extractKeywords').onclick=async()=>{const t=$('transcript').value.trim();if(!t){$('keywordResult').textContent='인터뷰 원문을 입력하세요.';return}try{if(apiBase()){const r=await fetch(apiBase()+'/api/gemini/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({transcript:t,source_url:$('sourceUrl').value})});if(r.ok){const d=await r.json();$('keywordResult').textContent=JSON.stringify(d,null,2);return}}}catch(e){}const vocab=['데이터 분석','문제 해결','공정 최적화','협업','커뮤니케이션','원가 분석','공급망','고객 분석','시장 조사','품질','설비','자동화','프로젝트 관리','실험','설계','검증','생산성','개선','리더십','기획','전략','협상','현장'];const found=vocab.filter(w=>t.includes(w));$('keywordResult').innerHTML='<b>규칙 기반 임시 추출</b><p>'+ (found.length?found.map(w=>'<span class="tag">'+w+'</span>').join(''):'사전 키워드 일치 없음')+'</p><p class="small">Gemini API 연결 전의 단순 문자열 탐색입니다. 문맥·동의어·직무 의미를 이해한 추출 결과가 아닙니다. 출처: '+$('sourceUrl').value+'</p>'};
 </script></body></html>
