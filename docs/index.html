@@ -1,288 +1,140 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="20대 취준생 페르소나와 대기업 직무 인터뷰 기반 커리어 매칭">
-<title>Career Persona Intelligence</title>
+<meta name="description" content="Nemotron Korea 25-35세 페르소나 군집과 대기업 직무 매칭">
+<title>Career Persona Intelligence | Age 25–35</title>
 <style>
-:root{--bg:#f4f7fb;--panel:#fff;--ink:#15243b;--muted:#64748b;--line:#e1e8f0;--blue:#2459a6;--teal:#149b91;--soft:#edf3fb;--orange:#c56a2d;--shadow:0 8px 26px #2035500b}
+:root{--bg:#f3f6fb;--panel:#fff;--ink:#17263d;--muted:#63748b;--line:#dfe7f0;--blue:#245da8;--teal:#159b91;--orange:#c47732;--shadow:0 8px 26px #2035500b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.58 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:#12233d;color:white;padding:26px max(22px,calc((100vw - 1280px)/2)) 22px}
-.eyebrow{color:#a9c6f2;font-size:12px;font-weight:750;letter-spacing:.13em}h1{font-size:clamp(26px,3vw,36px);margin:6px 0}header p{margin:0;color:#d2dced;max-width:850px}
-main{max-width:1280px;margin:22px auto;padding:0 18px 56px}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px}
-nav{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}nav button,.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:10px 14px;cursor:pointer;font:inherit;font-weight:700}nav button.active,.btn.primary{background:var(--blue);border-color:var(--blue);color:white}
+header{background:#12233d;color:white;padding:27px max(20px,calc((100vw - 1260px)/2)) 24px}.eyebrow{color:#a9c6f2;font-size:12px;font-weight:800;letter-spacing:.14em}h1{font-size:clamp(26px,3vw,36px);margin:5px 0}header p{margin:0;color:#d2dced}
+main{max-width:1260px;margin:22px auto;padding:0 18px 55px}.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}button,.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:10px 14px;cursor:pointer;font:inherit;font-weight:700}button:hover,.btn:hover{border-color:var(--blue)}button:disabled{opacity:.5;cursor:wait}nav button.active,.primary{background:var(--blue);border-color:var(--blue);color:white}
 .panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow)}.panel.active{display:block}
-h2{font-size:22px;margin:0 0 5px}h3{font-size:16px;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:15px}.card p{margin:5px 0;color:var(--muted)}.metric{font-size:29px;font-weight:800;letter-spacing:-.03em}.muted{color:var(--muted)}.tag{display:inline-block;background:var(--soft);color:var(--blue);padding:3px 8px;border-radius:30px;font-size:12px;margin:3px 3px 0 0}
-.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}.flow div{padding:13px 10px;border:1px solid var(--line);border-radius:10px;background:#f8fafd;text-align:center;font-weight:700}.flow small{display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:4px}
+h2{font-size:22px;margin:0 0 5px}h3{font-size:16px;margin:20px 0 9px}.sub{color:var(--muted);margin:0 0 17px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}.card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:15px}.card p{margin:5px 0;color:var(--muted)}.metric{font-size:29px;font-weight:800;letter-spacing:-.03em}.muted,.small{color:var(--muted)}.small{font-size:12px}.tag{display:inline-block;background:#edf3fb;color:var(--blue);padding:3px 8px;border-radius:30px;font-size:12px;margin:3px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}.flow div{padding:13px 8px;border:1px solid var(--line);border-radius:10px;background:#f8fafd;text-align:center;font-weight:700}.flow small{display:block;color:var(--muted);font-weight:400;font-size:12px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
-input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:130px;resize:vertical}label{display:block;font-weight:700;margin:12px 0 5px}
-.note{padding:12px 14px;border:1px solid #d7e2f1;background:#f4f8fd;border-radius:9px;color:#35506f;margin:12px 0}.warning{border-color:#f0d7ad;background:#fff8ed;color:#87541b}
-.result{padding:14px;background:#f6f8fb;border:1px solid var(--line);border-radius:10px;margin-top:14px}.bar{height:9px;border-radius:9px;background:#e8edf4;overflow:hidden;margin:6px 0 12px}.bar span{display:block;height:100%;background:var(--teal)}
-table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f6f8fb}
-.source{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.source a{color:var(--blue);font-weight:700;text-decoration:none}.source a:hover{text-decoration:underline}
-.question{padding:12px 0;border-bottom:1px solid var(--line)}.scale{display:flex;gap:10px;align-items:center;margin-top:7px}.scale label{margin:0;font-weight:400;display:flex;align-items:center;gap:4px}.scale input{width:auto}
-.small{font-size:12px;color:var(--muted)}.hide{display:none!important}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:120px;resize:vertical}label{display:block;font-weight:700;margin:12px 0 5px}
+.note{padding:12px 14px;border:1px solid #d7e2f1;background:#f4f8fd;border-radius:9px;color:#35506f;margin:12px 0}.warn{border-color:#f0d7ad;background:#fff8ed;color:#87541b}.result{padding:14px;background:#f6f8fb;border:1px solid var(--line);border-radius:10px;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f6f8fb;position:sticky;top:0}
+.bar{height:9px;border-radius:9px;background:#e8edf4;overflow:hidden;margin:6px 0 12px}.bar span{display:block;height:100%;background:var(--teal)}
+.source{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.source a{color:var(--blue);font-weight:700;text-decoration:none}
+.question{padding:12px 0;border-bottom:1px solid var(--line)}.scale{display:flex;gap:10px;align-items:center;margin-top:7px;flex-wrap:wrap}.scale label{margin:0;font-weight:400;display:flex;align-items:center;gap:4px}.scale input{width:auto}
+.pill{display:inline-block;border-radius:30px;background:#edf3fb;padding:3px 9px;font-size:12px}.cluster-row{cursor:pointer}.cluster-row:hover{background:#f4f8fd}.legend{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.legend button{padding:5px 9px;font-size:12px}.plot{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fbfdff}.upload{border:1px dashed #9aabc0;padding:14px;border-radius:10px;background:#fafcff}
 @media(max-width:760px){.row{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.panel{padding:15px}.source{align-items:flex-start;flex-direction:column}}
-</style></head>
-<body>
-<header><div class="eyebrow">CAREER PERSONA INTELLIGENCE</div><h1>나의 페르소나로 찾는 대기업 직무</h1><p>Nemotron 20대 합성 페르소나 · 대기업 공식 직무 인터뷰 · 개인별 역량 진단과 직무 매칭</p></header>
-<main>
-<div class="topline"><span>취준생 자기이해·직무 탐색 연구용 대시보드</span><span>직무 탐색 · 데이터 분석 · 개인별 매칭 · v2.1 Career Edition</span></div>
-<nav>
-<button class="active" data-tab="overview">전체 구조</button><button data-tab="cohort">20대 페르소나</button><button data-tab="jobs">기업·직무 온톨로지</button><button data-tab="diagnosis">개인 진단</button><button data-tab="interviews">직무 인터뷰 수집</button><button data-tab="method">검증·출처</button>
+</style></head><body>
+<header><div class="eyebrow">CAREER PERSONA INTELLIGENCE · RESEARCH DASHBOARD</div><h1>나의 페르소나로 찾는 대기업 직무</h1><p>Nemotron Personas Korea · Age 25–35 · 95 성격어 · SBERT 768D · K-means K=5 · UMAP 2D</p></header>
+<main><div class="topline"><span>취준생 자기이해·직무 탐색 연구용</span><span>v3.0 · 25–35 Cohort Edition</span></div>
+<nav aria-label="대시보드 메뉴">
+<button class="active" data-tab="overview">전체 현황</button><button data-tab="cohort">연령 코호트</button><button data-tab="clusters">K-means 군집</button><button data-tab="umap">UMAP 시각화</button><button data-tab="jobs">기업·직무 온톨로지</button><button data-tab="diagnosis">개인 진단</button><button data-tab="interviews">직무 인터뷰</button><button data-tab="method">분석 방법</button>
 </nav>
-<section class="panel active" id="overview"><h2>Career Persona Intelligence</h2><p class="sub">취준생의 특성과 실제 기업 직무의 요구 역량을 근거 중심으로 연결합니다.</p>
+<section class="panel active" id="overview">
+<h2>25~35세 페르소나 분석</h2><p class="sub">첨부된 분석 코드와 검증된 연령별 집계값을 기준으로 구성했습니다.</p>
 <div class="grid">
-<div class="card"><div class="muted">원천 데이터</div><div class="metric">1,000,000</div><div class="small">Nemotron-Personas-Korea · train</div></div>
-<div class="card"><div class="muted">연령 필터</div><div class="metric">20–29</div><div class="small">age 필드 서버 측 필터링</div></div>
-<div class="card"><div class="muted">기업 공식 소스</div><div class="metric">6+</div><div class="small">삼성 · 현대차 · SK하이닉스 · LG · 포스코 · 한화</div></div>
-<div class="card"><div class="muted">직무 대분류</div><div class="metric">8</div><div class="small">초기 역량 온톨로지</div></div>
+<div class="card"><div class="muted">원천 데이터</div><div class="metric">1,000,000</div><div class="small">Nemotron-Personas-Korea · 9 parquet shards</div></div>
+<div class="card"><div class="muted">25~35세 코호트</div><div class="metric">168,244</div><div class="small">전체의 16.8244% · 포함 범위</div></div>
+<div class="card"><div class="muted">성격어 사전</div><div class="metric">95</div><div class="small">기존 사전 · 문장 내 존재 여부</div></div>
+<div class="card"><div class="muted">군집 / 임베딩</div><div class="metric">5 / 768D</div><div class="small">K-means · Korean SBERT</div></div>
 </div>
-<h3 style="margin-top:22px">분석 파이프라인</h3>
-<div class="flow"><div>① 원천 데이터<small>100만 레코드</small></div><div>② 20대 필터<small>age 20~29</small></div><div>③ 페르소나 군집<small>성격·행동·직무 맥락</small></div><div>④ 기업 직무 온톨로지<small>인터뷰 근거 키워드</small></div><div>⑤ 개인 매칭<small>설문·강점·역량 갭</small></div></div>
-<div class="note">핵심 설계 원칙: 합성 페르소나의 집단 패턴과 실제 개인의 자기보고 응답은 별도 데이터로 관리합니다. 합성 데이터만으로 개인을 진단하거나 채용 합격 가능성을 예측하지 않습니다.</div>
-<h3>운영 단계</h3><div class="grid">
-<div class="card"><b>데이터 진단</b><p>20대 연령 코호트의 직무 관련 문장과 특성을 탐색합니다.</p></div>
-<div class="card"><b>기업 직무 분석</b><p>공식 홈페이지·현직자 인터뷰·채용 YouTube의 실제 발언을 역량 노드에 연결합니다.</p></div>
-<div class="card"><b>개인별 추천</b><p>개인 설문 결과와 직무 요구 역량을 비교하고 추천 이유와 보완점을 제시합니다.</p></div>
-</div></section>
-<section class="panel" id="cohort"><h2>20대 페르소나 데이터</h2><p class="sub">원본 100만 레코드에 연령 조건을 직접 적용합니다. 분석 표본과 전체 필터 일치 건수를 구분해 표시합니다.</p>
-<div class="note">데이터 원천: <a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea" target="_blank" rel="noopener">NVIDIA Nemotron-Personas-Korea</a>. 26개 필드 중 age는 정수형입니다. 직무 분석에는 occupation, professional_persona, skills, career_goals, education 관련 필드만 사용합니다.</div>
-<div class="row"><div><label>분석 표본 수</label><select id="sampleN"><option>200</option><option selected>500</option><option>1000</option></select></div><div><label>연령 범위</label><input value="20~29세" disabled></div></div>
-<div class="btnrow"><button class="btn primary" id="loadCohort">20대 페르소나 조회</button><span id="cohortStatus" class="small">아직 조회하지 않았습니다.</span></div>
-<div class="grid"><div class="card"><div class="muted">20대 전체 필터 일치</div><div class="metric" id="cohortTotal">—</div><div class="small">HF Dataset Viewer 반환값</div></div><div class="card"><div class="muted">현재 분석 표본</div><div class="metric" id="cohortSample">—</div><div class="small">무작위 offset 표본</div></div><div class="card"><div class="muted">필터 상태</div><div class="metric" id="cohortPartial">대기</div><div class="small">partial 여부 확인</div></div></div>
-<div id="cohortResults"></div>
-<div class="small">군집화: 직무 관련 텍스트를 TF-IDF 벡터로 변환한 뒤 K-means(K=8)를 적용합니다. 표본 기반 탐색 결과이며, 한국어 형태소 분석 및 군집 안정성 검증은 후속 보완 대상입니다.</div>
+<h3>분석 파이프라인</h3><div class="flow"><div>① 원본 100만 건<small>9개 parquet</small></div><div>② 연령 필터<small>25~35세 · 168,244</small></div><div>③ 성격어 추출<small>95개 · binary presence</small></div><div>④ 임베딩·군집<small>TF-IDF × SBERT · K=5</small></div><div>⑤ UMAP·매칭<small>15,000 표본 시각화</small></div></div>
+<div class="note">해석 원칙: K-means는 768차원 벡터에서 수행하고, UMAP은 2차원 시각화에만 사용합니다. 연령과 직업은 군집 입력에서 제외됩니다.</div>
+<h3>현재 확보된 분석 산출물</h3><div class="grid">
+<div class="card"><b>첨부 자료에서 확인</b><p>연령별 건수, 분석 스크립트, 실행 설정, 결과 파일 명세</p><span class="pill">실측 집계</span></div>
+<div class="card"><b>추가 업로드 필요</b><p>cluster_summary.csv, cluster_term_rates.csv, umap_points.csv, metrics.json</p><span class="pill">군집 결과 원본</span></div>
+<div class="card"><b>개인 진단</b><p>질문 응답을 직무 관심·업무 행동 특성과 비교하는 탐색 기능</p><span class="pill">자기보고</span></div>
+</div><div class="note warn">첨부 ZIP에는 실행 스크립트와 연령 집계만 있으며 군집 결과 CSV/UMAP 좌표는 포함되어 있지 않습니다. 결과 파일이 업로드되기 전까지 N1~N5의 실제 비율과 대표 성격어는 표시하지 않습니다.</div>
 </section>
-<section class="panel" id="jobs"><h2>대기업 직무 온톨로지</h2><p class="sub">기업별 직무소개와 인터뷰를 실제 근거 문장에 연결하고, 업무활동 → 역량 → 페르소나 특성으로 매핑합니다.</p>
-<div class="grid" id="roleCards"></div>
-<h3 style="margin-top:22px">기업별 세부 직무 노드</h3><div id="jobCatalog"></div>
-<h3 style="margin-top:22px">공식 기업 자료 레지스터</h3><div id="sourcesList"></div>
-<div class="note">직무 역량은 회사가 공개한 공식 점수가 아닙니다. 인터뷰 문장에 근거해 분석자가 추출한 키워드이며, 근거 URL·문장·추출일·검토 상태를 함께 저장하는 구조로 관리합니다.</div>
+<section class="panel" id="cohort">
+<h2>연령 코호트</h2><p class="sub">검증된 연령별 건수를 표시합니다. 연령 필터는 25세 이상 35세 이하입니다.</p>
+<div class="grid"><div class="card"><div class="muted">필터 결과</div><div class="metric">168,244</div></div><div class="card"><div class="muted">최소 연령</div><div class="metric">25</div></div><div class="card"><div class="muted">최대 연령</div><div class="metric">35</div></div><div class="card"><div class="muted">필터 비중</div><div class="metric">16.8244%</div></div></div>
+<h3>연령별 레코드 수</h3><div id="ageBars"></div><div class="small">출처: 첨부 ZIP의 verified_age_counts.csv</div>
 </section>
-<section class="panel" id="diagnosis"><h2>개인별 페르소나 진단</h2><p class="sub">질문 응답을 통해 개인의 업무 선호와 강점 패턴을 찾고, 직무 요구 역량과 비교합니다.</p>
-<div class="note">응답은 이 브라우저 안에서만 계산합니다. 서버에 저장하지 않습니다. 성격검사나 채용 합격 예측이 아닌 직무 탐색용 자기보고 도구입니다.</div>
-<form id="survey">
-<div id="questions"></div>
-<label>관심 직무 분야 (복수 선택)</label><div class="grid" id="interestOptions"></div>
-<label>전공·프로젝트·업무 경험 (선택)</label><textarea id="experience" placeholder="예: 산업공학, 생산 데이터 분석 프로젝트, 공정 개선 경험"></textarea>
-<div class="btnrow"><button class="btn primary" type="submit">나의 페르소나와 직무 매칭</button><button class="btn" type="reset">초기화</button></div></form>
-<div id="matchResult"></div>
+<section class="panel" id="clusters">
+<h2>K-means 군집 결과</h2><p class="sub">분석 스크립트가 생성한 cluster_summary.csv와 cluster_term_rates.csv를 읽어 실제 N1~N5 결과를 표시합니다.</p>
+<div class="upload"><b>분석 결과 파일 불러오기</b><p class="small">cluster_summary.csv, cluster_term_rates.csv, metrics.json, umap_points.csv를 한 번에 선택할 수 있습니다.</p><input type="file" id="resultFiles" multiple accept=".csv,.json"></div>
+<div id="clusterStatus" class="note warn">실제 군집 결과 파일을 아직 불러오지 않았습니다. 분석 결과를 임의 생성하지 않습니다.</div>
+<div id="clusterMetrics" class="grid"></div><div id="clusterTable"></div><div id="termTable"></div>
 </section>
-<section class="panel" id="interviews"><h2>대기업 직무 인터뷰 수집</h2><p class="sub">공식 홈페이지와 기업 공식 YouTube 채널을 우선 수집합니다. 검색 결과의 채널 소유 여부를 확인한 후 근거 데이터로 승인합니다.</p>
-<div class="row"><div><label>기업</label><select id="company"><option>현대자동차</option><option>삼성전자</option><option>SK하이닉스</option><option>LG전자</option><option>포스코그룹</option><option>한화첨단소재</option></select></div><div><label>직무 키워드</label><input id="jobKeyword" placeholder="예: 구매, 공정기술, 품질, R&D"></div></div>
-<div class="btnrow"><button class="btn primary" id="searchYoutube">YouTube 직무 영상 검색</button><span id="ytStatus" class="small">YouTube Data API 키가 서버에 설정되어야 검색됩니다.</span></div><div id="ytResults"></div>
-<h3 style="margin-top:22px">인터뷰 발언·자막 분석</h3><p class="small">YouTube Data API는 검색·제목·설명·채널 메타데이터를 제공하지만, 임의의 영상 자막/대본을 자동으로 내려받는 API는 아닙니다. 영상에서 확보한 자막 또는 홈페이지 인터뷰 본문을 붙여넣어 분석합니다.</p>
-<label>인터뷰 원문 / 자막</label><textarea id="transcript" placeholder="현직자의 실제 발언이나 공식 직무소개 문장을 붙여넣으세요."></textarea>
-<div class="btnrow"><button class="btn primary" id="analyzeText">Gemini 키워드·역량 분석</button><span id="geminiStatus" class="small">Gemini API 키가 서버에 설정되어야 의미 기반 분석을 수행합니다.</span></div><div id="analysisResult"></div>
+<section class="panel" id="umap">
+<h2>UMAP 2차원 분포</h2><p class="sub">스크립트가 생성한 umap_points.csv를 업로드하면 군집별 점 분포를 표시합니다. 각 점을 클릭하면 UUID와 군집을 확인할 수 있습니다.</p>
+<div class="btnrow"><button id="allPoints" class="primary">전체 군집</button><span id="umapStatus" class="small">UMAP 좌표 파일 대기 중</span></div><div id="umapLegend" class="legend"></div><div id="umapChart"></div><div id="pointDetail" class="note">점 하나를 선택하면 상세 정보가 여기에 표시됩니다.</div>
 </section>
-<section class="panel" id="method"><h2>검증 기준과 출처</h2><div class="grid">
-<div class="card"><b>데이터 적합성</b><p>연령 필터의 전체 건수, 누락·중복, 표본 추출 편향을 확인합니다.</p></div>
-<div class="card"><b>군집 타당성</b><p>텍스트 임베딩 + K-means/HDBSCAN, 실루엣 점수, 군집 안정성, 전문가 해석을 검증합니다.</p></div>
-<div class="card"><b>직무 온톨로지</b><p>각 역량 노드에 기업·직무·URL·근거 문장·검토 상태를 부여합니다.</p></div>
-<div class="card"><b>개인 매칭</b><p>설문 신뢰도, 응답 일관성, 직무 전문가 평가와의 일치도를 확인합니다.</p></div>
+<section class="panel" id="jobs">
+<h2>대기업 직무 온톨로지</h2><p class="sub">회사별 세부 직무를 공통 직무군에 연결한 초기 탐색 분류입니다. 실제 인터뷰 근거가 확인되면 노드별 키워드를 보강합니다.</p>
+<div class="row"><div><label>기업 선택</label><select id="companyFilter"><option value="">전체 기업</option><option>현대자동차</option><option>삼성전자</option><option>SK하이닉스</option><option>LG전자</option><option>포스코그룹</option><option>한화첨단소재</option></select></div><div><label>직무군 선택</label><select id="roleFilter"><option value="">전체 직무군</option></select></div></div>
+<div id="jobTable" style="overflow:auto;margin-top:12px"></div><h3>공식 직무 자료</h3><div id="sourceList"></div>
+</section>
+<section class="panel" id="diagnosis">
+<h2>개인별 페르소나 진단</h2><p class="sub">개인의 자기보고 응답을 업무 행동 선호와 관심 직무에 연결합니다.</p>
+<div class="note">이 진단은 첨부된 95개 성격어 사전의 심리검사 점수를 재현하지 않습니다. 취준생 자기탐색용 보조 도구이며 실제 채용 적합성 판정이 아닙니다.</div>
+<form id="survey"><div id="questions"></div><label>관심 직무군 (복수 선택)</label><div class="grid" id="interests"></div><label>전공·프로젝트·업무 경험 (선택)</label><textarea id="experience" placeholder="예: 산업공학, 제조 데이터 분석, 공정 개선 프로젝트"></textarea><div class="btnrow"><button class="primary" type="submit">개인 페르소나·직무 매칭</button><button type="reset">초기화</button></div></form><div id="matchResult"></div>
+</section>
+<section class="panel" id="interviews">
+<h2>대기업 직무 인터뷰 탐색</h2><p class="sub">YouTube Data API를 사용하지 않아도 기업별 공식 채용·직무 소개와 YouTube 검색 결과를 열 수 있습니다.</p>
+<div class="row"><div><label>기업</label><select id="videoCompany"><option>현대자동차</option><option>삼성전자</option><option>SK하이닉스</option><option>LG전자</option><option>포스코그룹</option><option>한화첨단소재</option></select></div><div><label>직무 키워드</label><input id="videoKeyword" placeholder="예: 생산기술, 구매, 품질, 제조AI"></div></div>
+<div class="btnrow"><button class="primary" id="youtubeSearch">YouTube에서 직무 영상 찾기</button><button id="officialOpen">기업 공식 채용 페이지</button></div><div id="videoLinks"></div>
+<h3>인터뷰 원문 키워드 분석</h3><p class="small">자막/인터뷰 원문을 붙여넣으면 연결된 Gemini API를 호출합니다. 자막 자동 수집은 별도 권한·소스가 필요합니다.</p><textarea id="transcript" placeholder="기업 공식 인터뷰 원문 또는 영상 자막을 붙여넣으세요. (80자 이상)"></textarea><div class="btnrow"><button class="primary" id="geminiAnalyze">Gemini로 키워드·역량 추출</button><span id="geminiStatus" class="small"></span></div><div id="geminiResult"></div>
+</section>
+<section class="panel" id="method">
+<h2>분석 방법·검증</h2><div class="grid">
+<div class="card"><b>① 연령 코호트</b><p>전체 100만 건, 9개 parquet shard에서 age 25~35를 필터링합니다.</p></div>
+<div class="card"><b>② 성격어 95개</b><p>11개 서술 필드에서 95개 어휘 패턴을 매칭하고 인물별 0/1 존재 행렬을 만듭니다.</p></div>
+<div class="card"><b>③ 의미 임베딩</b><p>TF-IDF 가중치를 한국어 SBERT 768차원 임베딩에 적용해 가중 평균 벡터를 만듭니다.</p></div>
+<div class="card"><b>④ K-means</b><p>K=5, n_init=10, random_state=42. 군집 번호는 크기 내림차순으로 N1~N5를 부여합니다.</p></div>
+<div class="card"><b>⑤ UMAP</b><p>최대 15,000개 표본을 2차원으로 투영합니다. n_neighbors=30, min_dist=0.1, seed=42.</p></div>
+<div class="card"><b>⑥ 검증</b><p>실루엣은 768차원에서 3,000 표본으로 계산. 선택적으로 80% 재표본 ARI 3회.</p></div>
 </div>
-<h3 style="margin-top:20px">해석상 한계</h3><ul><li>Nemotron은 실제 취준생 패널이 아니라 인구통계 분포를 반영한 합성 데이터입니다.</li><li>20대 코호트의 성격·행동 분포가 실제 지원자의 성격 분포를 대표한다고 단정할 수 없습니다.</li><li>개인 설문 결과는 자기보고이며, 실제 수행 역량은 프로젝트·경험·면접 근거로 별도 확인해야 합니다.</li><li>기업별 요구 역량 점수는 공식 수치가 아닌 분석자 추정치입니다.</li><li>채용 추천은 지원 여부를 결정하는 단독 근거로 사용하지 않습니다.</li></ul>
-<h3>원천·공식 자료</h3><div id="sourceFoot"></div>
+<h3>해석상 한계</h3><ul><li>Nemotron은 실제 취준생 패널이 아닌 합성 페르소나 데이터입니다.</li><li>성격어 검출은 실제 심리검사 점수가 아닙니다.</li><li>연령과 직업은 군집 입력에 사용되지 않으며, 사후 해석에만 사용됩니다.</li><li>UMAP 좌표의 거리는 원공간의 정량적 유사도나 군집 품질 점수로 해석하지 않습니다.</li><li>군집 번호 N1~N5는 크기순 임시 명칭이며 성격 유형의 우열을 뜻하지 않습니다.</li></ul>
+<h3>원천</h3><p><a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea" target="_blank" rel="noopener">NVIDIA Nemotron-Personas-Korea · CC BY 4.0</a><br><a href="https://huggingface.co/jhgan/ko-sroberta-multitask" target="_blank" rel="noopener">jhgan/ko-sroberta-multitask</a></p>
 </section>
-<footer class="small" style="padding:18px 2px">Career Persona Intelligence · Research MVP · 개인정보 최소수집 · No hiring probability prediction</footer>
+<footer class="small" style="padding:18px 2px">Career Persona Intelligence · Age 25–35 · Research MVP · No hiring probability prediction</footer>
 </main>
 <script>
+"use strict";
+const API_BASE="https://persona-manufacturing-kosha-api.onrender.com";
+const AGE_COUNTS=[["25",14875],["26",15225],["27",15038],["28",15139],["29",15021],["30",15857],["31",15883],["32",15708],["33",15874],["34",15629],["35",13995]];
 const ROLES={
-"공정·생산기술":["공정","생산","양산","설비조건","라인","제조","공정개선","수율","작업편성"],
-"설비·기계":["설비","기계","보전","정비","유지보수","기구","고장","장비"],
-"연구개발·설계":["연구","개발","설계","실험","검증","소재","회로","제품"],
-"품질·신뢰성":["품질","검사","평가","신뢰성","불량","클레임","원인분석"],
-"구매·SCM":["구매","조달","원가","협력사","공급망","물류","재고","협상"],
-"데이터·AI":["데이터","분석","AI","인공지능","최적화","알고리즘","통계","자동화"],
-"영업·마케팅":["영업","마케팅","고객","시장","브랜드","매출","상품기획","커뮤니케이션"],
-"기획·경영지원":["전략","기획","재무","인사","조직","사업관리","프로젝트","예산"]
-};
-const COMPANY_JOBS=[
+"공정·생산기술":["공정","생산","양산","공정개선","수율","제조","작업편성"],
+"설비·기계":["설비","기계","보전","정비","유지보수","장비"],
+"연구개발·설계":["연구","개발","설계","실험","검증","소재","제품"],
+"품질·신뢰성":["품질","검사","평가","신뢰성","불량","원인분석"],
+"구매·SCM":["구매","조달","원가","협력사","공급망","물류","협상"],
+"데이터·AI":["데이터","분석","AI","최적화","알고리즘","통계","자동화"],
+"영업·마케팅":["영업","마케팅","고객","시장","브랜드","매출"],
+"기획·경영지원":["전략","기획","재무","인사","사업관리","프로젝트","예산"]};
+const JOBS=[
 ["현대자동차","공정기술","공정·생산기술"],["현대자동차","데이터 사이언티스트·최적화 분석","데이터·AI"],["현대자동차","구매","구매·SCM"],["현대자동차","신차품질","품질·신뢰성"],
 ["삼성전자","반도체 공정개발","공정·생산기술"],["삼성전자","소자·회로 R&D","연구개발·설계"],["삼성전자","글로벌 제조·인프라","설비·기계"],
 ["SK하이닉스","제조","공정·생산기술"],["SK하이닉스","Tech R&D·소자","연구개발·설계"],["SK하이닉스","Infra","설비·기계"],
 ["LG전자","생산기술원·Smart Factory","공정·생산기술"],["LG전자","HW R&D","연구개발·설계"],["LG전자","B2B 영업","영업·마케팅"],
-["포스코그룹","생산기술","공정·생산기술"],["포스코그룹","설비기술","설비·기계"],["포스코그룹","공정기술","데이터·AI"],["포스코그룹","제조AI","데이터·AI"],
-["한화첨단소재","구매·원가","구매·SCM"],["한화첨단소재","생산관리","공정·생산기술"],["한화첨단소재","공정혁신","데이터·AI"],["한화첨단소재","품질·R&D","품질·신뢰성"]
-];
+["포스코그룹","생산기술","공정·생산기술"],["포스코그룹","설비기술","설비·기계"],["포스코그룹","공정기술·제조AI","데이터·AI"],
+["한화첨단소재","구매·원가","구매·SCM"],["한화첨단소재","생산관리","공정·생산기술"],["한화첨단소재","공정혁신","데이터·AI"],["한화첨단소재","품질·R&D","품질·신뢰성"]];
 const SOURCES=[
-{co:"현대자동차",type:"공식 직무소개",url:"https://talent.hyundai.com/team/introduction.hc",desc:"차량시스템·에너지솔루션·로보틱스·기술경영·소재개발"},
-{co:"현대자동차",type:"직무 인터뷰",url:"https://talent.hyundai.com/team/list.hc",desc:"데이터 사이언티스트·플랫폼·마케팅·공정기술·품질"},
-{co:"현대자동차",type:"공식 채용 YouTube",url:"https://www.youtube.com/@recruit_hyundai",desc:"Team Hyundai 직무인터뷰·R&D·구매"},
-{co:"삼성전자",type:"공식 직무소개",url:"https://www.samsung.com/sec/about-us/careers/job-fields/kr/",desc:"연구개발·설계·소자개발 등"},
-{co:"삼성 커리어스",type:"영상 직무 콘텐츠",url:"https://www.samsungcareers.com/insight/story",desc:"DX·DS 사업부 및 직무로그"},
-{co:"SK하이닉스",type:"공식 직무소개·인터뷰",url:"https://talent.skhynix.com/hub/ko/job/introduce",desc:"Tech R&D·제조·Infra·Marketing·Staff"},
-{co:"LG전자",type:"공식 채용·직무소개",url:"https://www.lge-recruit.com/",desc:"R&D·기계·전기전자·로봇·생산기술"},
-{co:"LG전자",type:"공식 채용 YouTube",url:"https://www.youtube.com/@lge-careers",desc:"B2B 영업·생산기술·HW R&D·마케팅"},
-{co:"LG Careers",type:"그룹 직무 인터뷰",url:"https://careers.lg.com/detail",desc:"LG전자·LG에너지솔루션·LG CNS 등"},
-{co:"포스코그룹",type:"공식 채용·직무소개",url:"https://www.poscorecruit.com/index.html",desc:"생산기술·설비기술·공정기술·AI·제조AI"},
-{co:"한화첨단소재",type:"공식 Job & Interview",url:"https://hwam.co.kr/kr/careers.do",desc:"구매·원가·생산관리·제품설계·품질·공무·R&D·공정혁신 엔지니어"},
-{co:"한화그룹",type:"한화인 직무 인터뷰",url:"https://www.hanwhacorp.co.kr/hanwha/hrmanagement/lifeathanwha.jsp",desc:"사업장·직무별 현장 인터뷰 콘텐츠"},
-{co:"한화생명",type:"공식 직무 인터뷰",url:"https://www.recruit-hanwhalife.com/",desc:"계리·투자·디지털금융·영업마케팅·경영지원"},
-{co:"현대자동차그룹",type:"공식 직무 영상 · 제조AI",url:"https://www.youtube.com/watch?v=vJXHtfkIMKI",desc:"제조AI기술개발 · E-FOREST · Physical AI · 2026-09-07"},
-{co:"LG전자",type:"공식 직무 영상 · HW R&D",url:"https://www.youtube.com/watch?v=AGHnmTlmTpA",desc:"하드웨어 R&D · 핵심 역량 · 프로젝트 · 2025-07-23"},
-{co:"한화생명",type:"공식 직무 영상 · 계리",url:"https://www.youtube.com/watch?v=YxYWhn8gpGA",desc:"계리 부문 직무 인터뷰 · 핵심 역량 · 업무 스킬"}
-!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="20대 취준생 페르소나와 대기업 직무 인터뷰 기반 커리어 매칭">
-<title>Career Persona Intelligence</title>
-<style>
-:root{--bg:#f4f7fb;--panel:#fff;--ink:#15243b;--muted:#64748b;--line:#e1e8f0;--blue:#2459a6;--teal:#149b91;--soft:#edf3fb;--orange:#c56a2d;--shadow:0 8px 26px #2035500b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.58 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:#12233d;color:white;padding:26px max(22px,calc((100vw - 1280px)/2)) 22px}
-.eyebrow{color:#a9c6f2;font-size:12px;font-weight:750;letter-spacing:.13em}h1{font-size:clamp(26px,3vw,36px);margin:6px 0}header p{margin:0;color:#d2dced;max-width:850px}
-main{max-width:1280px;margin:22px auto;padding:0 18px 56px}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px}
-nav{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}nav button,.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:10px 14px;cursor:pointer;font:inherit;font-weight:700}nav button.active,.btn.primary{background:var(--blue);border-color:var(--blue);color:white}
-.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow)}.panel.active{display:block}
-h2{font-size:22px;margin:0 0 5px}h3{font-size:16px;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:15px}.card p{margin:5px 0;color:var(--muted)}.metric{font-size:29px;font-weight:800;letter-spacing:-.03em}.muted{color:var(--muted)}.tag{display:inline-block;background:var(--soft);color:var(--blue);padding:3px 8px;border-radius:30px;font-size:12px;margin:3px 3px 0 0}
-.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}.flow div{padding:13px 10px;border:1px solid var(--line);border-radius:10px;background:#f8fafd;text-align:center;font-weight:700}.flow small{display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:4px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
-input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:130px;resize:vertical}label{display:block;font-weight:700;margin:12px 0 5px}
-.note{padding:12px 14px;border:1px solid #d7e2f1;background:#f4f8fd;border-radius:9px;color:#35506f;margin:12px 0}.warning{border-color:#f0d7ad;background:#fff8ed;color:#87541b}
-.result{padding:14px;background:#f6f8fb;border:1px solid var(--line);border-radius:10px;margin-top:14px}.bar{height:9px;border-radius:9px;background:#e8edf4;overflow:hidden;margin:6px 0 12px}.bar span{display:block;height:100%;background:var(--teal)}
-table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f6f8fb}
-.source{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.source a{color:var(--blue);font-weight:700;text-decoration:none}.source a:hover{text-decoration:underline}
-.question{padding:12px 0;border-bottom:1px solid var(--line)}.scale{display:flex;gap:10px;align-items:center;margin-top:7px}.scale label{margin:0;font-weight:400;display:flex;align-items:center;gap:4px}.scale input{width:auto}
-.small{font-size:12px;color:var(--muted)}.hide{display:none!important}
-@media(max-width:760px){.row{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.panel{padding:15px}.source{align-items:flex-start;flex-direction:column}}
-</style></head>
-<body>
-<header><div class="eyebrow">CAREER PERSONA INTELLIGENCE</div><h1>나의 페르소나로 찾는 대기업 직무</h1><p>Nemotron 20대 합성 페르소나 · 대기업 공식 직무 인터뷰 · 개인별 역량 진단과 직무 매칭</p></header>
-<main>
-<div class="topline"><span>취준생 자기이해·직무 탐색 연구용 대시보드</span><span>직무 탐색 · 데이터 분석 · 개인별 매칭 · v2.1 Career Edition</span></div>
-<nav>
-<button class="active" data-tab="overview">전체 구조</button><button data-tab="cohort">20대 페르소나</button><button data-tab="jobs">기업·직무 온톨로지</button><button data-tab="diagnosis">개인 진단</button><button data-tab="interviews">직무 인터뷰 수집</button><button data-tab="method">검증·출처</button>
-</nav>
-<section class="panel active" id="overview"><h2>Career Persona Intelligence</h2><p class="sub">취준생의 특성과 실제 기업 직무의 요구 역량을 근거 중심으로 연결합니다.</p>
-<div class="grid">
-<div class="card"><div class="muted">원천 데이터</div><div class="metric">1,000,000</div><div class="small">Nemotron-Personas-Korea · train</div></div>
-<div class="card"><div class="muted">연령 필터</div><div class="metric">20–29</div><div class="small">age 필드 서버 측 필터링</div></div>
-<div class="card"><div class="muted">기업 공식 소스</div><div class="metric">4+</div><div class="small">삼성 · 현대차 · SK하이닉스 · LG</div></div>
-<div class="card"><div class="muted">직무 대분류</div><div class="metric">8</div><div class="small">초기 역량 온톨로지</div></div>
-</div>
-<h3 style="margin-top:22px">분석 파이프라인</h3>
-<div class="flow"><div>① 원천 데이터<small>100만 레코드</small></div><div>② 20대 필터<small>age 20~29</small></div><div>③ 페르소나 군집<small>성격·행동·직무 맥락</small></div><div>④ 기업 직무 온톨로지<small>인터뷰 근거 키워드</small></div><div>⑤ 개인 매칭<small>설문·강점·역량 갭</small></div></div>
-<div class="note">핵심 설계 원칙: 합성 페르소나의 집단 패턴과 실제 개인의 자기보고 응답은 별도 데이터로 관리합니다. 합성 데이터만으로 개인을 진단하거나 채용 합격 가능성을 예측하지 않습니다.</div>
-<h3>운영 단계</h3><div class="grid">
-<div class="card"><b>데이터 진단</b><p>20대 연령 코호트의 직무 관련 문장과 특성을 탐색합니다.</p></div>
-<div class="card"><b>기업 직무 분석</b><p>공식 홈페이지·현직자 인터뷰·채용 YouTube의 실제 발언을 역량 노드에 연결합니다.</p></div>
-<div class="card"><b>개인별 추천</b><p>개인 설문 결과와 직무 요구 역량을 비교하고 추천 이유와 보완점을 제시합니다.</p></div>
-</div></section>
-<section class="panel" id="cohort"><h2>20대 페르소나 데이터</h2><p class="sub">원본 100만 레코드에 연령 조건을 직접 적용합니다. 분석 표본과 전체 필터 일치 건수를 구분해 표시합니다.</p>
-<div class="note">데이터 원천: <a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea" target="_blank" rel="noopener">NVIDIA Nemotron-Personas-Korea</a>. 26개 필드 중 age는 정수형입니다. 직무 분석에는 occupation, professional_persona, skills, career_goals, education 관련 필드만 사용합니다.</div>
-<div class="row"><div><label>분석 표본 수</label><select id="sampleN"><option>200</option><option selected>500</option><option>1000</option></select></div><div><label>연령 범위</label><input value="20~29세" disabled></div></div>
-<div class="btnrow"><button class="btn primary" id="loadCohort">20대 페르소나 조회</button><span id="cohortStatus" class="small">아직 조회하지 않았습니다.</span></div>
-<div class="grid"><div class="card"><div class="muted">20대 전체 필터 일치</div><div class="metric" id="cohortTotal">—</div><div class="small">HF Dataset Viewer 반환값</div></div><div class="card"><div class="muted">현재 분석 표본</div><div class="metric" id="cohortSample">—</div><div class="small">무작위 offset 표본</div></div><div class="card"><div class="muted">필터 상태</div><div class="metric" id="cohortPartial">대기</div><div class="small">partial 여부 확인</div></div></div>
-<div id="cohortResults"></div>
-<div class="small">주의: 이 화면의 직무성향은 직무 관련 문장에 대한 키워드 탐색 태그입니다. 통계적 군집(K-means/HDBSCAN) 결과로 오인하지 않도록 별도 검증 단계가 필요합니다.</div>
-</section>
-<section class="panel" id="jobs"><h2>대기업 직무 온톨로지</h2><p class="sub">기업별 직무소개와 인터뷰를 실제 근거 문장에 연결하고, 업무활동 → 역량 → 페르소나 특성으로 매핑합니다.</p>
-<div class="grid" id="roleCards"></div>
-<h3 style="margin-top:22px">공식 기업 자료 레지스터</h3><div id="sourcesList"></div>
-<div class="note">직무 역량은 회사가 공개한 공식 점수가 아닙니다. 인터뷰 문장에 근거해 분석자가 추출한 키워드이며, 근거 URL·문장·추출일·검토 상태를 함께 저장하는 구조로 관리합니다.</div>
-</section>
-<section class="panel" id="diagnosis"><h2>개인별 페르소나 진단</h2><p class="sub">질문 응답을 통해 개인의 업무 선호와 강점 패턴을 찾고, 직무 요구 역량과 비교합니다.</p>
-<div class="note">응답은 이 브라우저 안에서만 계산합니다. 서버에 저장하지 않습니다. 성격검사나 채용 합격 예측이 아닌 직무 탐색용 자기보고 도구입니다.</div>
-<form id="survey">
-<div id="questions"></div>
-<label>관심 직무 분야 (복수 선택)</label><div class="grid" id="interestOptions"></div>
-<label>전공·프로젝트·업무 경험 (선택)</label><textarea id="experience" placeholder="예: 산업공학, 생산 데이터 분석 프로젝트, 공정 개선 경험"></textarea>
-<div class="btnrow"><button class="btn primary" type="submit">나의 페르소나와 직무 매칭</button><button class="btn" type="reset">초기화</button></div></form>
-<div id="matchResult"></div>
-</section>
-<section class="panel" id="interviews"><h2>대기업 직무 인터뷰 수집</h2><p class="sub">공식 홈페이지와 기업 공식 YouTube 채널을 우선 수집합니다. 검색 결과의 채널 소유 여부를 확인한 후 근거 데이터로 승인합니다.</p>
-<div class="row"><div><label>기업</label><select id="company"><option>현대자동차</option><option>삼성전자</option><option>SK하이닉스</option><option>LG전자</option></select></div><div><label>직무 키워드</label><input id="jobKeyword" placeholder="예: 구매, 공정기술, 품질, R&D"></div></div>
-<div class="btnrow"><button class="btn primary" id="searchYoutube">YouTube 직무 영상 검색</button><span id="ytStatus" class="small">YouTube Data API 키가 서버에 설정되어야 검색됩니다.</span></div><div id="ytResults"></div>
-<h3 style="margin-top:22px">인터뷰 발언·자막 분석</h3><p class="small">YouTube Data API는 검색·제목·설명·채널 메타데이터를 제공하지만, 임의의 영상 자막/대본을 자동으로 내려받는 API는 아닙니다. 영상에서 확보한 자막 또는 홈페이지 인터뷰 본문을 붙여넣어 분석합니다.</p>
-<label>인터뷰 원문 / 자막</label><textarea id="transcript" placeholder="현직자의 실제 발언이나 공식 직무소개 문장을 붙여넣으세요."></textarea>
-<div class="btnrow"><button class="btn primary" id="analyzeText">Gemini 키워드·역량 분석</button><span id="geminiStatus" class="small">Gemini API 키가 서버에 설정되어야 의미 기반 분석을 수행합니다.</span></div><div id="analysisResult"></div>
-</section>
-<section class="panel" id="method"><h2>검증 기준과 출처</h2><div class="grid">
-<div class="card"><b>데이터 적합성</b><p>연령 필터의 전체 건수, 누락·중복, 표본 추출 편향을 확인합니다.</p></div>
-<div class="card"><b>군집 타당성</b><p>텍스트 임베딩 + K-means/HDBSCAN, 실루엣 점수, 군집 안정성, 전문가 해석을 검증합니다.</p></div>
-<div class="card"><b>직무 온톨로지</b><p>각 역량 노드에 기업·직무·URL·근거 문장·검토 상태를 부여합니다.</p></div>
-<div class="card"><b>개인 매칭</b><p>설문 신뢰도, 응답 일관성, 직무 전문가 평가와의 일치도를 확인합니다.</p></div>
-</div>
-<h3 style="margin-top:20px">해석상 한계</h3><ul><li>Nemotron은 실제 취준생 패널이 아니라 인구통계 분포를 반영한 합성 데이터입니다.</li><li>20대 코호트의 성격·행동 분포가 실제 지원자의 성격 분포를 대표한다고 단정할 수 없습니다.</li><li>개인 설문 결과는 자기보고이며, 실제 수행 역량은 프로젝트·경험·면접 근거로 별도 확인해야 합니다.</li><li>기업별 요구 역량 점수는 공식 수치가 아닌 분석자 추정치입니다.</li><li>채용 추천은 지원 여부를 결정하는 단독 근거로 사용하지 않습니다.</li></ul>
-<h3>원천·공식 자료</h3><div id="sourceFoot"></div>
-</section>
-<footer class="small" style="padding:18px 2px">Career Persona Intelligence · Research MVP · 개인정보 최소수집 · No hiring probability prediction</footer>
-</main>
-<script>
-const ROLES={
-"공정·생산기술":["공정","생산","양산","설비조건","라인","제조","공정개선","수율","작업편성"],
-"설비·기계":["설비","기계","보전","정비","유지보수","기구","고장","장비"],
-"연구개발·설계":["연구","개발","설계","실험","검증","소재","회로","제품"],
-"품질·신뢰성":["품질","검사","평가","신뢰성","불량","클레임","원인분석"],
-"구매·SCM":["구매","조달","원가","협력사","공급망","물류","재고","협상"],
-"데이터·AI":["데이터","분석","AI","인공지능","최적화","알고리즘","통계","자동화"],
-"영업·마케팅":["영업","마케팅","고객","시장","브랜드","매출","상품기획","커뮤니케이션"],
-"기획·경영지원":["전략","기획","재무","인사","조직","사업관리","프로젝트","예산"]
-};
-const SOURCES=[
-{co:"현대자동차",type:"공식 직무소개",url:"https://talent.hyundai.com/team/introduction.hc",desc:"차량시스템·에너지솔루션·로보틱스·기술경영·소재개발"},
-{co:"현대자동차",type:"직무 인터뷰",url:"https://talent.hyundai.com/team/list.hc",desc:"데이터 사이언티스트·플랫폼·마케팅·공정기술·품질"},
-{co:"현대자동차",type:"공식 채용 YouTube",url:"https://www.youtube.com/@recruit_hyundai",desc:"Team Hyundai 직무인터뷰·R&D·구매"},
-{co:"삼성전자",type:"공식 직무소개",url:"https://www.samsung.com/sec/about-us/careers/job-fields/kr/",desc:"연구개발·설계·소자개발 등"},
-{co:"삼성 커리어스",type:"영상 직무 콘텐츠",url:"https://www.samsungcareers.com/insight/story",desc:"DX·DS 사업부 및 직무로그"},
-{co:"SK하이닉스",type:"공식 직무소개·인터뷰",url:"https://talent.skhynix.com/hub/ko/job/introduce",desc:"Tech R&D·제조·Infra·Marketing·Staff"},
-{co:"LG전자",type:"공식 채용·직무소개",url:"https://www.lge-recruit.com/",desc:"R&D·기계·전기전자·로봇·생산기술"},
-{co:"LG전자",type:"공식 채용 YouTube",url:"https://www.youtube.com/@lge-careers",desc:"B2B 영업·생산기술·HW R&D·마케팅"},
-{co:"LG Careers",type:"그룹 직무 인터뷰",url:"https://careers.lg.com/detail",desc:"LG전자·LG에너지솔루션·LG CNS 등"}
-};
+["현대자동차","공식 직무소개","https://talent.hyundai.com/team/introduction.hc"],["현대자동차","직무 인터뷰","https://talent.hyundai.com/team/list.hc"],["현대자동차","공식 YouTube","https://www.youtube.com/@recruit_hyundai"],
+["삼성전자","공식 직무소개","https://www.samsung.com/sec/about-us/careers/job-fields/kr/"],["삼성 커리어스","직무 콘텐츠","https://www.samsungcareers.com/insight/story"],
+["SK하이닉스","공식 직무소개","https://talent.skhynix.com/hub/ko/job/introduce"],["LG전자","공식 채용","https://www.lge-recruit.com/"],["LG Careers","직무 인터뷰","https://careers.lg.com/detail"],
+["포스코그룹","공식 채용","https://www.poscorecruit.com/index.html"],["한화첨단소재","Job & Interview","https://hwam.co.kr/kr/careers.do"],["한화그룹","Life at Hanwha","https://www.hanwhacorp.co.kr/hanwha/hrmanagement/lifeathanwha.jsp"]];
 const $=id=>document.getElementById(id);
-document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active");}));
-$("roleCards").innerHTML=Object.entries(ROLES).map(([k,v])=>'<div class="card"><b>'+k+'</b><p>'+v.map(x=>'<span class="tag">'+x+'</span>').join("")+'</p></div>').join("");
-$("jobCatalog").innerHTML='<div style="overflow:auto"><table><thead><tr><th>기업</th><th>세부 직무</th><th>온톨로지 분류</th></tr></thead><tbody>'+COMPANY_JOBS.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td></tr>').join("")+'</tbody></table></div>';
-$("sourcesList").innerHTML=SOURCES.map(s=>'<div class="source"><div><b>'+s.co+' · '+s.type+'</b><div class="small">'+s.desc+'</div></div><a href="'+s.url+'" target="_blank" rel="noopener">공식 자료 열기 ↗</a></div>').join("");
-$("sourceFoot").innerHTML=SOURCES.map(s=>'<div class="source"><span>'+s.co+' · '+s.type+'</span><a href="'+s.url+'" target="_blank" rel="noopener">열기 ↗</a></div>').join("");
-const questions=[
-["문제해결","문제가 생기면 원인을 구조적으로 파악하고 해결책을 찾는다."],
-["데이터기반","직관보다 수치·자료·근거를 확인하고 판단한다."],
-["현장선호","현장·설비·제품을 직접 보고 다루는 업무에 흥미가 있다."],
-["정밀성","세부 조건과 오류를 꼼꼼하게 확인하는 편이다."],
-["협업조정","여러 사람의 의견을 조율하고 함께 결과를 만드는 편이다."],
-["실행력","계획에서 끝내지 않고 직접 실행해 결과를 만든다."],
-["학습민첩성","새로운 도구나 기술을 스스로 익혀 업무에 적용한다."],
-["고객이해","고객의 요구와 시장 변화를 파악하는 데 관심이 많다."]
-];
-$("questions").innerHTML=questions.map((q,i)=>'<div class="question"><b>'+ (i+1)+'. '+q[1]+'</b><div class="scale">'+[1,2,3,4,5].map(n=>'<label><input type="radio" name="q'+i+'" value="'+n+'" '+(n===3?'checked':'')+'>'+n+'</label>').join("")+'<span class="small">1 전혀 아니다 — 5 매우 그렇다</span></div></div>').join("");
-$("interestOptions").innerHTML=Object.keys(ROLES).map((r,i)=>'<label class="card" style="font-weight:500;margin:0"><input type="checkbox" value="'+r+'" '+(i===0||i===5?'checked':'')+' style="width:auto"> '+r+'</label>').join("");
-const PROFILES={
-"공정·생산기술":[2,2,3,2,2,3,2,1],"설비·기계":[3,1,3,3,1,3,2,1],"연구개발·설계":[3,3,1,3,2,2,3,1],"품질·신뢰성":[3,3,2,3,2,2,2,2],"구매·SCM":[2,2,2,2,3,2,2,3],"데이터·AI":[3,3,1,2,2,2,3,1],"영업·마케팅":[2,2,1,1,3,3,2,3],"기획·경영지원":[2,2,1,2,3,2,2,3]
-};
-const PERSONA={"공정·생산기술":"현장 문제해결형","설비·기계":"실행·기술탐구형","연구개발·설계":"분석·탐구형","품질·신뢰성":"정밀 검증형","구매·SCM":"협상·조율형","데이터·AI":"데이터 분석형","영업·마케팅":"시장·고객 이해형","기획·경영지원":"전략·조정형"};
-$("survey").addEventListener("submit",e=>{e.preventDefault();const a=questions.map((q,i)=>Number(document.querySelector('input[name="q'+i+'"]:checked').value));const interests=[...$("interestOptions").querySelectorAll("input:checked")].map(x=>x.value);let scores=Object.entries(PROFILES).map(([role,w])=>{let s=w.reduce((v,x,i)=>v+x*a[i],0)/w.reduce((v,x)=>v+x,0);if(interests.includes(role))s+=.45;return [role,s]});scores.sort((x,y)=>y[1]-x[1]);const max=scores[0][1];const roleScore=Object.fromEntries(scores);const companyRank=COMPANY_JOBS.map(x=>[x[0],x[1],roleScore[x[2]]||0]).sort((a,b)=>b[2]-a[2]).slice(0,5);$("matchResult").innerHTML='<div class="result"><div class="small">진단된 개인 페르소나</div><h2>'+PERSONA[scores[0][0]]+'</h2><p>1순위 추천 직무: <b>'+scores[0][0]+'</b></p>'+scores.map(([r,s])=>'<div><b>'+r+'</b> <span class="small">'+Math.round(s/max*100)+'점 (상대 지수)</span><div class="bar"><span style="width:'+Math.round(s/max*100)+'%"></span></div></div>').join("")+'<h3 style="margin-top:18px">기업별 세부 직무 추천 TOP 5</h3><table><thead><tr><th>기업</th><th>직무</th><th>상대 지수</th></tr></thead><tbody>'+companyRank.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+Math.round(x[2]/max*100)+'</td></tr>').join("")+'</tbody></table>'+'<p class="small">상대 지수는 설문 응답과 초기 설계 가중치의 비교값이며, 기업별 공식 적합도나 합격 가능성이 아닙니다.</p><b>보완 권장:</b> '+(scores[0][0]==="데이터·AI"?"실제 데이터 분석 프로젝트와 문제 정의 사례를 확보하세요.":scores[0][0]==="공정·생산기술"?"공정 흐름 이해와 현장 문제 개선 사례를 정리하세요.":scores[0][0]==="구매·SCM"?"원가·납기·품질 간 트레이드오프 조정 사례를 정리하세요.":"해당 직무의 실제 업무 산출물과 프로젝트 경험을 구체화하세요.")+'</div>';});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function showTab(id){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));}
+document.querySelectorAll("nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+function renderAge(){const max=Math.max(...AGE_COUNTS.map(x=>x[1]));$("ageBars").innerHTML=AGE_COUNTS.map(([age,n])=>'<div style="display:grid;grid-template-columns:48px 1fr 80px;gap:9px;align-items:center;margin:8px 0"><b>'+age+'세</b><div class="bar" style="height:14px;margin:0"><span style="width:'+(n/max*100)+'%"></span></div><span class="small">'+n.toLocaleString()+'</span></div>').join("");}
+function renderJobs(){const rf=$("roleFilter").value,cf=$("companyFilter").value;const rows=JOBS.filter(x=>(!rf||x[2]===rf)&&(!cf||x[0]===cf));$("jobTable").innerHTML='<table><thead><tr><th>기업</th><th>세부 직무</th><th>직무군</th><th>대표 키워드</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+ROLES[x[2]].map(t=>'<span class="tag">'+t+'</span>').join("")+'</td></tr>').join("")+'</tbody></table>';}
+function renderSources(){$("sourceList").innerHTML=SOURCES.map(x=>'<div class="source"><b>'+x[0]+' · '+x[1]+'</b><a target="_blank" rel="noopener" href="'+x[2]+'">공식 페이지 열기 ↗</a></div>').join("");}
+Object.keys(ROLES).forEach(r=>$("roleFilter").add(new Option(r,r)));$("roleFilter").addEventListener("change",renderJobs);$("companyFilter").addEventListener("change",renderJobs);renderAge();renderJobs();renderSources();
+const QUESTIONS=[["문제 구조화","복잡한 문제를 원인과 변수로 나누어 접근한다."],["데이터 활용","수치와 근거를 확인한 뒤 판단한다."],["현장 지향","현장·설비·제품을 직접 관찰하는 업무를 선호한다."],["정밀 검증","세부 조건과 오류를 꼼꼼하게 확인한다."],["협업 조정","여러 사람의 의견을 조율해 합의를 만든다."],["실행 주도","계획을 실제 실행과 결과로 연결한다."],["기술 학습","새로운 기술과 도구를 빠르게 학습한다."],["고객·시장 이해","고객 요구와 시장 변화를 파악하는 데 흥미가 있다."]];
+const PROFILE={"공정·생산기술":[4,3,5,4,3,5,3,1],"설비·기계":[4,2,5,5,2,5,3,1],"연구개발·설계":[5,4,2,4,3,3,5,1],"품질·신뢰성":[4,5,3,5,3,3,3,2],"구매·SCM":[3,3,3,3,5,4,3,4],"데이터·AI":[5,5,2,4,3,3,5,2],"영업·마케팅":[3,3,1,2,5,4,3,5],"기획·경영지원":[4,4,1,3,5,4,4,4]};
+const PERSONA={"공정·생산기술":"현장 문제해결형","설비·기계":"설비·기술 실행형","연구개발·설계":"분석·탐구형","품질·신뢰성":"정밀 검증형","구매·SCM":"협상·조정형","데이터·AI":"데이터 분석형","영업·마케팅":"시장·고객 이해형","기획·경영지원":"전략·조정형"};
+$("questions").innerHTML=QUESTIONS.map((q,i)=>'<div class="question"><b>'+(i+1)+'. '+q[1]+'</b><div class="scale">'+[1,2,3,4,5].map(n=>'<label><input type="radio" name="q'+i+'" value="'+n+'" '+(n===3?'checked':'')+'>'+n+'</label>').join("")+'<span class="small">1 전혀 아니다 · 5 매우 그렇다</span></div></div>').join("");
+$("interests").innerHTML=Object.keys(ROLES).map((r,i)=>'<label class="card" style="font-weight:500;margin:0"><input type="checkbox" value="'+r+'" '+([0,5].includes(i)?'checked':'')+' style="width:auto"> '+r+'</label>').join("");
+$("survey").addEventListener("submit",e=>{e.preventDefault();const answers=QUESTIONS.map((q,i)=>Number(document.querySelector('input[name="q'+i+'"]:checked')?.value||3));const selected=[...$("interests").querySelectorAll("input:checked")].map(x=>x.value);const scored=Object.entries(PROFILE).map(([r,w])=>{const raw=w.reduce((s,v,i)=>s+v*answers[i],0)/w.reduce((s,v)=>s+v,0);return [r,raw+(selected.includes(r)?0.35:0)];}).sort((a,b)=>b[1]-a[1]);const top=scored[0];const companyJobs=JOBS.filter(j=>j[2]===top[0]);$("matchResult").innerHTML='<div class="result"><div class="small">탐색용 개인 페르소나</div><h2>'+PERSONA[top[0]]+'</h2><p>우선 탐색 직무군: <b>'+top[0]+'</b></p>'+scored.map(([r,v])=>'<b>'+r+'</b><div class="bar"><span style="width:'+(v/scored[0][1]*100)+'%"></span></div>').join("")+'<h3>연결 기업·직무</h3><table><thead><tr><th>기업</th><th>직무</th></tr></thead><tbody>'+companyJobs.map(j=>'<tr><td>'+j[0]+'</td><td>'+j[1]+'</td></tr>').join("")+'</tbody></table><p class="small">상대 지수는 자기보고 응답 기반의 탐색 지표이며, 검증된 심리검사나 채용 적합도 점수가 아닙니다.</p></div>';});
 $("survey").addEventListener("reset",()=>{$("matchResult").innerHTML="";});
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-let cohort=[];
-async function hfFilter(offset,length){const u=new URL("https://datasets-server.huggingface.co/filter");u.searchParams.set("dataset","nvidia/Nemotron-Personas-Korea");u.searchParams.set("config","default");u.searchParams.set("split","train");u.searchParams.set("where",'"age">=20 AND "age"<=29');u.searchParams.set("offset",offset);u.searchParams.set("length",length);const r=await fetch(u);if(!r.ok)throw new Error("HF Dataset Viewer HTTP "+r.status);return r.json();}
-$("loadCohort").addEventListener("click",async()=>{const btn=$("loadCohort"),n=Number($("sampleN").value);btn.disabled=true;$("cohortStatus").textContent="20~29세 필터 적용 중…";$("cohortPartial").textContent="조회중";try{const first=await hfFilter(0,100);if(first.partial)throw new Error("Dataset Viewer가 부분 인덱스만 제공합니다. 전체 코호트로 해석할 수 없습니다.");const total=first.num_rows_total||0;const offsets=new Set([0]);let seed=20261130;const rand=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};while(offsets.size<Math.ceil(n/100)&&offsets.size<Math.ceil(total/100))offsets.add(Math.floor(rand()*Math.max(1,Math.ceil(total/100)))*100);const pages=await Promise.all([...offsets].map(o=>o===0?Promise.resolve(first):hfFilter(o,100)));cohort=pages.flatMap(p=>p.rows||[]).map(x=>x.row).slice(0,n);$("cohortTotal").textContent=total.toLocaleString();$("cohortSample").textContent=cohort.length.toLocaleString();$("cohortPartial").textContent="전체 필터";$("cohortStatus").textContent="20대 코호트 필터 완료";renderCohort();}catch(e){$("cohortStatus").textContent="조회 실패: "+e.message;$("cohortPartial").textContent="오류";}finally{btn.disabled=false;}});
-function renderCohort(){
- if(!cohort.length){$("cohortResults").innerHTML='<div class="note">연령 필터 결과가 0건이거나 표본을 불러오지 못했습니다.</div>';return;}
- const stop=new Set(["그리고","또한","대한","위한","있습니다","합니다","하는","통해","관련","경험","업무","분야","경우","the","and","with","from","that","this","have","will"]);
- const docs=cohort.map(r=>[r.occupation,r.professional_persona,r.skills_and_expertise,r.skills_and_expertise_list,r.career_goals_and_ambitions,r.persona,r.education_level,r.bachelors_field].filter(Boolean).join(" "));
- const toks=docs.map(t=>(t.match(/[\p{Script=Hangul}A-Za-z0-9]{2,}/gu)||[]).map(w=>w.toLowerCase()).filter(w=>!stop.has(w)));
- const df={};toks.forEach(ts=>[...new Set(ts)].forEach(w=>df[w]=(df[w]||0)+1));
- const vocab=Object.keys(df).filter(w=>df[w]>=2).sort((a,b)=>df[b]-df[a]).slice(0,600);
- const idf=Object.fromEntries(vocab.map(w=>[w,Math.log((cohort.length+1)/(df[w]+1))+1]));
- const vectors=toks.map(ts=>{const cnt={};ts.forEach(w=>{if(idf[w])cnt[w]=(cnt[w]||0)+1;});const v=vocab.map(w=>(cnt[w]||0)*idf[w]);const n=Math.sqrt(v.reduce((s,x)=>s+x*x,0))||1;return v.map(x=>x/n);});
- const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
- const k=Math.min(8,Math.max(2,Math.floor(cohort.length/10)));
- let centers=Array.from({length:k},(_,j)=>vectors[Math.min(vectors.length-1,Math.floor((j+.5)*vectors.length/k))].slice());
- let labels=new Array(vectors.length).fill(0);
- for(let iter=0;iter<12;iter++){
-   labels=vectors.map(v=>{let best=0,score=-Infinity;centers.forEach((c,j)=>{const sc=dot(v,c);if(sc>score){score=sc;best=j;}});return best;});
-   const sums=Array.from({length:k},()=>new Array(vocab.length).fill(0)),sizes=new Array(k).fill(0);
-   vectors.forEach((v,i)=>{const j=labels[i];sizes[j]++;v.forEach((x,p)=>sums[j][p]+=x);});
-   centers=sums.map((sum,j)=>{if(!sizes[j])return vectors[(j*37)%vectors.length].slice();const mean=sum.map(x=>x/sizes[j]);const n=Math.sqrt(dot(mean,mean))||1;return mean.map(x=>x/n);});
- }
- const clusters=Array.from({length:k},(_,j)=>{const ids=labels.map((x,i)=>x===j?i:-1).filter(x=>x>=0);const terms=centers[j].map((v,i)=>[v,vocab[i]]).sort((a,b)=>b[0]-a[0]).slice(0,6).map(x=>x[1]);const occ={};ids.forEach(i=>{const o=cohort[i].occupation||"직업 미기재";occ[o]=(occ[o]||0)+1;});const topOcc=Object.entries(occ).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join(" / ");return {id:j+1,size:ids.length,terms,topOcc};});
- const rows=clusters.map(c=>'<tr><td>Cluster '+c.id+'</td><td>'+c.size+'</td><td>'+Math.round(c.size/cohort.length*100)+'%</td><td>'+c.terms.map(esc).join(" · ")+'</td><td>'+esc(c.topOcc)+'</td></tr>').join("");
- $("cohortResults").innerHTML='<h3 style="margin-top:20px">20대 페르소나 텍스트 군집 (TF-IDF + K-means)</h3><div class="small">K='+k+' · 표본 '+cohort.length+'건 · 상위 어휘 600개 · 12회 반복 · 형태소 분석 전 탐색 결과</div><div style="overflow:auto"><table><thead><tr><th>군집</th><th>건수</th><th>비중</th><th>대표 키워드</th><th>주요 직업 예시</th></tr></thead><tbody>'+rows+'</tbody></table></div><h3 style="margin-top:18px">20대 표본 일부</h3><div style="overflow:auto"><table><thead><tr><th>연령</th><th>직업</th><th>전문성</th><th>경력 목표</th><th>군집</th></tr></thead><tbody>'+cohort.slice(0,20).map((r,i)=>'<tr><td>'+esc(r.age)+'</td><td>'+esc(r.occupation)+'</td><td>'+esc(r.skills_and_expertise_list||r.skills_and_expertise)+'</td><td>'+esc(r.career_goals_and_ambitions)+'</td><td>'+('Cluster '+(labels[i]+1))+'</td></tr>').join("")+'</tbody></table></div>';
-}
-const API_BASE=window.CAREER_API_BASE||"https://persona-manufacturing-kosha-api.onrender.com";
-$("searchYoutube").addEventListener("click",async()=>{const co=$("company").value,job=$("jobKeyword").value.trim();if(!job){$("ytStatus").textContent="직무 키워드를 입력하세요.";return;}if(!API_BASE){$("ytStatus").textContent="API 서버 미연결: Render의 CAREER_API_BASE 설정 후 이용할 수 있습니다. 공식 채널을 먼저 확인하세요.";return;}$("ytStatus").textContent="YouTube 검색 중…";try{const u=new URL(API_BASE+"/api/youtube/search");u.searchParams.set("company",co);u.searchParams.set("query",job);const r=await fetch(u);const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);$("ytResults").innerHTML=(d.items||[]).map(v=>'<div class="source"><div><b>'+esc(v.title)+'</b><div class="small">'+esc(v.channelTitle)+' · '+(v.official_channel_verified?"공식 채널 확인":"채널 소유 확인 필요")+'</div></div><a href="https://www.youtube.com/watch?v='+encodeURIComponent(v.videoId)+'" target="_blank" rel="noopener">영상 열기 ↗</a></div>').join("")||"검색 결과 없음";$("ytStatus").textContent="검색 결과 "+(d.items||[]).length+"건";}catch(e){$("ytStatus").textContent="검색 실패: "+e.message;}});
-$("analyzeText").addEventListener("click",async()=>{const text=$("transcript").value.trim();if(!text){$("geminiStatus").textContent="인터뷰 원문을 입력하세요.";return;}if(!API_BASE){$("geminiStatus").textContent="API 서버 미연결: Gemini 분석 API를 배포한 뒤 이용하세요.";return;}$("geminiStatus").textContent="Gemini 분석 중…";try{const r=await fetch(API_BASE+"/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({company:$("company").value,job:$("jobKeyword").value,text})});const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);$("analysisResult").innerHTML='<div class="result"><pre style="white-space:pre-wrap;font:inherit">'+esc(d.analysis)+'</pre></div>';$("geminiStatus").textContent="분석 완료";}catch(e){$("geminiStatus").textContent="분석 실패: "+e.message;}});
+$("youtubeSearch").addEventListener("click",()=>{const co=$("videoCompany").value,kw=$("videoKeyword").value.trim();if(!kw){$("videoLinks").innerHTML='<div class="note warn">직무 키워드를 먼저 입력하세요.</div>';return;}const q=encodeURIComponent(co+" "+kw+" 직무 인터뷰 채용 공식");$("videoLinks").innerHTML='<div class="source"><b>'+esc(co)+' · '+esc(kw)+' 직무 영상 검색</b><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+q+'">YouTube 검색 결과 열기 ↗</a></div><div class="note">검색 결과는 공식 채널인지 확인한 뒤 직무 근거로 사용하세요. 영상 제목·설명만으로 실제 발언을 확정하지 않습니다.</div>';});
+$("officialOpen").addEventListener("click",()=>{const co=$("videoCompany").value;const src=SOURCES.find(x=>x[0]===co);if(src)window.open(src[2],"_blank","noopener");else $("videoLinks").textContent="공식 링크를 찾지 못했습니다.";});
+$("geminiAnalyze").addEventListener("click",async()=>{const text=$("transcript").value.trim();if(text.length<80){$("geminiStatus").textContent="원문을 80자 이상 입력하세요.";return;}const btn=$("geminiAnalyze");btn.disabled=true;$("geminiStatus").textContent="Gemini 분석 중… (최대 65초)";try{const r=await fetch(API_BASE+"/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({company:$("videoCompany").value,job:$("videoKeyword").value,text})});const d=await r.json();if(!r.ok)throw new Error(d.detail||("HTTP "+r.status));$("geminiResult").innerHTML='<div class="result"><pre style="white-space:pre-wrap;font:inherit">'+esc(d.analysis)+'</pre><div class="small">모델: '+esc(d.model||"Gemini")+' · 분석 근거: 입력한 원문</div></div>';$("geminiStatus").textContent="분석 완료";}catch(e){$("geminiStatus").textContent="실패: "+e.message;}finally{btn.disabled=false;}});
+let clusterSummary=[],termRates=[],umapRows=[],metrics=null,activeCluster="";
+function parseCSV(text){const rows=[];let row=[],cell="",q=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&q&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"'){q=!q;}else if(c===','&&!q){row.push(cell);cell="";}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(x=>x!==""))rows.push(row);row=[];cell="";}else cell+=c;}if(cell!==""||row.length){row.push(cell);rows.push(row);}const headers=rows.shift()||[];return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])));}
+function renderCluster(){if(!clusterSummary.length){$("clusterTable").innerHTML="";return;}const key=Object.keys(clusterSummary[0]);$("clusterTable").innerHTML='<h3>군집별 규모·대표 성격어</h3><div style="overflow:auto"><table><thead><tr>'+["cluster","count","pct_valid","pct_age_cohort","top_overrepresented_terms"].map(k=>'<th>'+k+'</th>').join("")+'</tr></thead><tbody>'+clusterSummary.map(c=>'<tr class="cluster-row" data-cluster="'+esc(c.cluster)+'"><td><b>'+esc(c.cluster)+'</b></td><td>'+Number(c.count).toLocaleString()+'</td><td>'+Number(c.pct_valid).toFixed(2)+'%</td><td>'+Number(c.pct_age_cohort).toFixed(2)+'%</td><td>'+esc(c.top_overrepresented_terms)+'</td></tr>').join("")+'</tbody></table></div><div class="small">군집 행을 클릭하면 해당 군집의 UMAP 점만 강조합니다.</div>';document.querySelectorAll(".cluster-row").forEach(el=>el.addEventListener("click",()=>{activeCluster=activeCluster===el.dataset.cluster?"":el.dataset.cluster;renderUmap();showTab("umap");}));}
+function renderTerms(){if(!termRates.length)return;const cl=clusterSummary.map(x=>x.cluster);$("termTable").innerHTML='<h3>군집별 성격어 출현율·Lift</h3><label>군집 선택</label><select id="termCluster">'+cl.map(x=>'<option>'+esc(x)+'</option>').join("")+'</select><div id="termRows"></div>';function draw(){const c=$("termCluster").value;const rows=termRates.filter(x=>x.cluster===c).sort((a,b)=>Number(b.lift)-Number(a.lift)).slice(0,20);$("termRows").innerHTML='<table><thead><tr><th>성격어</th><th>군집 출현율</th><th>전체 출현율</th><th>Lift</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.term)+'</td><td>'+ (Number(x.cluster_rate)*100).toFixed(2)+'%</td><td>'+ (Number(x.cohort_valid_rate)*100).toFixed(2)+'%</td><td>'+Number(x.lift).toFixed(2)+'</td></tr>').join("")+'</tbody></table>';} $("termCluster").addEventListener("change",draw);draw();}
+function renderUmap(){if(!umapRows.length){$("umapChart").innerHTML='<div class="note warn">umap_points.csv를 불러오면 점 분포가 표시됩니다.</div>';return;}const xs=umapRows.map(x=>Number(x.umap_x)),ys=umapRows.map(x=>Number(x.umap_y));const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);const colors={N1:"#3569a8",N2:"#239b85",N3:"#d28c29",N4:"#9369bc",N5:"#c65b61"};const px=x=>40+(x-xmin)/(xmax-xmin||1)*820,py=y=>550-(y-ymin)/(ymax-ymin||1)*500;const clusters=[...new Set(umapRows.map(x=>x.cluster))].sort();$("umapLegend").innerHTML=clusters.map(c=>'<button data-c="'+c+'" style="border-color:'+colors[c]+';color:'+colors[c]+'">'+c+' '+umapRows.filter(x=>x.cluster===c).length.toLocaleString()+'</button>').join("");document.querySelectorAll("#umapLegend button").forEach(b=>b.addEventListener("click",()=>{activeCluster=activeCluster===b.dataset.c?"":b.dataset.c;renderUmap();}));$("umapChart").innerHTML='<svg class="plot" viewBox="0 0 900 600" role="img" aria-label="UMAP scatter plot"><text x="40" y="24" font-size="14" fill="#63748b">UMAP 1 / UMAP 2 · visualization sample '+umapRows.length.toLocaleString()+'</text><line x1="40" y1="550" x2="860" y2="550" stroke="#9aa9ba"/><line x1="40" y1="50" x2="40" y2="550" stroke="#9aa9ba">'+umapRows.map((p,i)=>'<circle cx="'+px(Number(p.umap_x)).toFixed(2)+'" cy="'+py(Number(p.umap_y)).toFixed(2)+'" r="2.6" fill="'+(colors[p.cluster]||"#888")+'" opacity="'+(!activeCluster||activeCluster===p.cluster?".65":".06")+'" data-i="'+i+'" style="cursor:pointer"><title>'+esc(p.cluster)+' · '+esc(p.uuid)+'</title></circle>').join("")+'</svg>';$("umapStatus").textContent=(activeCluster?activeCluster+" 강조 · ":"전체 표시 · ")+umapRows.length.toLocaleString()+" points";$("umapChart").querySelectorAll("circle").forEach(c=>c.addEventListener("click",()=>{const p=umapRows[Number(c.dataset.i)];$("pointDetail").innerHTML='<b>'+esc(p.cluster)+'</b> · UUID: <code>'+esc(p.uuid)+'</code><br>UMAP 1: '+Number(p.umap_x).toFixed(4)+' · UMAP 2: '+Number(p.umap_y).toFixed(4);}));}
+$("allPoints").addEventListener("click",()=>{activeCluster="";renderUmap();});
+$("resultFiles").addEventListener("change",async e=>{const files=[...e.target.files];if(!files.length)return;let loaded=[];try{for(const f of files){const t=await f.text();if(f.name==="cluster_summary.csv")clusterSummary=parseCSV(t);else if(f.name==="cluster_term_rates.csv")termRates=parseCSV(t);else if(f.name==="umap_points.csv")umapRows=parseCSV(t);else if(f.name==="metrics.json")metrics=JSON.parse(t);loaded.push(f.name);}const cohort=metrics?.total_age_cohort||168244;$("clusterStatus").className="note";$("clusterStatus").textContent="불러온 파일: "+loaded.join(", ");$("clusterMetrics").innerHTML=metrics?Object.entries({"연령 코호트":Number(metrics.total_age_cohort).toLocaleString(),"군집 배정":Number(metrics.assigned).toLocaleString(),"미배정":Number(metrics.unassigned).toLocaleString(),"배정률":(Number(metrics.assignment_rate)*100).toFixed(2)+"%","실루엣":Number(metrics.silhouette_euclidean).toFixed(4),"UMAP 표본":Number(metrics.umap_sample_n).toLocaleString()}).map(([k,v])=>'<div class="card"><div class="muted">'+k+'</div><div class="metric">'+v+'</div></div>').join(""):"";renderCluster();renderTerms();renderUmap();}catch(err){$("clusterStatus").className="note warn";$("clusterStatus").textContent="파일 해석 오류: "+err.message;}});
 </script></body></html>
