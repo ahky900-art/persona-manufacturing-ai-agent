@@ -49,6 +49,9 @@ SOURCES = [
 ("한화첨단소재","공식 Job & Interview","https://hwam.co.kr/kr/careers.do","구매·원가·생산관리·제품설계·품질·공무·R&D"),
 ("한화그룹","한화인 직무 인터뷰","https://www.hanwhacorp.co.kr/hanwha/hrmanagement/lifeathanwha.jsp","사업장·직무별 현장 인터뷰"),
 ("한화생명","공식 직무 인터뷰","https://www.recruit-hanwhalife.com/","계리·투자·디지털금융·영업마케팅·경영지원"),
+("현대자동차그룹","공식 제조AI 직무 영상","https://www.youtube.com/watch?v=vJXHtfkIMKI","제조AI기술개발·E-FOREST·Physical AI"),
+("LG전자","공식 HW R&D 직무 영상","https://www.youtube.com/watch?v=AGHnmTlmTpA","하드웨어 R&D·핵심 역량·프로젝트"),
+("한화생명","공식 계리 직무 영상","https://www.youtube.com/watch?v=YxYWhn8gpGA","계리 부문·핵심 역량·업무 스킬"),
 ]
 COMPANY_JOBS = [
 ("현대자동차","공정기술","공정·생산기술"),("현대자동차","데이터 사이언티스트·최적화 분석","데이터·AI"),("현대자동차","구매","구매·SCM"),("현대자동차","신차품질","품질·신뢰성"),
