@@ -1,4 +1,4 @@
 source_id,company,source_type,source_title,source_url,source_scope,collection_note
-SRC-MOBIS-01,현대모비스,공식 직무소개,현대모비스 직무소개·GUIDE,https://careers.mobis.com/guide,"구매/구매개발·생산기술·생산관리·품질·SCM·상품기획·영업관리","공식 직무 설명에서 수행 업무 문장을 확인하고 세부 태스크로 분해"
-SRC-HYUNDAI-01,현대자동차,공식 직무 인터뷰,현대자동차 부품구매/개발 직무 인터뷰,https://talent.hyundai.com/team/view.hc?category=JOB,"시장 분석·협력사 발굴·가격 결정·부품 개발·품질 육성·조달 안정성","현직자 설명에 명시된 업무를 태스크 단위로 분리"
-SRC-POSCOFM-01,포스코퓨처엠,공식 채용 직무소개,포스코퓨처엠 채용 직무소개,https://www.poscofuturem.com/recruitment/recruitment.do,"설비기술·설비투자·생산관리","공식 직무 소개의 투자·공사·설비 문제·생산 문제 관련 문장을 태스크로 분리"
+SRC-MOBIS-01,현대모비스,공식 직무소개,현대모비스 JOBS 직무 소개,https://careers.mobis.com/jobs,"구매/구매개발·생산기술·생산관리·품질·SCM·영업관리·상품기획","공식 직무소개 본문에 공개된 업무를 태스크 단위로 분해"
+SRC-HYUNDAI-01,현대자동차,공식 직무 인터뷰,현대자동차 Team Hyundai 직무 인터뷰,https://talent.hyundai.com/team/list.hc,"구매·생산·품질·영업 등 직무 인터뷰","인터뷰별 원문 페이지 확인 후 업무 태스크로 구조화; 현행 목록 페이지는 개별 인터뷰 링크 탐색 출발점"
+SRC-POSCOFM-01,포스코퓨처엠,공식 직무소개 및 현직자 인터뷰,포스코퓨처엠 직무소개,https://www.poscofuturem.com/recruitment/recruitment.do,"구매·설비기술·설비투자·생산기술·생산관리·MES","직무 소개 문장과 현직자 인터뷰 문장을 각각 태스크 단위로 분해"
