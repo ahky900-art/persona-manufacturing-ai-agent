@@ -50,6 +50,14 @@ SOURCES = [
 ("한화그룹","한화인 직무 인터뷰","https://www.hanwhacorp.co.kr/hanwha/hrmanagement/lifeathanwha.jsp","사업장·직무별 현장 인터뷰"),
 ("한화생명","공식 직무 인터뷰","https://www.recruit-hanwhalife.com/","계리·투자·디지털금융·영업마케팅·경영지원"),
 ]
+COMPANY_JOBS = [
+("현대자동차","공정기술","공정·생산기술"),("현대자동차","데이터 사이언티스트·최적화 분석","데이터·AI"),("현대자동차","구매","구매·SCM"),("현대자동차","신차품질","품질·신뢰성"),
+("삼성전자","반도체 공정개발","공정·생산기술"),("삼성전자","소자·회로 R&D","연구개발·설계"),("삼성전자","글로벌 제조·인프라","설비·기계"),
+("SK하이닉스","제조","공정·생산기술"),("SK하이닉스","Tech R&D·소자","연구개발·설계"),("SK하이닉스","Infra","설비·기계"),
+("LG전자","생산기술원·Smart Factory","공정·생산기술"),("LG전자","HW R&D","연구개발·설계"),("LG전자","B2B 영업","영업·마케팅"),
+("포스코그룹","생산기술","공정·생산기술"),("포스코그룹","설비기술","설비·기계"),("포스코그룹","공정기술","데이터·AI"),("포스코그룹","제조AI","데이터·AI"),
+("한화첨단소재","구매·원가","구매·SCM"),("한화첨단소재","생산관리","공정·생산기술"),("한화첨단소재","공정혁신","데이터·AI"),("한화첨단소재","품질·R&D","품질·신뢰성"),
+]
 def text_of(row):
     return " ".join(str(row.get(k,"")) for k in ["occupation","professional_persona","skills_and_expertise","skills_and_expertise_list","career_goals_and_ambitions","persona","detailed_persona"])
 def classify(row):
@@ -132,10 +140,13 @@ with tabs[3]:
         scores=score_survey(answers)
         if interest: scores={k:v+(0.5 if k in interest else 0) for k,v in scores.items()}
         ranked=sorted(scores.items(),key=lambda x:x[1],reverse=True)
+        company_rank=sorted([(co,job,scores.get(role,0)) for co,job,role in COMPANY_JOBS],key=lambda x:x[2],reverse=True)[:5]
         persona_names={"공정·생산기술":"현장 문제해결형","설비·기계":"실행·기술탐구형","연구개발·설계":"분석·탐구형","품질·신뢰성":"정밀 검증형","구매·SCM":"협상·조율형","데이터·AI":"데이터 분석형","영업·마케팅":"시장·고객 이해형","기획·경영지원":"전략·조정형"}
         st.success("진단 완료: "+persona_names[ranked[0][0]])
         st.metric("1순위 추천 직무",ranked[0][0])
         st.dataframe(pd.DataFrame([{"직무":k,"상대 적합도":round(v/max(scores.values())*100,1)} for k,v in ranked]),use_container_width=True,hide_index=True)
+        st.markdown("#### 기업별 세부 직무 추천 TOP 5")
+        st.dataframe(pd.DataFrame([{"기업":co,"직무":job,"상대 지수":round(score/max(scores.values())*100,1)} for co,job,score in company_rank]),use_container_width=True,hide_index=True)
         st.markdown("**결과 해석**")
         st.write("이 결과는 응답 패턴과 직무별 초기 역량 가중치를 비교한 상대 순위입니다. 기업별 실제 요구 역량과 인터뷰 문장을 확보하면 가중치를 검증·보정해야 합니다.")
         if background: st.write("입력한 경험:",background)
