@@ -36,6 +36,15 @@
 - LG전자 직무소개: https://www.lge-recruit.com/
 - LG전자 채용 YouTube: https://www.youtube.com/@lge-careers
 - LG Careers 직무 인터뷰: https://careers.lg.com/detail
+- 포스코그룹 채용·직무소개: https://www.poscorecruit.com/index.html
+- 한화첨단소재 Job & Interview: https://hwam.co.kr/kr/careers.do
+- 한화그룹 Life at Hanwha: https://www.hanwhacorp.co.kr/hanwha/hrmanagement/lifeathanwha.jsp
+- 한화생명 직무 인터뷰: https://www.recruit-hanwhalife.com/
+
+확인된 공식 영상 예시:
+- 현대자동차그룹 제조AI기술개발: https://www.youtube.com/watch?v=vJXHtfkIMKI
+- LG전자 HW R&D: https://www.youtube.com/watch?v=AGHnmTlmTpA
+- 한화생명 계리 직무: https://www.youtube.com/watch?v=YxYWhn8gpGA
 
 직무 인터뷰는 원문·URL·기업·직무·추출 키워드·근거 문장·검토 상태를 한 레코드로 관리해야 합니다. YouTube Data API는 검색결과와 제목·설명·채널 메타데이터를 제공하지만 임의 영상의 자막을 자동 다운로드하지 않습니다. 확보한 자막/본문을 Gemini 분석 API에 제공하는 구조입니다.
 
