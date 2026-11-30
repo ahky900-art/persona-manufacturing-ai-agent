@@ -1,227 +1,161 @@
-from pathlib import Path
-import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-import streamlit as st
+from __future__ import annotations
+import re
 import pandas as pd
-from persona_engine.hf_loader import load_hf_dataset, load_uploaded_persona_csv, OCEAN_FIELDS
-from persona_engine.role_taxonomy import ROLE_DEFINITIONS, classify_work_persona
-from accident_knowledge.loader import load_demo, load_uploaded_csv, normalize_columns
-from accident_knowledge.focus_classifier import classify_accident_focus, RULES
-from risk_engine.industrial_risk_catalog import EQUIPMENT, PATHS, WORK_SAFETY
-from risk_engine.scoring import calculate_risk
+import streamlit as st
+from persona_engine.hf_loader import load_hf_dataset, load_uploaded_persona_csv
 
-st.set_page_config(page_title="Persona Manufacturing AI Safety Agent", page_icon="🦺", layout="wide")
-st.title("🦺 Persona Manufacturing AI Safety Agent")
-st.caption("합성 페르소나의 직무 관점 → 산업재해 포커스 → 제조설비 위험경로 → 관측 신호 | 연구용 MVP")
+st.set_page_config(page_title="Career Persona Intelligence", page_icon="🎯", layout="wide")
+st.title("Career Persona Intelligence")
+st.caption("Nemotron 20대 페르소나 × 대기업 직무 인터뷰 × 개인별 직무 매칭")
+st.markdown("""
+<style>
+[data-testid="stAppViewContainer"]{background:#f5f7fb}
+[data-testid="stMetric"]{background:white;padding:16px;border:1px solid #e4e9f1;border-radius:12px}
+.block-container{padding-top:2rem}
+</style>
+""", unsafe_allow_html=True)
 
-with st.sidebar:
-    st.subheader("분석 대상")
-    equipment_key = st.selectbox("산업설비", list(EQUIPMENT), format_func=lambda k:EQUIPMENT[k], index=0)
-    st.divider()
-    st.caption("위험 경로는 ahky900-art/refractory의 설비별 온톨로지·정비 프로파일을 바탕으로 구성했습니다.")
-    st.caption("센서·PLC·작업허가 실시간 연동은 아직 없습니다.")
+ROLES = {
+"공정·생산기술":["공정","생산","양산","설비조건","라인","제조","공정개선","수율","작업편성"],
+"설비·기계":["설비","기계","보전","정비","유지보수","기구","메커니즘","고장"],
+"연구개발·설계":["연구","개발","설계","실험","검증","소재","회로","제품"],
+"품질·신뢰성":["품질","검사","평가","신뢰성","불량","클레임","원인분석"],
+"구매·SCM":["구매","조달","원가","협력사","공급망","물류","재고","협상"],
+"데이터·AI":["데이터","분석","AI","인공지능","최적화","알고리즘","통계","자동화"],
+"영업·마케팅":["영업","마케팅","고객","시장","브랜드","매출","상품기획","커뮤니케이션"],
+"기획·경영지원":["전략","기획","재무","인사","조직","사업관리","프로젝트","예산"],
+}
+ROLE_PROFILES = {
+"공정·생산기술":{"problem":2,"data":2,"field":3,"detail":2,"team":2,"execution":3},
+"설비·기계":{"problem":3,"data":1,"field":3,"detail":3,"team":1,"execution":3},
+"연구개발·설계":{"problem":3,"data":3,"field":1,"detail":3,"team":2,"execution":2},
+"품질·신뢰성":{"problem":3,"data":3,"field":2,"detail":3,"team":2,"execution":2},
+"구매·SCM":{"problem":2,"data":2,"field":2,"detail":2,"team":3,"execution":2},
+"데이터·AI":{"problem":3,"data":3,"field":1,"detail":2,"team":2,"execution":2},
+"영업·마케팅":{"problem":2,"data":2,"field":1,"detail":1,"team":3,"execution":3},
+"기획·경영지원":{"problem":2,"data":2,"field":1,"detail":2,"team":3,"execution":2},
+}
+SOURCES = [
+("현대자동차","공식 직무소개","https://talent.hyundai.com/team/introduction.hc","차량시스템·에너지솔루션·로보틱스·기술경영·소재개발"),
+("현대자동차","공식 직무 인터뷰","https://talent.hyundai.com/team/list.hc","데이터 사이언티스트·플랫폼·마케팅·공정기술·품질"),
+("현대자동차","공식 채용 YouTube","https://www.youtube.com/@recruit_hyundai","Team Hyundai 직무인터뷰·R&D·구매"),
+("삼성전자","공식 직무소개","https://www.samsung.com/sec/about-us/careers/job-fields/kr/","연구개발·설계·소자개발 등"),
+("삼성 커리어스","영상 직무 콘텐츠","https://www.samsungcareers.com/insight/story","DX·DS 사업부 및 직무로그"),
+("SK하이닉스","공식 직무소개·인터뷰","https://talent.skhynix.com/hub/ko/job/introduce","Tech R&D·제조·Infra·Marketing·Staff"),
+("LG전자","공식 직무·채용","https://www.lge-recruit.com/","R&D·기계·전기전자·로봇·생산기술"),
+("LG전자","공식 채용 YouTube","https://www.youtube.com/@lge-careers","B2B 영업·생산기술·HW R&D·마케팅"),
+("LG Careers","그룹 직무 인터뷰","https://careers.lg.com/detail","LG전자·LG에너지솔루션·LG CNS 등"),
+]
+def text_of(row):
+    return " ".join(str(row.get(k,"")) for k in ["occupation","professional_persona","skills_and_expertise","skills_and_expertise_list","career_goals_and_ambitions","persona","detailed_persona"])
+def classify(row):
+    t=text_of(row)
+    scores={role:sum(t.count(k) for k in words) for role,words in ROLES.items()}
+    return sorted(scores.items(),key=lambda x:x[1],reverse=True)
+def score_survey(a):
+    keys=["problem","data","field","detail","team","execution"]
+    return {r:sum(a[k]*v for k,v in p.items())/sum(p.values()) for r,p in ROLE_PROFILES.items()}
 
-tabs=st.tabs(["전체 구조","Persona 분류 기준","사고 포커스","산업현장 Risk","작업자 안전 Risk","온톨로지 경로","검증·출처"])
-
+tabs=st.tabs(["대시보드 개요","20대 페르소나 데이터","대기업 직무 온톨로지","개인 진단·직무 매칭","직무 인터뷰 수집","검증·출처"])
 with tabs[0]:
-    st.subheader("시스템 작동 구조")
-    st.graphviz_chart("""
-    digraph G {
-      rankdir=LR; node [shape=box,style="rounded,filled",fillcolor="#eaf1f8"];
-      A[label="Hugging Face\nPersona fields"]; B[label="Work-function roles\n근거 키워드·가중치"];
-      C[label="KOSHA cases\n사고 제목·개요·원인·대책"]; D[label="Accident focus\n다중 태깅"];
-      E[label="Refractory industry\n11 equipment profiles"]; F[label="Process condition\n운전·정비 인자"];
-      G[label="Damage mechanism\n열·화학·기계"]; H[label="Monitoring signals\n관측 후보"]; I[label="Alert & control\n관리자 검토"];
-      A->B; C->D; B->D[label="review lens"]; D->F; E->F; F->G->H->I;
-    }
-    """,use_container_width=True)
-    a,b,c=st.columns(3)
-    a.metric("산업설비 프로파일",len(EQUIPMENT))
-    b.metric("기능적 페르소나",len(ROLE_DEFINITIONS))
-    c.metric("사고 포커스 태그",len(RULES))
-    st.info("핵심 원칙: Persona는 무엇을 먼저 검토할지 제안합니다. 위험 등급은 실제 작업·설비 데이터로 별도 산출해야 하며 Persona 점수로 사고확률을 계산하지 않습니다.")
-
+    st.subheader("취준생 페르소나 기반 직무 탐색")
+    c=st.columns(4)
+    c[0].metric("원천 레코드","1,000,000")
+    c[1].metric("필터 조건","20~29세")
+    c[2].metric("기업 소스",len(SOURCES))
+    c[3].metric("직무 대분류",len(ROLES))
+    st.markdown("### 분석 파이프라인")
+    st.graphviz_chart('digraph{rankdir=LR;node[shape=box,style="rounded,filled",fillcolor="#eaf1f8"];A[label="Nemotron 100만 원천"];B[label="age 20~29 필터"];C[label="페르소나 군집"];D[label="기업 인터뷰·직무기술"];E[label="역량 온톨로지"];F[label="개인 설문"];G[label="직무 적합도·갭"];A->B->C;D->E;C->G;E->G;F->G}')
+    st.info("이 시스템은 취업 탐색과 자기이해를 위한 보조 도구입니다. 기업의 실제 채용 합격 가능성이나 인사평가를 예측하지 않습니다.")
+    st.markdown("### 현재 검증된 공식 자료")
+    st.dataframe(pd.DataFrame(SOURCES,columns=["기업","자료유형","공식 출처","확인된 범위"]),use_container_width=True,hide_index=True)
 with tabs[1]:
-    st.subheader("Hugging Face 데이터 → 기능적 Persona 분류")
-    st.markdown("**분류 대상은 합성 인물의 직무 맥락입니다.** 성격 유형(MBTI)이나 근로자 개인의 안전행동을 진단하지 않습니다.")
-    st.markdown("기본 데이터셋 또는 NVIDIA Extended CSV를 불러온 뒤, 레코드별 분류 근거를 확인할 수 있습니다.")
-    upload=st.file_uploader("Nemotron-Personas-Korea-Extended CSV 업로드(선택)",type=["csv"],key="persona_csv")
-    if upload is not None:
-        try:
-            st.session_state["personas"]=load_uploaded_persona_csv(upload)
-            st.session_state["persona_source"]="NVIDIA Extended CSV"
-            st.success("CSV 로딩 완료. 분석에 허용된 직무·전문성 필드만 남겼습니다.")
-        except Exception as exc:
-            st.error(f"CSV 로딩 실패: {exc}")
-    with st.expander("Hugging Face 기본 데이터셋에서 불러오기"):
-        dsid=st.text_input("Dataset ID",value="nvidia/Nemotron-Personas-Korea")
-        split=st.text_input("Split",value="train")
-        limit=st.number_input("최대 샘플",min_value=20,max_value=5000,value=300,step=20)
-        if st.button("기본 페르소나 불러오기"):
+    st.subheader("Nemotron 20대 표본 추출")
+    st.write("연령 필터는 원본 데이터의 age 정수 필드에 서버 측 조건을 적용합니다. 개인정보와 무관한 직무 관련 필드만 화면으로 가져옵니다.")
+    n=st.slider("군집 분석 표본 수",100,1000,500,100)
+    if st.button("20대 페르소나 불러오기",type="primary"):
+        with st.spinner("Hugging Face 원본에서 20~29세 조건으로 표본을 조회합니다..."):
             try:
-                st.session_state["personas"]=load_hf_dataset(dsid,split,limit=int(limit))
-                st.session_state["persona_source"]="Hugging Face base dataset"
-                st.success(f"{len(st.session_state['personas']):,}건을 스트리밍으로 불러왔습니다.")
-            except Exception as exc:
-                st.error(f"로딩 실패: {exc}")
-    st.markdown("#### 필드별 분류 가중치")
-    weights={"occupation":4,"professional_persona":4,"skills_and_expertise_list":3,"skills_and_expertise":2,"detailed_persona":2,"career_goals_and_ambitions":1,"persona":1}
-    st.dataframe(pd.DataFrame([{"필드":k,"가중치":v,"역할": "직업·전문성 근거" if v>=2 else "보조 근거"} for k,v in weights.items()]),use_container_width=True,hide_index=True)
-    st.caption("점수 = 필드 가중치 × 해당 필드에서 일치한 직무 키워드 수. 복수 역할을 허용하며 일치 키워드와 원본 필드를 공개합니다.")
-    st.markdown("#### 역할 정의")
-    for key,definition in ROLE_DEFINITIONS.items():
-        with st.expander(definition["label"]):
-            st.write("**집중 관점:**",definition["focus"])
-            st.write("**사고 검토 렌즈:**",definition["incident_lens"])
-            st.write("**대표 키워드:**",", ".join(definition["keywords"]))
-            st.write("**검토 질문:**")
-            for q in definition["questions"]: st.write("•",q)
-    frame=st.session_state.get("personas")
-    if frame is not None and not frame.empty:
-        st.caption("데이터 출처: "+st.session_state.get("persona_source",""))
-        st.write("허용된 직무·전문성 필드 미리보기")
-        st.dataframe(frame.head(10),use_container_width=True)
-        if st.button("전체 레코드 역할 분류"):
-            rows=[]
-            for ix,row in frame.iterrows():
-                result=classify_work_persona(row.to_dict())
-                for rank,item in enumerate(result["ranked"],start=1):
-                    rows.append({"row":int(ix),"순위":rank,"역할":item["label"],"점수":item["score"],"비중":item["share"],"집중 관점":item["focus"],"사고 검토 렌즈":item["incident_lens"],"근거":", ".join(x["field"]+":"+x["keyword"] for x in item["evidence"][:8])})
-                if not result["ranked"]:
-                    rows.append({"row":int(ix),"순위":None,"역할":"미분류","점수":0,"비중":0,"집중 관점":"근거 부족","사고 검토 렌즈":"일반 검토","근거":"직무 키워드 매칭 없음"})
-            st.session_state["role_results"]=pd.DataFrame(rows)
-        if "role_results" in st.session_state:
-            res=st.session_state["role_results"]
-            st.dataframe(res,use_container_width=True)
-            st.download_button("Persona 분류 CSV 다운로드",res.to_csv(index=False).encode("utf-8-sig"),"persona_role_results.csv","text/csv")
-    else:
-        st.info("데이터를 불러오기 전에도 위 역할 정의와 가중치 기준을 확인할 수 있습니다.")
-    st.warning("OCEAN 5개 필드는 직무 분류에 사용하지 않습니다. Extended의 건강·성별·연령·소득·가족 등 인구통계 속성도 위험 점수와 역할 배정에서 제외합니다.")
-
+                df=load_hf_dataset(limit=n)
+                st.session_state["cohort"]=df
+                st.session_state["cohort_total"]=df.attrs.get("filtered_total",0)
+            except Exception as e: st.error(f"조회 실패: {e}")
+    if "cohort" in st.session_state:
+        df=st.session_state["cohort"]
+        st.metric("20대 전체 필터 일치 레코드",f'{st.session_state["cohort_total"]:,}')
+        st.caption(f"화면 분석 표본 {len(df):,}건 · 20~29세 · 원천: nvidia/Nemotron-Personas-Korea")
+        st.dataframe(df.head(30),use_container_width=True,hide_index=True)
+        results=[]
+        for _,r in df.iterrows():
+            rank=classify(r)
+            results.append(rank[0][0] if rank and rank[0][1] else "미분류")
+        counts=pd.Series(results).value_counts().rename_axis("추정 직무성향").reset_index(name="표본 수")
+        st.bar_chart(counts.set_index("추정 직무성향"))
+        st.caption("주의: 키워드 기반 예비 태깅이며, 실제 군집화(K-means/임베딩)나 심리검사 결과가 아닙니다.")
+        st.download_button("20대 표본 CSV 다운로드",df.to_csv(index=False).encode("utf-8-sig"),"nemotron_20s_sample.csv","text/csv")
+    upload=st.file_uploader("20대 필터 CSV 직접 업로드(선택)",type=["csv"])
+    if upload and st.button("업로드 파일 적용"):
+        df=load_uploaded_persona_csv(upload);st.session_state["cohort"]=df;st.session_state["cohort_total"]=len(df)
+        st.success(f"{len(df):,}건을 적용했습니다.")
 with tabs[2]:
-    st.subheader("KOSHA 사고사례 → 사고 포커스")
-    st.markdown("사고 제목·발생 개요·발생 원인·예방대책의 텍스트에서 위험 키워드를 다중 태깅합니다. 사례의 사고 유형을 분류하는 규칙이며 발생확률 모델은 아닙니다.")
-    st.markdown("#### 공공데이터포털 API 연결")
-    st.caption("API 인증키는 코드에 저장하지 않습니다. Render/Streamlit Secrets에 KOSHA_SERVICE_KEY를 등록하세요. 요청주소는 기본값이 설정되어 있으며 필요할 때만 KOSHA_API_URL로 덮어씁니다.")
-    try:
-        from accident_knowledge.openapi_client import fetch_public_api, load_env_params
-        import os
-        api_ready=bool(os.getenv("KOSHA_SERVICE_KEY"))
-        if api_ready:
-            if st.button("실제 산재 API 조회",key="fetch_kosha_api"):
-                try:
-                    api_frame,api_meta=fetch_public_api(params=load_env_params())
-                    st.session_state["kosha_api_frame"]=api_frame
-                    st.session_state["kosha_api_meta"]=api_meta
-                    st.success(f"API 응답 성공: {len(api_frame):,}건 · {api_meta['format']}")
-                except Exception as api_exc:
-                    st.error(f"API 조회 실패: {api_exc}")
-        else:
-            st.warning("API 연결 설정이 아직 완료되지 않았습니다. Render의 이 서비스 Environment에 KOSHA_SERVICE_KEY를 등록하면 실제 API 조회가 활성화됩니다. 인증키는 코드나 브라우저에 입력하지 마십시오.")
-        if "kosha_api_frame" in st.session_state:
-            api_frame=st.session_state["kosha_api_frame"]
-            st.metric("API에서 가져온 행",len(api_frame))
-            st.caption("응답 형식: "+str(st.session_state.get("kosha_api_meta",{}).get("format","")))
-    except Exception as api_setup_exc:
-        st.info(f"API 연결 모듈 초기화: {api_setup_exc}")
-    upload_acc=st.file_uploader("CSV 대체자료 업로드 (API 장애 시에만 사용)",type=["csv"],key="kosha_csv")
-    try:
-        if "kosha_api_frame" in st.session_state:
-            cases=normalize_columns(st.session_state["kosha_api_frame"])
-            case_source="KOSHA 실제 API"
-        elif upload_acc is not None:
-            cases=load_uploaded_csv(upload_acc)
-            case_source="CSV 대체자료"
-        else:
-            cases=load_demo()
-            case_source="내장 예시 데이터 (API 조회 전)"
-    except Exception as exc:
-        st.error(f"사고 데이터 로딩 오류: {exc}")
-        cases=load_demo()
-        case_source="내장 예시 데이터(대체)"
-    st.caption(f"현재 분석 데이터 출처: {case_source}")
-    tagged=[]
-    for ix,row in cases.iterrows():
-        result=classify_accident_focus(row.to_dict())
-        tagged.append({"row":int(ix),"title":row.get("title",""),"cause":row.get("cause",""),"prevention":row.get("prevention",""),"primary_focus":result["primary"],"all_focus":", ".join(x["label"] for x in result["hits"]),"matched_terms":", ".join(sorted(set(w for x in result["hits"] for w in x["matched_terms"])))})
-    tagged_df=pd.DataFrame(tagged)
-    c1,c2=st.columns(2)
-    c1.metric("사고사례",len(cases))
-    c2.metric("분류된 사례",int((tagged_df["primary_focus"]!="미분류").sum()))
-    focus_filter=st.selectbox("사고 포커스 필터",["전체"]+list(RULES))
-    view=tagged_df if focus_filter=="전체" else tagged_df[tagged_df["all_focus"].str.contains(focus_filter,regex=False)]
-    st.dataframe(view,use_container_width=True,hide_index=True)
-    st.download_button("사고 포커스 결과 CSV",tagged_df.to_csv(index=False).encode("utf-8-sig"),"kosha_accident_focus.csv","text/csv")
-    for label,words in RULES.items():
-        with st.expander(label):
-            st.write("**키워드:**",", ".join(words))
-            matched=tagged_df[tagged_df["all_focus"].str.contains(label,regex=False)]
-            st.write(f"태깅 사례 {len(matched)}건")
-    st.caption("KOSHA 원본의 네 필드명은 로더에서 title/description/cause/prevention으로 정규화합니다. 출처와 이용조건은 원본 데이터 기준으로 유지하십시오.")
-
+    st.subheader("기업 직무 키워드 → 역량 온톨로지")
+    for role,words in ROLES.items():
+        with st.expander(role):
+            st.write("**초기 키워드 사전:**",", ".join(words))
+            st.write("**연결 기업자료:** 실제 인터뷰 원문·직무소개에서 추출한 근거 문장을 연결한 뒤 승인 상태를 관리합니다.")
+    st.markdown("### 기업 공식 인터뷰·직무 자료")
+    for company,kind,url,scope in SOURCES:
+        st.markdown(f"- **{company} · {kind}** — {scope}  \n  [공식 자료 열기]({url})")
 with tabs[3]:
-    st.subheader(EQUIPMENT[equipment_key]+" · 설비 열화/손상 위험")
-    st.markdown("아래 경로는 refractory 저장소의 설비별 온톨로지와 정비 위험 프로파일을 구조화한 것입니다.")
-    paths=PATHS.get(equipment_key,[])
-    st.metric("등록된 위험 경로",len(paths))
-    for i,item in enumerate(paths,1):
-        with st.expander(f"{i}. {item['driver']} → {item['damage']}",expanded=(i==1)):
-            st.write("**변화 방향:**",item["change"])
-            st.write("**공정 상태 변화:**",item["state"])
-            st.write("**손상 메커니즘:**",item["mechanism"])
-            st.write("**취약 부위:**",item["zone"])
-            st.write("**성립 조건·주의:**",item["condition"])
-            st.write("**근거 연결:**",item["evidence"])
-            st.write("**관측 신호 후보:**")
-            for sig in item["monitor"]: st.write("•",sig)
-    st.warning("관측 신호는 후보 지표입니다. 현장 센서가 해당 변수를 측정하는지, 손상과 시간적으로 선행하는지 검증 전에는 예측 변수로 간주하지 않습니다.")
-
+    st.subheader("개인별 페르소나 진단")
+    st.caption("점수는 본인 응답에 따른 자기보고식 탐색 지표입니다. 정답이나 심리검사 진단이 아닙니다.")
+    questions=[
+    ("problem","문제가 생기면 원인을 구조적으로 파악하고 해결책을 찾는 편이다."),
+    ("data","감이나 직관보다 수치·자료·근거를 확인하는 편이다."),
+    ("field","현장·설비·제품을 직접 보고 다루는 업무에 흥미가 있다."),
+    ("detail","세부 조건과 오류를 꼼꼼하게 확인하는 편이다."),
+    ("team","여러 사람의 의견을 조율하고 함께 결과를 만드는 편이다."),
+    ("execution","계획을 세우는 것에서 끝나지 않고 직접 실행해 결과를 내는 편이다."),
+    ]
+    with st.form("persona_survey"):
+        answers={}
+        for key,q in questions:
+            answers[key]=st.slider(q,1,5,3,key="q_"+key)
+        interest=st.multiselect("관심 직무 분야",list(ROLES),default=["공정·생산기술","데이터·AI"])
+        background=st.text_area("경험·전공·프로젝트 (선택)",placeholder="예: 기계공학, 공정 데이터 분석, 설비 개선 프로젝트")
+        submit=st.form_submit_button("나의 페르소나 및 직무 매칭",type="primary")
+    if submit:
+        scores=score_survey(answers)
+        if interest: scores={k:v+(0.5 if k in interest else 0) for k,v in scores.items()}
+        ranked=sorted(scores.items(),key=lambda x:x[1],reverse=True)
+        persona_names={"공정·생산기술":"현장 문제해결형","설비·기계":"실행·기술탐구형","연구개발·설계":"분석·탐구형","품질·신뢰성":"정밀 검증형","구매·SCM":"협상·조율형","데이터·AI":"데이터 분석형","영업·마케팅":"시장·고객 이해형","기획·경영지원":"전략·조정형"}
+        st.success("진단 완료: "+persona_names[ranked[0][0]])
+        st.metric("1순위 추천 직무",ranked[0][0])
+        st.dataframe(pd.DataFrame([{"직무":k,"상대 적합도":round(v/max(scores.values())*100,1)} for k,v in ranked]),use_container_width=True,hide_index=True)
+        st.markdown("**결과 해석**")
+        st.write("이 결과는 응답 패턴과 직무별 초기 역량 가중치를 비교한 상대 순위입니다. 기업별 실제 요구 역량과 인터뷰 문장을 확보하면 가중치를 검증·보정해야 합니다.")
+        if background: st.write("입력한 경험:",background)
+        st.download_button("진단 결과 다운로드",pd.DataFrame([{"페르소나":persona_names[ranked[0][0]],"추천 직무":k,"점수":v} for k,v in ranked]).to_csv(index=False).encode("utf-8-sig"),"my_career_persona.csv","text/csv")
 with tabs[4]:
-    st.subheader("작업자 안전 위험 — 설비 열화 위험과 별도 관리")
-    st.markdown("이 영역은 KOSHA 사고사례의 작업·위험 태그와 일반적인 핵심 통제 확인 항목을 연결한 체크리스트입니다. 작업자 위치·LOTO·가스측정 등 실제 입력이 없으면 감지된 것으로 표시하지 않습니다.")
-    for item in WORK_SAFETY:
-        with st.expander(item["task"]+" · "+item["hazard"]):
-            st.write("**위험 트리거:**")
-            for t in item["triggers"]: st.write("•",t)
-            st.write("**핵심 통제:**")
-            for c in item["controls"]: st.write("•",c)
-            st.error("별도 즉시 확인 조건: "+item["hard_alert"])
-    st.info("작업자 안전 위험은 내화물 잔여두께·쉘 온도 같은 설비건전성 지표와 별도 점수체계로 관리해야 합니다.")
-
+    st.subheader("직무 인터뷰 수집·키워드 추출")
+    st.write("공식 홈페이지와 공식 채용 YouTube를 우선 사용합니다. YouTube Data API는 영상 검색·제목·설명·채널 메타데이터를 가져오며, API만으로 모든 영상의 자막/대본을 읽을 수 있는 것은 아닙니다.")
+    st.markdown("#### 공식 자료 카탈로그")
+    for company,kind,url,scope in SOURCES: st.markdown(f"- [{company} · {kind}]({url}) — {scope}")
+    st.markdown("#### 인터뷰 원문/자막 분석")
+    transcript=st.text_area("인터뷰 발언 또는 자막 붙여넣기",height=180,placeholder="직무 인터뷰의 실제 발언을 붙여넣으면 업무활동·역량·행동 키워드로 분류할 수 있습니다.")
+    if st.button("키워드 추출",disabled=not transcript.strip()):
+        words=re.findall(r"[가-힣A-Za-z0-9]{2,}",transcript)
+        freq=pd.Series(words).value_counts().head(30)
+        st.dataframe(freq.rename_axis("키워드").reset_index(name="빈도"),use_container_width=True,hide_index=True)
+        st.caption("현재 로컬 빈도 기반 추출입니다. Gemini API 연동 시 의미 기반 분류와 근거 문장 요약을 추가할 수 있습니다.")
 with tabs[5]:
-    st.subheader("설비별 온톨로지 경로")
-    st.caption("인자 변화 → 공정 상태 → 손상 메커니즘 → 손상 결과 → 취약 부위 → 관측 신호")
-    selected=st.selectbox("위험 경로 선택",range(len(PATHS[equipment_key])),format_func=lambda n:PATHS[equipment_key][n]["driver"]+" → "+PATHS[equipment_key][n]["damage"],key="path_select")
-    p=PATHS[equipment_key][selected]
-    st.graphviz_chart(f'''
-    digraph RiskPath {{
-      rankdir=LR; node [shape=box,style="rounded,filled",fontname="Arial"];
-      A [label="{p["driver"]}",fillcolor="#dceaf7",style="rounded,filled"];
-      B [label="{p["state"]}",fillcolor="#e9e4f7",style="rounded,filled"];
-      C [label="{p["mechanism"]}",fillcolor="#f9e7cc",style="rounded,filled"];
-      D [label="{p["damage"]}",fillcolor="#f5dada",style="rounded,filled"];
-      E [label="{p["zone"]}",fillcolor="#dcefe4",style="rounded,filled"];
-      A->B->C->D->E;
-    }}
-    ''',use_container_width=True)
-    st.write("**성립 조건:**",p["condition"])
-    st.write("**관측 신호 후보:**",", ".join(p["monitor"]))
-    st.write("**근거:**",p["evidence"])
-    st.caption("관계는 문헌/설비 지식 기반의 조건부 가설입니다. 인과 크기나 발생확률을 의미하지 않습니다.")
-
-with tabs[6]:
-    st.subheader("검증 계획·데이터 출처")
+    st.subheader("검증 기준과 출처")
     st.markdown("""
-- Persona 분류: 안전·생산·정비 전문가 라벨과 Macro-F1, Precision/Recall, 근거 키워드 적합성
-- 사고 포커스: KOSHA 사례 전문가 다중라벨과 Macro-F1, 위험 태그 누락률
-- 설비 위험: 정상운전·비사고 데이터 포함 PR-AUC, Recall, 오경보율, 치명위험 누락률
-- 운영 효용: 야간 알림 건수, 중복경보 억제율, 확인시간, 조치 리드타임
-    """)
-    st.markdown("**데이터 출처**")
-    st.write("• NVIDIA Nemotron-Personas-Korea: https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea")
-    st.write("• NVIDIA Nemotron-Personas-Korea-Extended: https://catalog.ngc.nvidia.com/orgs/nvidia/nemotron-personas/resources/nemotron-personas-dataset-ko_kr/-")
-    st.write("• KOSHA 제조업 사고사례: https://www.data.go.kr/data/15163146/fileData.do")
-    st.write("• 설비별 위험 경로 원본: https://github.com/ahky900-art/refractory/blob/main/ontology-enhanced.js")
-    st.write("• 설비별 정비 위험 프로파일: https://github.com/ahky900-art/refractory/blob/main/maintenance-planning.js")
-    st.warning("사고사례만으로 정상상태 대비 사고확률을 학습할 수 없습니다. PLC·센서·작업허가·LOTO·정상운전·비사고 이력, 현장 위험성평가 및 전문가 검증이 필요합니다.")
+- Nemotron은 실제 취준생 조사자료가 아니라 **합성 페르소나**입니다.
+- 기본 공개판의 age 필드는 20~29세 필터에 사용하며, 이름·성별·건강·소득·가족·주소 필드는 직무 매칭에 사용하지 않습니다.
+- 키워드 기반 군집은 초기 탐색용입니다. 최종 군집은 임베딩 + K-means/HDBSCAN 및 군집 안정성 검증이 필요합니다.
+- 기업별 역량 점수는 공식 공개 점수가 아닙니다. 인터뷰 근거 문장에 연결된 분석자 추정치로 구분해야 합니다.
+- 개인 설문은 자기이해용이며 채용 합격률·성격장애·임상심리 등을 진단하지 않습니다.
+""")
+    for url in ["https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea","https://huggingface.co/docs/dataset-viewer/filter","https://talent.hyundai.com/team/introduction.hc","https://talent.skhynix.com/hub/ko/job/introduce","https://www.samsung.com/sec/about-us/careers/job-fields/kr/","https://www.lge-recruit.com/"]:
+        st.write(url)
