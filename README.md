@@ -73,3 +73,26 @@ API 키는 브라우저나 GitHub 저장소에 넣지 말고 Render 환경변수
 pip install -r requirements.txt
 streamlit run dashboard/app.py
 ```
+
+## 조사 탭 구조 (2026-11-30)
+
+대시보드는 조사 출처와 최종 통합 분석을 분리합니다.
+
+1. **인터넷 기업 조사**: 기업 공식 직무자료 및 공개 웹 문서
+2. **유튜브 기업 조사**: Gemini Work 분석 데이터와 추가 브이로그·직무소개 영상 분석
+3. **인스타그램 기업 조사**: Muse 분석 기반 공식 릴스·직무소개 자료
+4. **통합 조사**: 출처별 데이터를 직무군(Job Family) 기준으로 필터링·비교하고, 출처별 태스크 커버리지를 확인
+
+### 출처별 원천 데이터
+- 인터넷: `task_keywords.csv`, `task_sources.csv`
+- 유튜브 기본 분석: `youtube_task_keywords.csv`, `youtube_task_sources.csv`
+- 유튜브 추가 분석: `youtube_supplement_task_keywords.csv`, `youtube_supplement_task_sources.csv`
+- 인스타그램: `instagram_task_keywords.csv`, `instagram_task_sources.csv`
+- 영상·릴스 행동 페르소나 연결: `video_persona_clusters.csv`, `video_task_persona_links.csv`, `supplement_task_persona_links.csv`
+
+### 데이터 해석 원칙
+- 원천 탭은 조사 출처를 보존하며, 통합 탭은 직무군 중심으로 비교합니다.
+- 직접 명시와 해석·세분화 근거를 구분합니다.
+- 태스크-페르소나 연결은 업무 단서에서 도출한 가설이며 심리검사나 통계적으로 검증된 개인 성격 판정이 아닙니다.
+- 인스타그램 릴스 7편의 31개 태스크 중 이 파일에 반영된 범위는 20개 태스크입니다. 첨부 분석자료의 31개 집계에는 유튜브 브이로그 4편의 11개 태스크가 함께 포함되어 있으므로, 출처별 집계 시 중복 합산하지 않습니다.
+- 통합 화면의 출처별 태스크 수는 수집 데이터의 양을 나타낼 뿐 직무 중요도나 기업 채용 비중을 뜻하지 않습니다.
