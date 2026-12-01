@@ -115,30 +115,23 @@ function renderBehaviorSurvey(){const box=$("behaviorSurvey");if(!box)return;if(
 function matchBehaviorToJobs(){const answers={};document.querySelectorAll("[data-behavior]").forEach(x=>{if(x.value)answers[x.dataset.behavior]=Number(x.value)});if(Object.keys(answers).length<8){$("behaviorMatchResult").innerHTML='<div class="notice">비교의 안정성을 위해 10개 중 최소 8개 문항에 응답해 주세요.</div>';return;}const grouped={};state.weights.forEach(w=>{const k=w.company+"|"+w.job;(grouped[k]??=[]).push(w)});const result=Object.entries(grouped).map(([k,rows])=>{let dot=0,a=0,b=0,gaps=[];rows.forEach(w=>{const x=answers[w.trait_id]||0,y=Number(w.weight);dot+=x*y;a+=x*x;b+=y*y;gaps.push({trait:(state.ontology.find(t=>t.trait_id===w.trait_id)||{}).trait_name||w.trait_id,user:x,need:y,gap:y-x})});return {key:k,score:b?dot/(Math.sqrt(a)*Math.sqrt(b)):0,gaps};}).sort((x,y)=>y.score-x.score);$("behaviorMatchResult").innerHTML='<div class="notice" style="margin-top:14px"><b>탐색 결과 · 가장 가까운 행동 프로파일</b><br>'+result.slice(0,5).map((x,i)=>'<div style="margin:10px 0"><b>'+(i+1)+'. '+x.key.replace("|"," · ")+'</b> · 유사도 '+x.score.toFixed(3)+'<div style="height:8px;background:#e8edf3;border-radius:8px"><div style="height:8px;width:'+(x.score*100)+'%;background:#159c98;border-radius:8px"></div></div><small>보완 탐색: '+x.gaps.sort((a,b)=>b.gap-a.gap).slice(0,2).map(g=>g.trait+" (자기평가 "+g.user+"/5 · 직무 근거 "+g.need+"/5)").join(" / ")+'</small></div>').join("")+'</div><p class="hint">유사도는 자기보고 점수와 현재 확보한 인터뷰 기반 초기 중요도(1~5)의 코사인 유사도입니다. 검증된 직무 적합도·성공 확률·채용 평가가 아닙니다. 표본과 인터뷰 수가 적어 추천을 확정적으로 해석하지 마세요.</p>';}
 
 async function loadBehaviorData(){
- const fetchText=async n=>{const r=await fetch("data/"+n);if(!r.ok)throw Error(n+" HTTP "+r.status);return r.text();};
- const jobs=[
+ const fetchText=async n=>{const url=new URL("data/"+n,document.baseURI);url.searchParams.set("v","20261201");const r=await fetch(url.toString(),{cache:"no-store"});if(!r.ok)throw Error(n+" HTTP "+r.status+" · "+url.pathname);return r.text();};
+ const fetchJson=async n=>{const url=new URL("data/"+n,document.baseURI);url.searchParams.set("v","20261201");const r=await fetch(url.toString(),{cache:"no-store"});if(!r.ok)throw Error(n+" HTTP "+r.status+" · "+url.pathname);return r.json();};
+ const results=await Promise.allSettled([
   Promise.all(["interview_evidence.csv","trait_ontology.csv","job_trait_weights.csv"].map(fetchText)),
   Promise.all(["job_tasks_master.csv","job_task_sources_master.csv"].map(fetchText)),
-  fetch("data/personality_cluster_report.json").then(r=>{if(!r.ok)throw Error("personality_cluster_report.json HTTP "+r.status);return r.json();})
- ];
- const results=await Promise.allSettled(jobs);
+  fetchJson("personality_cluster_report.json")
+ ]);
  if(results[0].status==="fulfilled"){
   ["evidence","ontology","weights"].forEach((k,i)=>state[k]=csv(results[0].value[i]));
   renderBehaviorOverview();populateBehaviorCompanyFilter();renderBehaviorJobs();renderBehaviorSurvey();
- }else{
-  console.error("인터뷰·행동 온톨로지 데이터 로딩 오류:",results[0].reason);
-  const a=$("jobTable");if(a)a.innerHTML='<div class="notice">행동 특성 데이터 로딩 실패</div>';
- }
+ }else{console.error("인터뷰·행동 온톨로지 데이터 로딩 오류:",results[0].reason);const a=$("jobTable");if(a)a.innerHTML='<div class="notice">행동 특성 데이터 로딩 실패: '+String(results[0].reason.message||results[0].reason)+'</div>';}
  if(results[1].status==="fulfilled"){
   state.tasks=csv(results[1].value[0]);state.taskSources=csv(results[1].value[1]);
   populateTaskCompanyFilter();renderTaskDatabase();renderTaskSourceSummary();
- }else{
-  console.error("직무 Task 데이터 로딩 오류:",results[1].reason);
-  const b=$("taskTable");if(b)b.innerHTML='<div class="notice">직무 Task 데이터 로딩 실패</div>';
- }
+ }else{console.error("직무 Task 데이터 로딩 오류:",results[1].reason);const b=$("taskTable");if(b)b.innerHTML='<div class="notice">직무 Task 데이터 로딩 실패: '+String(results[1].reason.message||results[1].reason)+'</div>';}
  if(results[2].status==="fulfilled"){state.personalityReport=results[2].value;renderSurvey();}
- else{$("surveyForm").innerHTML='<div class="notice">성격 군집 보고서 데이터를 불러오지 못했습니다.</div>';}
- renderSources();
+ else{console.error("성격 군집 보고서 로딩 오류:",results[2].reason);const box=$("surveyForm");if(box)box.innerHTML='<div class="notice">성격 군집 보고서 데이터 로딩 실패: '+String(results[2].reason.message||results[2].reason)+'</div>';}
 }
 function populateBehaviorCompanyFilter(){const el=$("companyFilter");if(!el)return;const current=el.value;const names=[...new Set(state.weights.map(x=>x.company).filter(Boolean))].sort();el.innerHTML='<option value="ALL">전체</option>'+names.map(n=>'<option value="'+n+'">'+n+'</option>').join("");if(names.includes(current))el.value=current;}function renderBehaviorOverview(){const ev=state.evidence,co={},tr={};ev.forEach(x=>{co[x.company]=(co[x.company]||0)+1;(x.trait_dimensions||"").split("|").forEach(t=>{if(t)tr[t]=(tr[t]||0)+1})});const bars=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<p><b>'+k+'</b> <span class="right">'+v+'</span><div style="height:8px;background:#edf1f6;border-radius:8px"><div style="height:8px;width:'+(v/Math.max(1,...Object.values(o))*100)+'%;background:#159c98;border-radius:8px"></div></div></p>').join("");const a=$("companyEvidenceChart"),b=$("traitEvidenceChart");if(a)a.innerHTML=bars(co)||"인터뷰 데이터 대기 중";if(b)b.innerHTML=bars(tr)||"인터뷰 데이터 대기 중";const c=$("behaviorSamples");if(c)c.innerHTML=ev.slice(0,5).map(x=>'<div class="source"><b>'+x.company+' · '+x.job+'</b><p>'+x.evidence_summary+'</p><span class="pill">'+x.behavior_keywords+'</span> <a href="'+x.source_url+'" target="_blank" rel="noopener">원문</a></div>').join("")||"인터뷰 데이터 대기 중";}
 function renderBehaviorJobs(){const box=$("jobTable");if(!box)return;const co=$("companyFilter").value||"ALL",q=$("jobSearch").value.toLowerCase();const rows=state.weights.filter(w=>(co==="ALL"||w.company===co)&&(w.company+" "+w.job+" "+w.weight_basis+" "+(state.ontology.find(t=>t.trait_id===w.trait_id)||{}).trait_name).toLowerCase().includes(q));box.innerHTML=rows.length?'<table><thead><tr><th>기업·직무</th><th>행동 성향</th><th>중요도</th><th>인터뷰 근거 요약</th><th>증거 ID</th></tr></thead><tbody>'+rows.map(w=>'<tr><td>'+w.company+' · '+w.job+'</td><td>'+((state.ontology.find(t=>t.trait_id===w.trait_id)||{}).trait_name||w.trait_id)+'</td><td>'+w.weight+'/5</td><td>'+w.weight_basis+'</td><td>'+w.evidence_ids+'</td></tr>').join("")+'</tbody></table>':'인터뷰 근거 기반 직무 데이터 연결 대기 중';const gl=$("traitGlossary");if(gl)gl.innerHTML=state.ontology.map(t=>'<p><b>'+t.trait_name+'</b><br>'+t.definition+'<br><small>'+t.behavioral_indicators+'</small></p>').join("");const src=$("behaviorEvidence");if(src)src.innerHTML=state.evidence.map(x=>'<div class="source"><b>'+x.company+' · '+x.job+'</b><p>'+x.evidence_summary+'</p><span class="pill">'+x.behavior_keywords+'</span> · '+x.trait_dimensions+'<br><a href="'+x.source_url+'" target="_blank" rel="noopener">공식 원문 확인</a></div>').join("");}
@@ -164,11 +157,13 @@ function renderTaskDatabase(){
  const link=u=>/^https?:\/\//i.test(String(u||""))?esc(u):"";
  box.innerHTML=rows.length?'<table><thead><tr><th>기업·직무</th><th>Task 그룹</th><th>수행업무</th><th>세부 설명·키워드</th><th>근거 수준</th><th>출처</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.company)+'</b><br>'+esc(x.job)+'</td><td>'+esc(x.task_group)+'</td><td><b>'+esc(x.task_name)+'</b></td><td>'+esc(x.task_description)+'<br><small class="muted">'+esc(x.keywords)+'</small></td><td><span class="pill">'+esc(x.evidence_level)+'</span></td><td>'+(link(x.source_url)?'<a href="'+link(x.source_url)+'" target="_blank" rel="noopener">'+esc(x.source_title||"원문")+'</a>':esc(x.source_title||"출처 미제공"))+'</td></tr>').join("")+'</tbody></table>':"조건에 맞는 Task가 없습니다.";
 }
-function renderSources(){$("sourceList").innerHTML=sources.map(s=>'<div class="source"><b>'+s[0]+'</b> · '+s[1]+'<br><a href="'+s[2]+'" target="_blank" rel="noopener">'+s[2]+'</a></div>').join("");}
+function renderSources(){const box=$("sourceList");if(!box)return;box.innerHTML=sources.map(s=>'<div class="source"><b>'+s[0]+'</b> · '+s[1]+'<br><a href="'+s[2]+'" target="_blank" rel="noopener">'+s[2]+'</a></div>').join("");}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>window.showPersonaTab(b.dataset.tab)));
-$("matchBehaviorJobs").addEventListener("click",matchBehaviorToJobs);$("taskCompanyFilter").addEventListener("change",renderTaskDatabase);$("taskSearch").addEventListener("input",renderTaskDatabase);$("companyFilter").addEventListener("change",renderJobs);$("jobSearch").addEventListener("input",renderJobs);
-[...new Set(jobs.map(x=>x[0]))].forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;$("companyFilter").appendChild(o);});
-loadBehaviorData();
+const bind=(id,event,fn)=>{const el=$(id);if(el)el.addEventListener(event,fn);};
+bind("matchBehaviorJobs","click",matchBehaviorToJobs);bind("taskCompanyFilter","change",renderTaskDatabase);bind("taskSearch","input",renderTaskDatabase);bind("companyFilter","change",renderJobs);bind("jobSearch","input",renderJobs);
+const companySelect=$("companyFilter");if(companySelect)[...new Set(jobs.map(x=>x[0]))].forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;companySelect.appendChild(o);});
+const setLoadError=(id,label,error)=>{const el=$(id);if(el)el.innerHTML='<div class="notice">'+label+' 데이터 연결 실패: '+String(error&&error.message||error)+'</div>';};
+loadBehaviorData().catch(error=>{console.error("대시보드 초기 데이터 로딩 실패",error);setLoadError("surveyForm","개인 페르소나 질문지",error);setLoadError("taskTable","직무 Task",error);});
 </script><script>
 (async function renderPersonaOntology(){
  const svg=document.getElementById("personaOntologySvg"); if(!svg)return;
