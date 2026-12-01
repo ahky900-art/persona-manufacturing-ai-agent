@@ -16,14 +16,27 @@ def records(name):
 # Match explicit action phrases in task names to a behavioral indicator.
 rules = {
     'T01': ('의견 조율','부서 조율','협업','협의','협상','공동 목표'),
-    'T02': ('돌발 이슈 대응','신속 파악','신속·정확 대응','리스크 발굴 및 대응','이상 트렌드 대응','생산 차질','현장 대응'),
+    'T02': ('돌발 이슈 대응','신속 파악','신속·정확 대응','리스크 발굴 및 대응','이상 트렌드 대응','생산 차질','현장 대응','변수 제거'),
     'T04': ('개선','신공법 개발','공법 혁신','대안 설계','고도화'),
     'T05': ('점검','검사','검수','검토','정합화','품질시험','품질 검증','설계 품질 관리','설계 완성도 관리','규제 부합'),
     'T06': ('책임 운영','후속 조치','성과 책임'),
     'T08': ('재시도','실패 후','재도전')
 }
 def build():
-    evaluation = [r for r in records('persona-trait-evaluation.csv') if r['status']=='연결 후보' and float(r['score'])>0]
+    try:
+        raw_evaluation = records('persona-trait-evaluation.csv')
+    except FileNotFoundError:
+        # The deployed dashboard keeps only the qualified candidate subset.
+        raw_evaluation = records('persona-trait-link-candidates.csv')
+    evaluation = []
+    for r in raw_evaluation:
+        cluster = r.get('source') or r.get('cluster')
+        trait = r.get('target') or r.get('trait_id')
+        if r.get('status') != '연결 후보' or not r.get('score'):
+            continue
+        score = float(r['score'])
+        if score > 0:
+            evaluation.append({'cluster': cluster, 'trait': trait, 'score': score, 'basis': r['basis']})
     traits = {r['trait_id']:r['trait_name'] for r in records('trait_ontology.csv')}
     paths = []
     total = Counter()
@@ -40,8 +53,8 @@ def build():
                 hits=[t for t in terms if t in r['task_name']]
                 if not hits: continue
                 for m in evaluation:
-                    if m['target']!=tid: continue
-                    paths.append(dict(cluster=m['source'],trait=tid,traitName=traits[tid],score=float(m['score']),basis=m['basis'],company=r['company'],job=r['job'],task=r['task_name'],id=r['task_id'],hits=hits,quote=r['source_statement'],url=r['source_url'],source=r['source_title'],level=r['evidence_level']))
+                    if m['trait']!=tid: continue
+                    paths.append(dict(cluster=m['cluster'],trait=tid,traitName=traits[tid],score=float(m['score']),basis=m['basis'],company=r['company'],job=r['job'],task=r['task_name'],id=r['task_id'],hits=hits,quote=r['source_statement'],url=r['source_url'],source=r['source_title'],level=r['evidence_level']))
     return paths,total
 
 if __name__=='__main__':
@@ -57,6 +70,8 @@ if __name__=='__main__':
         p=Path('docs')/filename
         if not p.exists():continue
         s=p.read_text(encoding='utf-8')
+        if 'href="company-paths.html"' in s or "href='company-paths.html'" in s:
+            continue
         for anchor in ids:
             marker='companyPaths-'+anchor
             if marker in s:continue
