@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Persona–Task–Job Ontology</title>
+<style>
+:root{--ink:#17243b;--muted:#64748b;--line:#dce4ee;--blue:#3569a8;--amber:#b27a32;--teal:#159c98;--purple:#7055a5}
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:var(--ink);font:14px/1.55 Inter,"Noto Sans KR",Arial,sans-serif}
+header{background:white;border-bottom:1px solid var(--line);padding:20px max(20px,calc((100vw - 1500px)/2))}
+main{max-width:1500px;margin:22px auto;padding:0 20px}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 10px}.muted,.hint{color:var(--muted)}.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0}.controls label{display:flex;gap:7px;align-items:center}.controls select{padding:8px;border:1px solid #cbd5e1;border-radius:7px;background:white}
+.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;margin:12px 0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.graphwrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fbfcfe}svg{display:block;width:100%;min-width:1180px;height:auto}
+.detail{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:14px;min-height:80px}.detail a{color:#245e9c}
+a.back{display:inline-block;margin-top:8px;color:#245e9c;text-decoration:none;font-weight:650}
+@media(max-width:650px){header{padding:16px}main{padding:0 10px}.panel{padding:12px}h1{font-size:20px}}
+</style></head><body>
+<header><h1>페르소나–Task–직무 온톨로지</h1><p class="muted">성향 군집 → 행동 차원 → 인터뷰에서 관찰된 Task → 기업·직무</p><a class="back" href="./index.html#jobs">← 대시보드로 돌아가기</a></header>
+<main>
+<section class="panel"><h2>관계 필터</h2><div class="controls"><label>페르소나 군집 <select id="cluster"><option value="ALL">전체 군집</option></select></label><label>기업 <select id="company"><option value="ALL">전체 기업</option></select></label><label>연결 유형 <select id="mode"><option value="all">전체 관계</option><option value="evidence">인터뷰 근거 관계만</option><option value="hypothesis">성향 해석 가설만</option></select></label></div>
+<div class="legend"><span><i class="dot" style="background:var(--blue)"></i>페르소나 군집</span><span><i class="dot" style="background:var(--amber)"></i>행동 성향</span><span><i class="dot" style="background:var(--teal)"></i>실제 Task 키워드</span><span><i class="dot" style="background:var(--purple)"></i>기업·직무</span><span>점선: 성향 해석 가설 · 실선: 인터뷰 기반 관계</span></div>
+<div id="status" class="hint">온톨로지 데이터를 불러오는 중입니다.</div><div class="graphwrap"><svg id="graph" viewBox="0 0 1600 1000" role="img" aria-label="페르소나와 직무 온톨로지 그래프"></svg></div></section>
+<section class="panel"><h2>선택한 노드와 근거</h2><div id="detail" class="detail">그래프의 노드를 선택하면 연결 관계와 원문 근거가 표시됩니다.</div></section>
+<section class="panel"><h2>해석 원칙</h2><p class="hint">C→성향은 PDF의 대표 단서를 행동 차원에 의미상 연결한 탐색 가설입니다. 성향→Task→직무는 공개 인터뷰에 기록된 행동 키워드 및 출처를 연결합니다. 이는 채용 적합도 점수나 개인의 실제 역량 판정이 아닙니다. 원문 인터뷰에서 확인되지 않은 관계를 사실처럼 표시하지 않습니다.</p></section>
+</main>
+<script>
+(async function(){
+const $=id=>document.getElementById(id),svg=$("graph"),status=$("status"),detail=$("detail");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function csv(text){const rows=[];let row=[],v="",q=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&q&&text[i+1]==='"'){v+='"';i++;}else if(c==='"')q=!q;else if(c===","&&!q){row.push(v);v="";}else if((c==="\n"||c==="\r")&&!q){if(c==="\r"&&text[i+1]==="\n")i++;row.push(v);if(row.some(x=>x.trim()))rows.push(row);row=[];v="";}else v+=c;}row.push(v);if(row.some(x=>x.trim()))rows.push(row);const heads=rows.shift()||[];return rows.map(r=>Object.fromEntries(heads.map((k,i)=>[k,(r[i]||"").trim()])));}
+try{
+const [pd,tt,ww,ee]=await Promise.all(["data/personality_cluster_report.json","data/trait_ontology.csv","data/job_trait_weights.csv","data/interview_evidence.csv"].map((p,i)=>fetch(p).then(r=>{if(!r.ok)throw Error(p+" ("+r.status+")");return i===0?r.json():r.text();})));
+const traits=csv(tt),weights=csv(ww),evidence=csv(ee);
+const traitIds=Object.fromEntries(traits.map(t=>[t.trait_name,t.trait_id]));
+const taskMap=new Map(),jobMap=new Map();
+evidence.forEach(e=>{
+const jobId=e.company+"|"+e.job;if(!jobMap.has(jobId))jobMap.set(jobId,{id:jobId,company:e.company,job:e.job,evidence:[]});jobMap.get(jobId).evidence.push(e);
+String(e.behavior_keywords||"").split("|").map(x=>x.trim()).filter(Boolean).forEach(word=>{
+if(!taskMap.has(word))taskMap.set(word,{id:"TASK_"+taskMap.size,word,evidence:[],traits:new Set(),jobs:new Set()});
+const task=taskMap.get(word);task.evidence.push(e);task.jobs.add(jobId);
+String(e.trait_dimensions||"").split("|").map(x=>x.trim()).forEach(name=>{if(traitIds[name])task.traits.add(traitIds[name]);});
+});
+});
+const tasks=[...taskMap.values()],jobs=[...jobMap.values()];
+const W=1600,H=Math.max(900,100+tasks.length*32);
+const X={cluster:130,trait:490,task:930,job:1430};
+const pos={};
+pd.clusters.forEach((c,i)=>pos[c.id]={x:X.cluster,y:65+i*(H-130)/Math.max(1,pd.clusters.length-1)});
+traits.forEach((t,i)=>pos[t.trait_id]={x:X.trait,y:65+i*(H-130)/Math.max(1,traits.length-1)});
+tasks.forEach((t,i)=>pos[t.id]={x:X.task,y:50+i*32});
+jobs.forEach((j,i)=>pos[j.id]={x:X.job,y:70+i*(H-140)/Math.max(1,jobs.length-1)});
+const nodes=[];
+pd.clusters.forEach((c,i)=>nodes.push({id:c.id,type:"cluster",label:c.id+" · "+c.name,sub:c.count.toLocaleString("ko-KR")+"명 · "+c.pct+"%",data:c}));
+traits.forEach(t=>nodes.push({id:t.trait_id,type:"trait",label:t.trait_id+" · "+t.trait_name,sub:t.definition,data:t}));
+tasks.forEach(t=>nodes.push({id:t.id,type:"task",label:t.word,sub:t.evidence.map(e=>e.company+" "+e.job).join(" / "),data:t}));
+jobs.forEach(j=>nodes.push({id:j.id,type:"job",label:j.company+" · "+j.job,sub:j.evidence.length+"건의 인터뷰 근거",data:j}));
+const byId=Object.fromEntries(nodes.map(n=>[n.id,n]));
+const descriptor={"책임·신뢰":"T06","창의·감성":"T04","교류·사교":"T01","위기·돌발 대처":"T02","방식·기준 고수":"T05","즉흥·일정 유연":"T02","완벽주의":"T05"};
+const hypothesis=[];
+pd.clusters.forEach(c=>Object.entries(descriptor).forEach(([term,tid])=>{const ix=pd.heatmapColumns.indexOf(term);if(ix>=0&&Number(c.values[ix])>=10)hypothesis.push({a:c.id,b:tid,type:"hypothesis",label:term+" "+c.values[ix]+"%"});}));
+const taskTrait=[],taskJob=[];
+tasks.forEach(t=>{t.traits.forEach(tid=>taskTrait.push({a:tid,b:t.id,type:"evidence",task:t}));t.jobs.forEach(jid=>taskJob.push({a:t.id,b:jid,type:"evidence",task:t}));});
+const csel=$("cluster"),cosel=$("company"),mode=$("mode");
+csel.innerHTML+=[...pd.clusters].map(c=>'<option value="'+c.id+'">'+esc(c.id+" · "+c.name)+'</option>').join("");
+cosel.innerHTML+=[...new Set(jobs.map(j=>j.company))].map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
+function render(){
+const cluster=csel.value,company=cosel.value,m=mode.value;
+const allowedJobs=new Set(jobs.filter(j=>company==="ALL"||j.company===company).map(j=>j.id));
+const evJob=taskJob.filter(e=>allowedJobs.has(e.b)),allowedTasks=new Set(evJob.map(e=>e.a));
+const evTrait=taskTrait.filter(e=>allowedTasks.has(e.b));
+const evHyp=hypothesis.filter(e=>m!=="evidence"&&(cluster==="ALL"||e.a===cluster));
+const evTT=m==="hypothesis"?[]:evTrait,evTJ=m==="hypothesis"?[]:evJob;
+const edges=[...evHyp,...evTT,...evTJ];
+let out='<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L0 6 L6 3z" fill="#98a6b7"/></marker></defs>';
+out+='<text x="'+X.cluster+'" y="25" text-anchor="middle" font-weight="700" fill="#3569a8">PERSONA</text><text x="'+X.trait+'" y="25" text-anchor="middle" font-weight="700" fill="#9b6a27">TRAIT</text><text x="'+X.task+'" y="25" text-anchor="middle" font-weight="700" fill="#159c98">TASK KEYWORD</text><text x="'+X.job+'" y="25" text-anchor="middle" font-weight="700" fill="#7055a5">COMPANY / JOB</text>';
+edges.forEach(e=>{const a=pos[e.a],b=pos[e.b];if(!a||!b)return;const hyp=e.type==="hypothesis";const ax=a.x+(e.a.startsWith("C")?88:e.a.startsWith("T")?95:90),bx=b.x-(e.b.startsWith("T")?95:e.b.startsWith("TASK_")?95:100);out+='<path d="M'+ax+' '+a.y+' C'+(ax+80)+' '+a.y+','+(bx-80)+' '+b.y+','+bx+' '+b.y+'" fill="none" stroke="'+(hyp?"#c18a3b":e.a.startsWith("T")?"#159c98":"#7055a5")+'" stroke-width="1.4" opacity="'+(hyp?.34:.38)+'" '+(hyp?'stroke-dasharray="5 5"':'')+' marker-end="url(#arrow)"/>';});
+nodes.forEach(n=>{let visible=true;if(n.type==="cluster")visible=cluster==="ALL"||cluster===n.id;if(n.type==="job")visible=allowedJobs.has(n.id);if(n.type==="task")visible=company==="ALL"||[...n.data.jobs].some(j=>allowedJobs.has(j));if(n.type==="trait")visible=m==="hypothesis"?evHyp.some(e=>e.b===n.id):evTrait.some(e=>e.a===n.id)||evHyp.some(e=>e.b===n.id);const p=pos[n.id],w=n.type==="job"?205:n.type==="task"?180:n.type==="trait"?200:190,ht=n.type==="task"?24:38,fill=n.type==="cluster"?"#eaf1fb":n.type==="trait"?"#fff3df":n.type==="task"?"#e4f6f3":"#f0ebf8",stroke=n.type==="cluster"?"#3569a8":n.type==="trait"?"#b27a32":n.type==="task"?"#159c98":"#7055a5";out+='<g data-id="'+esc(n.id)+'" style="cursor:pointer" opacity="'+(visible?1:.12)+'"><rect x="'+(p.x-w/2)+'" y="'+(p.y-ht/2)+'" width="'+w+'" height="'+ht+'" rx="8" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.4"/><text x="'+p.x+'" y="'+(p.y+4)+'" text-anchor="middle" font-size="'+(n.type==="task"?10.5:11.5)+'" font-weight="650" fill="#243449">'+esc(n.label.length>27?n.label.slice(0,26)+"…":n.label)+'</text></g>';});
+svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.innerHTML=out;
+svg.querySelectorAll("[data-id]").forEach(g=>g.addEventListener("click",()=>show(g.getAttribute("data-id"))));
+status.textContent="데이터 로딩 완료 · "+pd.clusters.length+"개 군집 · "+traits.length+"개 행동 차원 · "+tasks.length+"개 Task 키워드 · "+jobs.length+"개 직무 · 인터뷰 "+evidence.length+"건";
+}
+function show(id){const n=byId[id];if(!n)return;let html="<b>"+esc(n.label)+"</b><p>"+esc(n.sub||"")+"</p>";
+if(n.type==="cluster"){html+="<b>대표 단서와 연결된 해석 가설</b><ul>"+hypothesis.filter(e=>e.a===id).map(e=>"<li>"+esc(e.label)+" → "+esc(traits.find(t=>t.trait_id===e.b)?.trait_name||e.b)+"</li>").join("")+"</ul>";}
+if(n.type==="trait"){html+="<b>연결된 Task</b><ul>"+taskTrait.filter(e=>e.a===id).map(e=>"<li>"+esc(e.task.word)+"</li>").join("")+"</ul>";}
+if(n.type==="task"){html+="<b>인터뷰 근거</b>"+n.data.evidence.map(e=>"<p>"+esc(e.company+" · "+e.job)+"<br>"+esc(e.evidence_summary)+"<br><small>"+esc(e.trait_dimensions)+" · "+esc(e.confidence)+"</small><br><a target='_blank' rel='noopener' href='"+esc(e.source_url)+"'>공식 원문 보기</a></p>").join("");}
+if(n.type==="job"){html+="<b>관찰된 Task 및 출처</b>"+n.data.evidence.map(e=>"<p>"+esc(e.behavior_keywords)+"<br>"+esc(e.evidence_summary)+"<br><a target='_blank' rel='noopener' href='"+esc(e.source_url)+"'>공식 원문 보기</a></p>").join("");}
+detail.innerHTML=html;}
+[csel,cosel,mode].forEach(x=>x.addEventListener("change",render));
+render();
+}catch(e){status.textContent="데이터 로딩 오류: "+e.message;console.error(e);}
+})();
+</script></body></html>
