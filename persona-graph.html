@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>성향 군집과 직무 온톨로지</title>
-<style>*{box-sizing:border-box}body{font:15px/1.55 system-ui,sans-serif;color:#183744;margin:0;padding:18px;background:#fafcfc}h2,h3,p{margin:0 0 10px}label{display:inline-grid;gap:3px;margin:0 12px 10px 0;color:#526575;font-size:13px}select{font:inherit;color:#173d50;padding:7px;border:1px solid #adbfca;border-radius:5px;max-width:82vw}#plot{overflow:auto;background:#fff;border:1px solid #dae5e8;border-radius:8px}svg{display:block;min-width:800px;width:100%}button,a{color:#145c70}article{margin-top:14px;border-left:4px solid #18847e;background:white;padding:12px 16px}small{color:#526575}#status{color:#51656d}</style>
+<style>*{box-sizing:border-box}body{font:15px/1.55 system-ui,sans-serif;color:#183744;margin:0;padding:18px;background:#fafcfc}h2,h3,p{margin:0 0 10px}label{display:inline-grid;gap:3px;margin:0 12px 10px 0;color:#526575;font-size:13px}select{font:inherit;color:#173d50;padding:7px;border:1px solid #adbfca;border-radius:5px;max-width:82vw}#plot{overflow:auto;background:#fff;border:1px solid #dae5e8;border-radius:8px}svg{display:block;min-width:800px;width:100%}button,a{color:#145c70}article{margin-top:14px;border-left:4px solid #18847e;background:white;padding:12px 16px}small{color:#526575}#status{color:#51656d}#feedback details{background:#f1f6f6;padding:9px 14px;margin:5px 0;border-radius:6px}#feedback summary{cursor:pointer;font-weight:650}.edgeRow span small{display:block;font-weight:650;color:#165b61}.edgeRow{margin:12px 0}</style>
 <style>
 body{max-width:1120px;margin:auto;font-size:16px}nav{display:flex;gap:8px;margin:0 0 20px}button{font:inherit;cursor:pointer;background:white;border:1px solid #99b6bd;border-radius:7px;padding:7px 13px}button:hover,button:focus-visible,button[aria-pressed=true]{background:#165b61;color:white}fieldset{border:0;border-bottom:1px solid #cedcde;padding:12px 0;margin:0 0 14px}legend{font-weight:650}fieldset label{font-size:14px;display:inline-flex;align-items:center;margin:4px;padding:5px;color:#183744}#map{display:grid;grid-template-columns:minmax(110px,1fr) minmax(215px,2fr);align-items:center;gap:8px;padding:16px;background:#edf4f4;border-radius:8px}#sourceNode{padding:14px;background:#1c5d64;color:white;border-radius:7px;text-align:center}.edgeRow{display:grid;grid-template-columns:minmax(95px,1fr) 1.3fr;align-items:center;margin:7px 0}.edgeRow span{text-align:center;border-bottom:2px solid #77969a;font-size:14px}.edgeRow span:after{content:' ▸'}.edgeRow button{word-break:keep-all}#edgeReason{margin:12px 0}#feedback p{margin:6px 0}
 </style>
@@ -39,9 +39,30 @@ function draw(){
  targets.forEach(([name,reason,p],i)=>{
   const r=document.createElement('div'),edge=document.createElement('span'),b=document.createElement('button');
   r.className='edgeRow';edge.textContent=verb;b.textContent=name;
+  let metric,method;
+  if(idx===0){
+   const response=form.elements.namedItem(trait)?.value;
+   metric='채점 가중치 1.00'+(response?' · 응답 '+response+'/5':'');
+   method='이 문항의 1~5점 응답을 하나의 성향 단서 점수로 그대로 사용합니다.';
+  }else if(idx===1){
+   metric='군집 내 출현율 '+cl.cues[i].pct+'%';
+   method='분모는 이 군집의 페르소나 수, 분자는 해당 단서가 나타난 페르소나 수입니다.';
+  }else if(idx===2){
+   const n=targets.length;
+   metric='후보 배분 1/'+n+' ('+(1/n).toFixed(2)+')';
+   method='원자료에는 후보 목록만 있어 이 단서에 연결된 '+n+'개 행동요인에 동일한 가중치를 부여했습니다. 연결의 타당성은 인터뷰로 확인해야 합니다.';
+  }else if(idx===3){
+   metric='업무 목록 등재 1/1';
+   method='기업·직무와 태스크 ID가 자료에서 함께 확인되면 1, 확인되지 않으면 0인 이진 지표입니다.';
+  }else{
+   const n=new Set(data.paths.filter(v=>v.id===p.id).map(v=>v.bid)).size;
+   metric='태스크 내 가중치 1/'+n+' ('+(1/n).toFixed(2)+')';
+   method='이 태스크에 연결된 서로 다른 후보 행동요인 '+n+'개에 동일한 가중치를 부여했습니다. 원자료는 연결을 비통계적 가설로 기록합니다.';
+  }
+  const badge=document.createElement('small');badge.textContent=metric;edge.append(badge);
   function select(){
    for(const other of el('branches').querySelectorAll('button'))other.setAttribute('aria-pressed',other===b);
-   el('edgeReason').textContent=reason;
+   el('edgeReason').textContent=metric+' · '+method+' '+reason;
    if(p&&/^https?:\/\//.test(p.url)){const a=document.createElement('a');a.href=p.url;a.textContent=' 직무 자료 보기';a.target='_blank';a.rel='noopener';el('edgeReason').append(a);}
   }
   b.onclick=select;r.append(edge,b);el('branches').append(r);if(!i)select();
@@ -103,20 +124,33 @@ traits.forEach((t,i)=>{
  scale.forEach((s,n)=>{const l=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name=t;input.value=n+1;input.required=true;l.append(input,s);field.append(l)});form.append(field);
 });
 const submit=document.createElement('button');submit.textContent='내 군집 후보 보기';form.append(submit);
-form.oninput=()=>{el('feedback').hidden=true};
+form.oninput=()=>{el('feedback').hidden=true;draw()};
 form.onsubmit=e=>{
  e.preventDefault();const a=Object.fromEntries(new FormData(form)),ordered=rank(a),box=el('feedback');
  box.replaceChildren();box.hidden=false;
  const add=(tag,s)=>{const p=document.createElement(tag);p.textContent=s;box.append(p);return p};
- if(new Set(Object.values(a)).size===1||ordered[0].score<=0){add('h3','군집 판단 보류');add('p','응답에서 특정 군집을 구분할 만한 긍정 단서가 충분하지 않습니다.');return}
  const best=ordered[0].score,ties=ordered.filter(x=>Math.abs(x.score-best)<1e-8);
- add('h3',ties.length>1?'여러 군집이 공동 1순위입니다':'가장 가까운 후보 · 군집 '+ordered[0].c.label);
- ordered.slice(0,Math.max(2,ties.length)).forEach(({c,score})=>{
- add('p','군집 '+c.label+' · 일치 점수 '+score.toFixed(2)+' / 2');
- add('p',c.cues.map(x=>x.name+' (내 응답 '+a[x.name]+'/5, 군집 내 출현 '+x.pct+'%)').join(' · '));
- const b=add('button','군집 '+c.label+'의 연결 근거 보기');b.type='button';b.onclick=()=>{el('c').value=c.label;show('c');mode(false);window.scrollTo(0,0)};
+ const abstain=new Set(Object.values(a)).size===1||best<=0;
+ add('h3',abstain?'군집 판단 보류 · 전체 점수':ties.length>1?'공동 1순위 · 군집 '+ties.map(x=>x.c.label).join(', '):'가장 가까운 후보 · 군집 '+ordered[0].c.label);
+ add('p',abstain?'군집을 구별할 긍정 단서가 부족합니다. 각 군집의 계산값은 아래와 같습니다.':'각 군집을 펼치면 어떤 답변이 몇 점을 더했는지 확인할 수 있습니다.');
+ add('p','군집별 일치도는 0~100점이며 50점은 중립입니다. 각 점수는 독립적으로 계산하며, 실제 소비자 소속 확률은 검증되지 않았습니다.');
+ ordered.forEach(({c,score},index)=>{
+  const details=add('details',''),summary=document.createElement('summary');
+  const points=(score+2)*25,place=ordered.findIndex(x=>Math.abs(x.score-score)<1e-8)+1;
+  summary.textContent=place+'위 · 군집 '+c.label+' · '+points.toFixed(1)+'점 / 100 · '+c.cues[0].name;
+  details.append(summary);details.open=index===0;
+  const raw=weights(c),total=raw.reduce((sum,w)=>sum+w,0);
+  c.cues.forEach((x,i)=>{
+   const weight=raw[i]/total,contribution=(a[x.name]-1)*25*weight;
+   const row=document.createElement('p');
+   row.textContent='문항 '+(traits.indexOf(x.name)+1)+' · '+x.name+' | 응답 '+a[x.name]+'/5 → '+((a[x.name]-1)*25)+'점 × 가중치 '+(100*weight).toFixed(1)+'% = '+contribution.toFixed(2)+'점';
+   details.append(row);
+  });
+  const btn=document.createElement('button');btn.textContent='군집 '+c.label+'의 엣지 점수 보기';btn.type='button';
+  btn.onclick=()=>{el('c').value=c.label;el('relation').value='1';show('c');mode(false);window.scrollTo(0,0)};details.append(btn);
  });
- add('small','각 군집의 상위 세 단서에 대해 응답(−2~+2)을 가중평균했습니다. 가중치는 출현율 × [1 + ln(10 / 해당 단서가 상위에 든 군집 수)]입니다. 점수는 탐색용이며 실제 소비자 응답으로 소속 확률을 검증하는 과정이 필요합니다.');
+ add('small','응답 1~5점은 0·25·50·75·100점으로 환산합니다. 각 군집의 상위 세 단서만 채점하며, 출현율 × [1 + ln(10 / 해당 단서가 상위에 든 군집 수)]를 세 가중치의 합으로 나누어 사용합니다. 표시는 반올림하고 순위는 원점수로 계산합니다.');
+ draw();
 };
 mode(!new URLSearchParams(location.search).has('cluster')&&!new URLSearchParams(location.search).has('graph'));
 
