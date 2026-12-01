@@ -17,6 +17,7 @@
 <div class="metric"><small>UMAP 시각화</small><strong id="mPoints">미업로드</strong><small>최대 15,000 표본</small></div>
 </section>
 <nav class="tabs" aria-label="대시보드 메뉴">
+<a class="navlink" href="#overview" onclick="switchView('overview');return false;" aria-current="page">개요</a>
 <a class="navlink" href="#internetResearch" onclick="switchView('internetResearch');return false;">인터넷 기업 조사</a>
 <a class="navlink" href="#youtubeResearch" onclick="switchView('youtubeResearch');return false;">유튜브 기업 조사</a>
 <a class="navlink" href="#instagramResearch" onclick="switchView('instagramResearch');return false;">인스타그램 기업 조사</a>
@@ -24,7 +25,7 @@
 <a class="navlink" href="#umap" onclick="switchView('umap');return false;">UMAP</a>
 <a class="navlink" href="#ontology" onclick="switchView('ontology');return false;">온톨로지</a>
 </nav>
-<section id="overview" class="view">
+<section id="overview" class="view active">
 <div class="grid">
 <div class="panel"><h2>분석 파이프라인</h2>
 <table><tbody><tr><th>원천</th><td>NVIDIA Nemotron-Personas-Korea · 공개 리비전 고정</td></tr><tr><th>연령 필터</th><td>25 ≤ age ≤ 35 · 168,244명</td></tr><tr><th>성격 단서</th><td>기존 95개 성격어 사전 · 인물별 0/1 출현 행렬</td></tr><tr><th>의미 임베딩</th><td>jhgan/ko-sroberta-multitask · 768차원</td></tr><tr><th>가중치</th><td>TF-IDF 가중 평균 임베딩</td></tr><tr><th>군집</th><td>K-means · K=5 · n_init=10 · seed=42</td></tr><tr><th>시각화</th><td>UMAP 2D · n_neighbors=30 · min_dist=0.1 · 표본 최대 15,000</td></tr></tbody></table>
@@ -119,7 +120,7 @@ const sources=[
 ["현대자동차그룹","채용·직무","https://talent.hyundai.com/"],["삼성전자","채용","https://www.samsungcareers.com/"],["SK하이닉스","채용","https://recruit.skhynix.com/"],["LG전자","채용","https://careers.lg.com/"],["포스코그룹","채용·직무","https://www.poscorecruit.com/index.html"],["한화그룹","채용","https://www.hanwhain.com/"]];
 function csv(text){const rows=[];let row=[],v="",q=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&q&&text[i+1]==='"'){v+='"';i++;}else if(c==='"')q=!q;else if(c===','&&!q){row.push(v);v="";}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&text[i+1]==='\n')i++;row.push(v);if(row.some(x=>x!==""))rows.push(row);row=[];v="";}else v+=c;}row.push(v);if(row.some(x=>x!==""))rows.push(row);const head=(rows.shift()||[]).map(x=>x.replace(/^\uFEFF/,"").trim());return rows.map(r=>Object.fromEntries(head.map((h,i)=>[h,(r[i]||"").trim()])));}
 async function loadFile(id,kind){const f=$(id).files[0];if(!f)return;try{const t=await f.text();if(kind==="json")state.metrics=JSON.parse(t);else state[kind]=csv(t);refresh();}catch(e){alert("파일을 읽지 못했습니다: "+e.message);}}
-[["fSummary","summary"],["fRates","rates"],["fUmap","umap"],["fAge","age"],["fVocab","vocab"],["fMetrics","json"]].forEach(([id,k])=>$(id).addEventListener("change",()=>loadFile(id,k)));
+[["fSummary","summary"],["fRates","rates"],["fUmap","umap"],["fAge","age"],["fVocab","vocab"],["fMetrics","json"]].forEach(([id,k])=>{const el=$(id);if(el)el.addEventListener("change",()=>loadFile(id,k));});
 function refresh(){const s=state.summary,r=state.rates,u=state.umap,m=state.metrics;
 const terms=$("mTerms");if(terms)terms.textContent=state.ontology.length||10;
 const status=$("dataStatus");if(status){status.className="notice "+(s.length&&r.length&&u.length?"ok":"");status.textContent=s.length&&r.length&&u.length?"실제 분석 결과 연결됨 · 군집 요약 "+s.length+"개 · 성격어 행 "+r.length.toLocaleString()+"개 · UMAP 점 "+u.length.toLocaleString()+"개":"결과 파일 일부 대기 중 · 요약 "+s.length+" · 단서 "+r.length+" · UMAP "+u.length;}
