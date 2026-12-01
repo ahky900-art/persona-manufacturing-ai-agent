@@ -135,7 +135,7 @@ const q=$("hdbscanSearch").value.trim().toLowerCase(),filter=sel.value;const vis
 $("hdbscanSummary").innerHTML='<table><thead><tr><th>군집</th><th>인원</th><th>비율</th><th>평균 연령</th><th>평균 소속확률</th><th>주요 직군</th><th>주요 단서</th></tr></thead><tbody>'+visible.map(x=>'<tr><td><b>'+(String(x.cluster)==="-1"?"Noise (-1)":htmlSafe(x.cluster))+'</b></td><td>'+Number(x.count).toLocaleString()+'</td><td>'+Number(x.share_pct).toFixed(2)+'%</td><td>'+Number(x.mean_age).toFixed(2)+'</td><td>'+Number(x.avg_membership_probability).toFixed(3)+'</td><td>'+htmlSafe(x.top_occupations||"—")+'</td><td>'+htmlSafe(x.top_terms||"—")+'</td></tr>').join("")+'</tbody></table>';
 const detail=filter==="ALL"?null:rows.find(x=>String(x.cluster)===filter);$("hdbscanDetail").textContent=detail?(String(detail.cluster)==="-1"?"Noise 그룹":"군집 "+detail.cluster)+" · "+Number(detail.count).toLocaleString()+"명 · 주요 직군: "+(detail.top_occupations||"미제공")+" · 단서: "+(detail.top_terms||"미제공"):"필터를 선택하면 해당 군집의 프로파일을 확인할 수 있습니다."; }
 let personaClusters=[],personaTraits=[],personaCrosswalk=[];
-async function loadPersonaSemantic(){try{const names=["persona_semantic_kmeans.csv","persona_trait_ontology.csv","persona_trait_task_crosswalk.csv"];const r=await Promise.all(names.map(n=>fetch("data/"+n+"?v=20261201")));const bad=r.map((x,i)=>!x.ok?names[i]+" HTTP "+x.status:null).filter(Boolean);if(bad.length)throw Error(bad.join("; "));const b=await Promise.all(r.map(x=>x.text()));personaClusters=csv(b[0]);personaTraits=csv(b[1]);personaCrosswalk=csv(b[2]);renderPersonaSemantic();renderPersonaOntologyBridge();}catch(e){$("personaClusterStats").textContent="성향 군집 데이터 로딩 실패: "+e.message;}}
+async function loadPersonaSemantic(){try{const names=["persona_semantic_kmeans.csv","persona_trait_ontology.csv","persona_trait_task_crosswalk.csv"];const r=await Promise.all(names.map(async n=>{const x=await fetch("data/"+n+"?v=20261202",{cache:"no-store"});if(!x.ok)throw Error(n+" HTTP "+x.status);return x.text();}));personaClusters=csv(r[0]);personaTraits=csv(r[1]);personaCrosswalk=csv(r[2]);renderPersonaSemantic();renderPersonaOntologyBridge();$("personaClusterStats").textContent+=" · 데이터 로딩 완료 ("+personaClusters.length+"개 프로파일 행)";}catch(e){$("personaClusterStats").textContent="성향 군집 데이터 로딩 실패: "+e.message;console.error("Persona cluster load failed",e);}}
 function cueNames(row){return String(row?.top_cues||"").split(",").map(x=>x.trim().replace(/\s+\d+(?:\.\d+)?%$/,"")).filter(Boolean);}
 function renderPersonaSemantic(){const model=$("personaModel").value;const rows=personaClusters;const eligible=rows.filter(x=>Number(x.label)>=0);const noise=rows.find(x=>Number(x.label)===-2);const sel=$("personaClusterSelect"),old=sel.value;const list=model==="kmeans"?rows:[];sel.innerHTML='<option value="ALL">전체 군집 요약</option>'+list.map(x=>'<option value="'+x.label+'">'+(Number(x.label)===-2?"단서 부족 (-2)":"성향 군집 "+x.label)+'</option>').join("");if([...sel.options].some(o=>o.value===old))sel.value=old;
 $("personaClusterStats").textContent="Semantic K-means · 유효 단서 보유 "+(103076).toLocaleString()+"명 · 단서 부족 "+Number(noise?.count||65168).toLocaleString()+"명 · 군집 "+eligible.length+"개";
@@ -179,7 +179,25 @@ function renderBehaviorJobs(){const box=$("jobTable");if(!box)return;const co=$(
 // Task-level job ontology: sourced official job descriptions, stored separately from persona-cluster data.
 let taskRows=[],taskSources=[],taskTraitMap=[],taskTraitOntology=[],videoPersonas=[],videoPersonaLinks=[],currentTaskId="";
 const escHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function loadTaskDB(){try{const names=["task_keywords.csv","task_sources.csv","task_trait_hypotheses.csv","youtube_task_keywords.csv","youtube_task_sources.csv","video_persona_clusters.csv","video_task_persona_links.csv","instagram_task_keywords.csv","instagram_task_sources.csv","youtube_supplement_task_keywords.csv","youtube_supplement_task_sources.csv","supplement_task_persona_links.csv"];const responses=await Promise.all(names.map(n=>fetch("data/"+n)));const failed=responses.map((r,i)=>!r.ok?names[i]+" HTTP "+r.status:null).filter(Boolean);if(failed.length)throw Error(failed.join("; "));const bodies=await Promise.all(responses.map(r=>r.text()));const baseTasks=csv(bodies[0]),baseSources=csv(bodies[1]);taskTraitMap=csv(bodies[2]);const videoTasks=csv(bodies[3]),videoSources=csv(bodies[4]);videoPersonas=csv(bodies[5]);videoPersonaLinks=csv(bodies[6]);const igTasks=csv(bodies[7]),igSources=csv(bodies[8]),ytExtra=csv(bodies[9]),ytExtraSources=csv(bodies[10]),extraLinks=csv(bodies[11]);taskRows=baseTasks.concat(videoTasks,igTasks,ytExtra);taskSources=baseSources.concat(videoSources,igSources,ytExtraSources);videoPersonaLinks=videoPersonaLinks.concat(extraLinks);renderTaskDB();renderResearchTabs();renderPersonaTaskBridge(null);}catch(e){$("taskStatus").textContent="Task DB 연결 실패: "+e.message+" · GitHub Pages 배포 및 data 폴더 확인 필요";}}
+async function loadTaskDB(){
+const files=["task_keywords.csv","task_sources.csv","task_trait_hypotheses.csv","youtube_task_keywords.csv","youtube_task_sources.csv","video_persona_clusters.csv","video_task_persona_links.csv","instagram_task_keywords.csv","instagram_task_sources.csv","youtube_supplement_task_keywords.csv","youtube_supplement_task_sources.csv","supplement_task_persona_links.csv"];
+try{
+const results=await Promise.all(files.map(async name=>{try{const response=await fetch("data/"+name+"?v=20261202",{cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);return {name,rows:csv(await response.text()),ok:true};}catch(error){return {name,rows:[],ok:false,error:String(error)};}}));
+const required=results.slice(0,3),failed=required.filter(x=>!x.ok);
+if(failed.length)throw Error("필수 파일 로딩 실패: "+failed.map(x=>x.name+" "+x.error).join("; "));
+const get=name=>results.find(x=>x.name===name)?.rows||[];
+taskRows=[...get(files[0]),...get(files[3]),...get(files[7]),...get(files[9])];
+taskSources=[...get(files[1]),...get(files[4]),...get(files[8]),...get(files[10])];
+taskTraitMap=get(files[2]);
+videoPersonas=get(files[5]);
+videoPersonaLinks=[...get(files[6]),...get(files[11])];
+renderTaskDB();
+renderResearchTabs();
+renderPersonaTaskBridge(null);
+const optionalFailures=results.slice(3).filter(x=>!x.ok);
+$("taskStatus").textContent=taskRows.length+"개 태스크 로딩 완료 · 인터넷 "+get(files[0]).length+" / 유튜브 "+get(files[3]).length+"+"+get(files[9]).length+" / 인스타그램 "+get(files[7]).length+(optionalFailures.length?" · 일부 부가자료 로딩 실패: "+optionalFailures.map(x=>x.name).join(", "):"");
+}catch(e){$("taskStatus").textContent="직무분석 데이터 로딩 오류: "+e.message;$("taskTable").innerHTML='<div class="notice">직무 데이터 연결에 실패했습니다. 페이지를 새로고침한 뒤에도 문제가 지속되면 데이터 로딩 상태와 오류 메시지를 확인해 주세요.</div>';console.error("Task DB load failed",e);}
+}
 const taskTraitAliases={
 B01:["분석","분석적","근거","데이터","논리","논리적","객관","객관적","analytical","data-driven","logical","evidence"],
 B02:["예방","예방적","선제","선제적","위험","리스크","예측","신중","proactive","risk-aware","anticipatory"],
