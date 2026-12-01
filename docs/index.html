@@ -267,4 +267,39 @@ renderSources();refresh();loadBehaviorData();
  [clusterFilter,edgeFilter,companyFilter].forEach(el=>el.addEventListener("change",draw));draw();
  }catch(e){svg.innerHTML='<text x="24" y="42" fill="#b42318">온톨로지 로딩 오류: '+esc(e.message)+'</text>';}
 })();
+</script><script>
+(async function mainPersonaQuestionnaire(){
+ const box=document.getElementById("behaviorSurvey"),btn=document.getElementById("matchBehaviorJobs"),result=document.getElementById("behaviorMatchResult");
+ if(!box||!btn||!result)return;
+ const questions=[
+ ["T01","서로 다른 의견이 충돌하면 양쪽의 요구를 정리해 합의점을 찾는다."],
+ ["T02","예상하지 못한 문제가 생기면 핵심 원인을 파악하고 우선순위를 정해 대응한다."],
+ ["T03","결정을 내리기 전에 관련 데이터와 사실을 비교해 판단한다."],
+ ["T04","기존 방식이 비효율적이면 새로운 방법을 시도하고 결과를 확인한다."],
+ ["T05","작업을 마친 뒤 기준·수치·세부 조건을 다시 확인해 오류를 줄인다."],
+ ["T06","맡은 일에 문제가 생겨도 필요한 후속 조치를 찾아 끝까지 책임진다."],
+ ["T07","지시를 기다리기보다 필요한 일을 스스로 찾아 실행한다."],
+ ["T08","실패하거나 기대한 결과가 나오지 않으면 원인을 돌아보고 방법을 바꾼다."],
+ ["T09","내 업무뿐 아니라 고객·사용자·협력 부서에 미칠 영향도 고려한다."],
+ ["T10","내가 맡은 단계만이 아니라 앞뒤 공정과 전체 결과를 함께 살핀다."]
+ ];
+ const labels={T01:"조율·협업",T02:"상황판단·대응",T03:"분석·근거 기반",T04:"개선·창의",T05:"정확성·품질",T06:"책임·완결",T07:"자기주도",T08:"학습·회복",T09:"고객·이해관계자 관점",T10:"시스템·전체 최적"};
+ function parseCSV(t){const rows=[];let row=[],v="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(c==='"'&&q&&t[i+1]==='"'){v+='"';i++;}else if(c==='"')q=!q;else if(c===","&&!q){row.push(v);v="";}else if((c==="\n"||c==="\r")&&!q){if(c==="\r"&&t[i+1]==="\n")i++;row.push(v);if(row.some(x=>x.trim()))rows.push(row);row=[];v="";}else v+=c;}row.push(v);if(row.some(x=>x.trim()))rows.push(row);const heads=rows.shift()||[];return rows.map(r=>Object.fromEntries(heads.map((k,i)=>[k,(r[i]||"").trim()])));}
+ try{
+  const [traitText,weightText,evidenceText]=await Promise.all(["trait_ontology.csv","job_trait_weights.csv","interview_evidence.csv"].map(n=>fetch("data/"+n).then(r=>{if(!r.ok)throw Error(n+" HTTP "+r.status);return r.text();})));
+  const traits=parseCSV(traitText),weights=parseCSV(weightText),evidence=parseCSV(evidenceText);
+  box.innerHTML='<p class="hint">각 문항에 대해 평소 실제 행동과 가장 가까운 정도를 선택하세요. 1점(전혀 그렇지 않다)~5점(매우 그렇다). 응답은 이 브라우저에서만 계산되며 서버에 전송·저장되지 않습니다.</p><div class="formrow">'+questions.map(([id,q],i)=>'<div class="q"><label>'+String(i+1).padStart(2,"0")+'. '+q+'</label><select data-persona-trait="'+id+'"><option value="">선택하세요</option><option value="1">1 · 전혀 그렇지 않다</option><option value="2">2 · 그렇지 않다</option><option value="3">3 · 보통이다</option><option value="4">4 · 그렇다</option><option value="5">5 · 매우 그렇다</option></select><small class="muted">'+labels[id]+'</small></div>').join("")+'</div>';
+  btn.disabled=false;
+  btn.addEventListener("click",()=>{
+   const ans={};document.querySelectorAll("[data-persona-trait]").forEach(el=>{if(el.value)ans[el.dataset.personaTrait]=Number(el.value);});
+   if(Object.keys(ans).length<7){result.innerHTML='<div class="notice">최소 7개 문항에 응답해 주세요. 모든 문항에 답하면 비교 결과가 더 안정적입니다.</div>';return;}
+   const scored=weights.map(w=>({company:w.company,job:w.job,trait:w.trait_id,weight:Number(w.weight),basis:w.weight_basis,answer:ans[w.trait_id]})).filter(x=>x.answer!==undefined);
+   const grouped=new Map();scored.forEach(x=>{const k=x.company+"|"+x.job;if(!grouped.has(k))grouped.set(k,{company:x.company,job:x.job,sum:0,den:0,matched:[]});const g=grouped.get(k);g.sum+=x.answer*x.weight;g.den+=5*x.weight;g.matched.push(x);});
+   const ranked=[...grouped.values()].map(x=>({...x,score:x.den?x.sum/x.den*100:0})).sort((a,b)=>b.score-a.score).slice(0,6);
+   const top=Object.entries(ans).sort((a,b)=>b[1]-a[1]).slice(0,3);
+   const explain=top.map(([id,val])=>'<li><b>'+labels[id]+'</b> · 자기평가 '+val+'/5 — '+(traits.find(t=>t.trait_id===id)?.definition||"행동 성향")+'</li>').join("");
+   result.innerHTML='<div class="notice ok"><b>나의 행동 성향 프로파일</b><ul>'+explain+'</ul><small>직무 비교 점수는 자기평가(1~5)와 인터뷰 기반 초기 중요도(1~5)를 가중 결합한 탐색 지표입니다. 검증된 적성검사나 채용 적합도 점수가 아닙니다.</small></div><h3>행동 성향과 연결되는 직무 탐색</h3><div class="scroll"><table><thead><tr><th>기업</th><th>직무</th><th>탐색 점수</th><th>반영된 행동 차원</th></tr></thead><tbody>'+ranked.map(x=>'<tr><td>'+x.company+'</td><td><b>'+x.job+'</b></td><td>'+x.score.toFixed(1)+'/100</td><td>'+x.matched.map(m=>labels[m.trait]||m.trait).join(" · ")+'</td></tr>').join("")+'</tbody></table></div>';
+  });
+ }catch(e){box.innerHTML='<div class="notice">질문지 데이터 로딩 오류: '+e.message+'</div>';btn.disabled=true;}
+})();
 </script></body></html>
