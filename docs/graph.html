@@ -17,7 +17,7 @@ a.back{display:inline-block;margin-top:8px;color:#245e9c;text-decoration:none;fo
 <main>
 <section class="panel"><h2>관계 필터</h2><div class="controls"><label>페르소나 군집 <select id="cluster"><option value="ALL">전체 군집</option></select></label><label>기업 <select id="company"><option value="ALL">전체 기업</option></select></label><label>연결 유형 <select id="mode"><option value="all">전체 관계</option><option value="evidence">인터뷰 근거 관계만</option><option value="hypothesis">성향 해석 가설만</option></select></label></div>
 <div class="legend"><span><i class="dot" style="background:var(--blue)"></i>페르소나 군집</span><span><i class="dot" style="background:var(--amber)"></i>행동 성향</span><span><i class="dot" style="background:var(--teal)"></i>실제 Task 키워드</span><span><i class="dot" style="background:var(--purple)"></i>기업·직무</span><span>점선: 성향 해석 가설 · 실선: 인터뷰 기반 관계</span></div>
-<div id="status" class="hint">온톨로지 데이터를 불러오는 중입니다.</div><div class="graphwrap"><svg id="graph" viewBox="0 0 1600 1000" role="img" aria-label="페르소나와 직무 온톨로지 그래프"></svg></div></section>
+<div id="status" class="hint">온톨로지 데이터를 불러오는 중입니다.</div><div class="graphwrap"><svg id="graph" viewBox="0 0 1600 1000" role="img" aria-label="페르소나와 직무 온톨로지 그래프"></svg></div><p class="hint"><a href="company-paths.html">기업별 Persona → Trait → Task → 기업·직무 경로 분석 보기</a></p></section>
 <section class="panel"><h2>선택한 노드와 근거</h2><div id="detail" class="detail">그래프의 노드를 선택하면 연결 관계와 원문 근거가 표시됩니다.</div></section>
 <section class="panel"><h2>해석 원칙</h2><p class="hint">C→성향은 PDF의 대표 단서를 행동 차원에 의미상 연결한 탐색 가설입니다. 성향→Task→직무는 공개 인터뷰에 기록된 행동 키워드 및 출처를 연결합니다. 이는 채용 적합도 점수나 개인의 실제 역량 판정이 아닙니다. 원문 인터뷰에서 확인되지 않은 관계를 사실처럼 표시하지 않습니다.</p></section>
 </main>
