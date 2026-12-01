@@ -54,6 +54,7 @@ function parseCSV(s){
 }
 async function csv(path){const r=await fetch("data/"+path+"?v=20261201");if(!r.ok)throw Error(path+" 로딩 실패 ("+r.status+")");return parseCSV(await r.text());}
 function opt(id,values,first){const el=$(id),old=el.value;el.replaceChildren(new Option(first,""),...values.map(v=>new Option(v,v)));if(values.includes(old))el.value=old;}
+const clusterNames={"C1":"책임·전문성","C2":"현재만족·안정","C3":"실속·효율","C4":"창의·원칙고수","C5":"트렌드·분석","C6":"불안·완벽","C7":"취향·원칙고수","C8":"사교·유연","C9":"위기대처·유연","C10":"예민·완벽"};
 let allPaths=[],totals={},traitNames={};
 function draw(){
  const company=$("company").value,cluster=$("cluster").value,job=$("job").value,level=$("level").value;
@@ -83,7 +84,7 @@ async function init(){
    if(!/^https?:\/\//i.test(r.source_url||""))continue;
    for(const [tid,terms] of Object.entries(rules)){const hits=terms.filter(t=>(r.task_name||"").includes(t));if(!hits.length)continue;
     for(const [cl,trait,score,basis] of evaluation){if(trait!==tid)continue;
-     allPaths.push({cluster:cl,clusterName:cl,trait,traitName:traitNames[trait]||trait,score,basis,company:r.company,job:r.job,task:r.task_name,id:r.task_id,hits,quote:r.source_statement,source:r.source_title,url:r.source_url,level:r.evidence_level||"미분류"});
+     allPaths.push({cluster:cl,clusterName:clusterNames[cl]||cl,trait,traitName:traitNames[trait]||trait,score,basis,company:r.company,job:r.job,task:r.task_name,id:r.task_id,hits,quote:r.source_statement,source:r.source_title,url:r.source_url,level:r.evidence_level||"미분류"});
     }
    }
   }
