@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기업별 페르소나 경로 분석</title>
+<style>
+*{box-sizing:border-box}body{max-width:1120px;margin:0 auto;padding:24px;font:15px/1.6 system-ui,-apple-system,sans-serif;color:#20343b;background:#f7f9fa}
+a{color:#12666d}header,.panel{background:#fff;border:1px solid #dce5e7;border-radius:12px;padding:18px;margin:12px 0}
+h1{font-size:25px;margin:8px 0}h2{font-size:18px;margin:0 0 12px}.muted,.note{color:#53666d}.filters{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+label{display:grid;gap:5px;font-size:13px;color:#53666d}select{min-width:180px;padding:9px;border:1px solid #cbd7da;border-radius:8px;background:white;font:inherit}
+.stats{display:flex;flex-wrap:wrap;gap:8px}.stat{padding:9px 12px;background:#f0f5f6;border-radius:8px}.stat b{font-size:19px;display:block}
+details{border-top:1px solid #e2e9eb;padding:12px 4px}summary{cursor:pointer;font-weight:650;color:#174f58}
+.pill{display:inline-block;border-radius:20px;padding:2px 8px;background:#edf3f4;font-size:12px;margin:3px 4px 3px 0}
+.evidence{font-size:13px;padding:8px;background:#f7f9fa;border-left:3px solid #94aeb2;margin:8px 0}
+.warning{padding:11px;background:#fff8e8;border:1px solid #f0dfb8;border-radius:8px;color:#66522b}
+#status{padding:12px}.empty{padding:20px;text-align:center;color:#63757b}
+</style></head>
+<body>
+<a href="index.html">← 메인 대시보드</a>
+<header><h1>기업별 페르소나 경로 분석</h1>
+<p class="muted">등록된 기업별 Task를 바탕으로 Persona 군집 → Trait → Task → 기업·직무의 연결 후보를 탐색합니다.</p>
+<div class="warning"><b>해석 기준:</b> C→Trait는 평가표에서 ‘연결 후보’로 분류된 점수만 사용합니다. Trait→Task는 Task 명칭에 포함된 행동 표현 규칙으로 연결한 후보이며, Task→기업·직무는 공개 자료의 원문·출처를 표시합니다. 따라서 이 결과는 검증 대상 후보이지 채용 적합도나 개인 역량의 확정 판정이 아닙니다.</div>
+</header>
+<section class="panel"><h2>데이터 범위</h2><div class="stats" id="stats"><span class="muted">데이터 로딩 중…</span></div>
+<div class="filters">
+<label>기업<select id="company"><option value="">전체 기업</option></select></label>
+<label>Persona 군집<select id="cluster"><option value="">전체 군집</option></select></label>
+<label>직무<select id="job"><option value="">전체 직무</option></select></label>
+<label>원문 근거 수준<select id="level"><option value="">전체</option><option>직접 명시</option><option>해석·세분화</option></select></label>
+</div><div id="status" class="muted" aria-live="polite">Task 및 평가 데이터를 불러오는 중입니다.</div></section>
+<section class="panel"><h2>연결 경로</h2><div id="rows"><div class="empty">데이터 로딩 중…</div></div></section>
+<script>
+const evaluation = [["C1","T05",16,"방식·기준 고수와 완벽주의 단서. 실제 점검이나 오류 감소 여부는 별도 확인이 필요합니다."],["C1","T06",41,"책임 단서는 결과 책임 및 후속 조치와 대응합니다. 신뢰 표현만으로는 행동을 확인할 수 없습니다."],["C2","T06",18,"책임 단서는 결과 책임 및 후속 조치와 대응합니다. 신뢰 표현만으로는 행동을 확인할 수 없습니다."],["C3","T06",18,"책임 단서는 결과 책임 및 후속 조치와 대응합니다. 신뢰 표현만으로는 행동을 확인할 수 없습니다."],["C4","T04",50,"창의·감성 단서는 아이디어 발상의 전 단계로 대안 시도와 일부 연결됩니다. 실험·검증 여부는 확인이 필요합니다."],["C4","T05",11.5,"방식·기준 고수와 완벽주의 단서. 실제 점검이나 오류 감소 여부는 별도 확인이 필요합니다."],["C4","T06",12,"책임 단서는 결과 책임 및 후속 조치와 대응합니다. 신뢰 표현만으로는 행동을 확인할 수 없습니다."],["C5","T04",10,"창의·감성 단서는 아이디어 발상의 전 단계로 대안 시도와 일부 연결됩니다. 실험·검증 여부는 확인이 필요합니다."],["C5","T06",14,"책임 단서는 결과 책임 및 후속 조치와 대응합니다. 신뢰 표현만으로는 행동을 확인할 수 없습니다."],["C6","T05",24,"방식·기준 고수와 완벽주의 단서. 실제 점검이나 오류 감소 여부는 별도 확인이 필요합니다."],["C6","T06",11,"책임 단서는 결과 책임 및 후속 조치와 대응합니다. 신뢰 표현만으로는 행동을 확인할 수 없습니다."],["C6","T08",12,"완벽주의 단서는 과제 지속과 일부 겹치지만 실패 후 재시도와 회복 여부는 별도 근거가 필요합니다."],["C7","T05",14,"방식·기준 고수와 완벽주의 단서. 실제 점검이나 오류 감소 여부는 별도 확인이 필요합니다."],["C7","T06",13,"책임 단서는 결과 책임 및 후속 조치와 대응합니다. 신뢰 표현만으로는 행동을 확인할 수 없습니다."],["C8","T01",25,"교류·사교 단서는 협업의 접점이지만 의견 조정이나 합의 경험은 별도 확인이 필요합니다."],["C8","T02",17.5,"위기·돌발 대처와 일정 유연 단서가 긴급도 판단 및 대응과 일부 연결됩니다. 우선순위 판단과 결과는 확인이 필요합니다."],["C8","T06",13,"책임 단서는 결과 책임 및 후속 조치와 대응합니다. 신뢰 표현만으로는 행동을 확인할 수 없습니다."],["C9","T02",76,"위기·돌발 대처 단서는 긴급도 판단 및 대응과 직접 연결됩니다. 실제 대응 성과는 별도 확인이 필요합니다."],["C9","T06",18,"책임 단서는 결과 책임 및 후속 조치와 대응합니다. 신뢰 표현만으로는 행동을 확인할 수 없습니다."],["C10","T05",19.5,"방식·기준 고수와 완벽주의 단서. 실제 점검이나 오류 감소 여부는 별도 확인이 필요합니다."],["C10","T06",22,"책임 단서는 결과 책임 및 후속 조치와 대응합니다. 신뢰 표현만으로는 행동을 확인할 수 없습니다."]];
+const rules={
+T01:["의견 조율","부서 조율","협업","협의","협상","공동 목표"],
+T02:["돌발 이슈 대응","신속 파악","신속·정확 대응","리스크 발굴 및 대응","이상 트렌드 대응","생산 차질","현장 대응"],
+T04:["개선","신공법 개발","공법 혁신","대안 설계","고도화"],
+T05:["점검","검사","검수","검토","정합화","품질시험","품질 검증","설계 품질 관리","설계 완성도 관리","규제 부합"],
+T06:["책임 운영","후속 조치","성과 책임"],
+T08:["재시도","실패 후","재도전"]
+};
+const $=id=>document.getElementById(id);
+function parseCSV(s){
+ const out=[];let row=[],field="",q=false;
+ for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1];
+  if(q){if(c==='"'&&n==='"'){field+='"';i++;}else if(c==='"')q=false;else field+=c;}
+  else if(c==='"')q=true;else if(c===','){row.push(field);field="";}
+  else if(c==='\n'){row.push(field);out.push(row);row=[];field="";}
+  else if(c!=='\r')field+=c;
+ }
+ if(field.length||row.length){row.push(field);out.push(row);}
+ const headers=(out.shift()||[]).map(x=>x.replace(/^\uFEFF/,"").trim());
+ return out.filter(r=>r.some(x=>x!=="")).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])));
+}
+async function csv(path){const r=await fetch("data/"+path+"?v=20261201");if(!r.ok)throw Error(path+" 로딩 실패 ("+r.status+")");return parseCSV(await r.text());}
+function opt(id,values,first){const el=$(id),old=el.value;el.replaceChildren(new Option(first,""),...values.map(v=>new Option(v,v)));if(values.includes(old))el.value=old;}
+let allPaths=[],totals={},traitNames={};
+function draw(){
+ const company=$("company").value,cluster=$("cluster").value,job=$("job").value,level=$("level").value;
+ const companies=Object.keys(totals).sort((a,b)=>a.localeCompare(b,"ko"));
+ const candidate=allPaths.filter(p=>(!company||p.company===company)&&(!cluster||p.cluster===cluster)&&(!job||p.job===job)&&(!level||p.level===level));
+ const taskCount=new Set(candidate.map(p=>p.company+"|"+p.job+"|"+p.id)).size;
+ $("status").textContent="현재 조건: 연결 후보 "+candidate.length+"건 · 고유 Task "+taskCount+"개 · 등록 Task "+(company?totals[company]:Object.values(totals).reduce((a,b)=>a+b,0))+"개";
+ const box=$("rows");box.replaceChildren();
+ if(!candidate.length){box.innerHTML='<div class="empty">선택한 조건에서 연결 후보가 없습니다. 이는 해당 기업·직무에 Task가 없다는 뜻이 아니라, 현재 연결 규칙으로 완전 경로가 확인되지 않았다는 뜻입니다.</div>';return;}
+ for(const p of candidate){
+  const d=document.createElement("details"),s=document.createElement("summary");
+  s.textContent=p.cluster+" "+p.clusterName+" → "+p.traitName+" → "+p.task+" → "+p.company+" / "+p.job;d.append(s);
+  const meta=document.createElement("p");meta.innerHTML='<span class="pill">'+p.cluster+' → '+p.trait+' 점수 '+p.score+'</span><span class="pill">Task 근거: '+p.level+'</span>';d.append(meta);
+  const basis=document.createElement("p");basis.className="note";basis.textContent="Persona → Trait 근거: "+p.basis;d.append(basis);
+  const hit=document.createElement("p");hit.className="note";hit.textContent="Trait → Task 연결 단서: Task 명칭에서 "+p.hits.join(", ")+" 표현을 확인했습니다. 이 단계는 규칙 기반 행동지표 후보입니다.";d.append(hit);
+  const quote=document.createElement("blockquote");quote.className="evidence";quote.textContent="Task → 직무 원문: "+(p.quote||"원문 문장 미제공");d.append(quote);
+  const a=document.createElement("a");a.href=p.url;a.target="_blank";a.rel="noopener";a.textContent="출처 열기: "+(p.source||p.url);d.append(a);box.append(d);
+ }
+}
+async function init(){
+ try{
+  const [traits,a,b,c]=await Promise.all([csv("trait_ontology.csv"),csv("task_keywords.csv"),csv("youtube_task_keywords.csv"),csv("instagram_task_keywords.csv")]);
+  traitNames=Object.fromEntries(traits.map(t=>[t.trait_id,t.trait_name]));
+  const seen=new Set(),rows=[...a,...b,...c];
+  for(const r of rows){const key=[r.company,r.job,r.task_id].join("|");if(seen.has(key))continue;seen.add(key);totals[r.company]=(totals[r.company]||0)+1;
+   if(!/^https?:\/\//i.test(r.source_url||""))continue;
+   for(const [tid,terms] of Object.entries(rules)){const hits=terms.filter(t=>(r.task_name||"").includes(t));if(!hits.length)continue;
+    for(const [cl,trait,score,basis] of evaluation){if(trait!==tid)continue;
+     allPaths.push({cluster:cl,clusterName:cl,trait,traitName:traitNames[trait]||trait,score,basis,company:r.company,job:r.job,task:r.task_name,id:r.task_id,hits,quote:r.source_statement,source:r.source_title,url:r.source_url,level:r.evidence_level||"미분류"});
+    }
+   }
+  }
+  const companies=Object.keys(totals).sort((x,y)=>x.localeCompare(y,"ko"));
+  opt("company",companies,"전체 기업");opt("cluster",[...new Set(evaluation.map(x=>x[0]))].sort(),"전체 군집");
+  opt("job",[...new Set(allPaths.map(p=>p.job))].sort((x,y)=>x.localeCompare(y,"ko")),"전체 직무");
+  const direct=allPaths.filter(p=>p.level==="직접 명시").length,interpret=allPaths.filter(p=>p.level==="해석·세분화").length;
+  const uniqueTasks=new Set(allPaths.map(p=>p.company+"|"+p.job+"|"+p.id)).size;
+  $("stats").innerHTML='<span class="stat"><b>'+companies.length+'</b>기업·그룹</span><span class="stat"><b>'+Object.values(totals).reduce((x,y)=>x+y,0)+'</b>등록 Task</span><span class="stat"><b>'+allPaths.length+'</b>연결 후보 경로</span><span class="stat"><b>'+uniqueTasks+'</b>연결 후보 Task</span><span class="stat"><b>'+direct+'</b>직접 명시 경로</span><span class="stat"><b>'+interpret+'</b>해석·세분화 경로</span>';
+  draw();
+ }catch(e){$("status").textContent="데이터 로딩 오류: "+e.message;$("rows").innerHTML='<div class="empty">CSV 파일 경로와 배포 상태를 확인해 주세요.</div>';}
+}
+for(const id of ["company","cluster","job","level"])$(id).addEventListener("change",draw);
+init();
+</script></body></html>
