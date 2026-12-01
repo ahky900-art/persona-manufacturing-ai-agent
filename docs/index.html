@@ -218,7 +218,13 @@ renderSources();refresh();loadBehaviorData();
  const hypothesis=[];
  pd.clusters.forEach(c=>Object.entries(descriptorMap).forEach(([term,tid])=>{const ix=pd.heatmapColumns.indexOf(term);if(ix>=0&&Number(c.values[ix])>=10)hypothesis.push({source:c.id,target:tid,type:"hypothesis",weight:Number(c.values[ix]),label:term+" "+c.values[ix]+"%"});}));
  const taskTrait=[],taskJob=[];
- tasks.forEach(t=>{t.traits.forEach(tid=>taskTrait.push({source:tid,target:t.id,type:"evidence",task:t}));t.jobs.forEach(jid=>taskJob.push({source:t.id,target:jid,type:"evidence",task:t}));});
+ const inferredDimensionMap={"실행·결단":"T02","자기주도":"T07"};
+ tasks.forEach(t=>{
+   t.traits.forEach(tid=>taskTrait.push({source:tid,target:t.id,type:"evidence",task:t}));
+   const rawDims=[...new Set(t.evidence.flatMap(e=>String(e.trait_dimensions||"").split("|").map(s=>s.trim())))];
+   rawDims.filter(d=>inferredDimensionMap[d]).forEach(d=>{const tid=inferredDimensionMap[d];if(!t.traits.has(tid))taskTrait.push({source:tid,target:t.id,type:"inference",task:t,rawDimension:d});});
+   t.jobs.forEach(jid=>taskJob.push({source:t.id,target:jid,type:"evidence",task:t}));
+ });
  const allEdges=[...hypothesis,...taskTrait,...taskJob];
  const clusterFilter=document.getElementById("ontoClusterFilter"),edgeFilter=document.getElementById("ontoEdgeFilter"),detail=document.getElementById("ontoNodeDetail");
  clusterFilter.innerHTML='<option value="ALL">전체 군집</option>'+pd.clusters.map(c=>'<option value="'+c.id+'">'+esc(c.id+" "+c.name)+'</option>').join("");
