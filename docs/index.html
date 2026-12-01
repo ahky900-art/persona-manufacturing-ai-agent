@@ -295,11 +295,8 @@ renderSources();refresh();loadBehaviorData();
  const hypothesis=[];
  pd.clusters.forEach(c=>Object.entries(descriptorMap).forEach(([term,tid])=>{const ix=pd.heatmapColumns.indexOf(term);if(ix>=0&&Number(c.values[ix])>=10)hypothesis.push({source:c.id,target:tid,type:"hypothesis",weight:Number(c.values[ix]),label:term+" "+c.values[ix]+"%"});}));
  const taskTrait=[],taskJob=[];
- const inferredDimensionMap={"실행·결단":"T02","자기주도":"T07"};
  tasks.forEach(t=>{
    t.traits.forEach(tid=>taskTrait.push({source:tid,target:t.id,type:"evidence",task:t}));
-   const rawDims=[...new Set(t.evidence.flatMap(e=>String(e.trait_dimensions||"").split("|").map(s=>s.trim())))];
-   rawDims.filter(d=>inferredDimensionMap[d]).forEach(d=>{const tid=inferredDimensionMap[d];if(!t.traits.has(tid))taskTrait.push({source:tid,target:t.id,type:"inference",task:t,rawDimension:d});});
    t.jobs.forEach(jid=>taskJob.push({source:t.id,target:jid,type:"evidence",task:t}));
  });
  const allEdges=[...hypothesis,...taskTrait,...taskJob];
@@ -309,7 +306,7 @@ renderSources();refresh();loadBehaviorData();
  if(!document.getElementById("ontoCompanyFilter")){const l=document.createElement("label");l.textContent="기업 필터 ";const s=document.createElement("select");s.id="ontoCompanyFilter";s.innerHTML='<option value="ALL">전체 기업</option>'+[...new Set(jobs.map(j=>j.company))].map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");l.appendChild(s);controls.appendChild(l);}
  const companyFilter=document.getElementById("ontoCompanyFilter");
  const legend=document.getElementById("ontoLegend");
- legend.innerHTML='<span><i class="dot" style="background:#3569a8"></i>페르소나 군집</span><span><i class="dot" style="background:#b27a32"></i>행동 차원</span><span><i class="dot" style="background:#159c98"></i>실제 Task 키워드</span><span><i class="dot" style="background:#7055a5"></i>기업·직무</span><span>점선: PDF 단서 해석 가설 · 실선: 인터뷰에서 확인된 Task 관계</span>';
+ legend.innerHTML='<span><i class="dot" style="background:#3569a8"></i>페르소나 군집</span><span><i class="dot" style="background:#b27a32"></i>행동 차원</span><span><i class="dot" style="background:#159c98"></i>실제 Task 키워드</span><span><i class="dot" style="background:#7055a5"></i>기업·직무</span><span>점선: PDF 단서 해석 가설 · 실선: 인터뷰에서 직접 확인된 Task 관계</span>';
  svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.style.minWidth="1200px";svg.style.height="auto";
  function draw(){
   const csel=clusterFilter.value,co=companyFilter.value,mode=edgeFilter.value;
