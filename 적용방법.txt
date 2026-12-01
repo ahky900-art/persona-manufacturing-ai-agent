@@ -1,0 +1,1 @@
+압축을 저장소 루트에 풀고 python build_paths.py 를 실행하세요. 기존 docs/index.html과 docs/graph.html의 그래프 및 직무분석에 기업 경로 링크를 추가합니다. 이후 태스크 CSV 수정 시 같은 명령으로 다시 생성할 수 있습니다.

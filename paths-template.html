@@ -1,0 +1,27 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>기업별 페르소나 경로</title><style>*{box-sizing:border-box}body{max-width:1080px;margin:auto;padding:24px;font:16px/1.55 system-ui;color:#213d48}label{display:inline-grid;margin:6px;gap:4px}select,summary{font:inherit;padding:8px}details{border-bottom:1px solid #bdcecf;padding:8px}summary{cursor:pointer;color:#145660}small{color:#455b61}a{color:#14676c}</style><a href="index.html">대시보드</a><h1>기업별 페르소나 경로</h1><p>기업과 군집을 선택하면 근거가 있는 경로가 표시됩니다. 경로를 펼쳐 행동 단서와 직무 자료를 확인하세요.</p><label>기업<select id="company"></select></label><label>군집<select id="cluster"></select></label><label>직무<select id="job"></select></label><p id="count" aria-live="polite"></p><section id="rows"></section><script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+function options(id,items){const s=el(id),old=s.value;s.replaceChildren(...items.map(([v,n])=>new Option(n,v)));if(items.some(([v])=>v===old))s.value=old}
+options('company',Object.keys(data.total).sort((a,b)=>a.localeCompare(b,'ko')).map(v=>[v,v]));options('cluster',[['','전체 군집'],...Object.entries(data.clusters).map(([id,n])=>[id,id+' '+n])]);
+const query=new URLSearchParams(location.search);
+for(const id of ['company','cluster']){const value=query.get(id);if(value&&[...el(id).options].some(o=>o.value===value))el(id).value=value;}
+function draw(){
+ const company=el('company').value,cluster=el('cluster').value;
+ const candidates=data.paths.filter(p=>p.company===company&&(!cluster||p.cluster===cluster));
+ const jobs=[...new Set(candidates.map(p=>p.job))];options('job',[['','전체 직무'],...jobs.map(v=>[v,v])]);
+ const paths=candidates.filter(p=>!el('job').value||p.job===el('job').value);
+ el('count').textContent=company+'의 등록 태스크 '+data.total[company]+'개 중 현재 조건에서 '+new Set(paths.map(p=>p.id)).size+'개 태스크 연결 · '+paths.length+'개 경로';
+ const box=el('rows');box.replaceChildren();
+ if(!paths.length){box.textContent='현재 조건에서 네 단계가 이어지는 경로가 없습니다.';return;}
+ for(const p of paths){
+  const d=document.createElement('details');
+  function add(tag,text){const n=document.createElement(tag);n.textContent=text;d.append(n);return n;}
+  add('summary',p.cluster+' '+data.clusters[p.cluster]+' → '+p.traitName+' → '+p.task+' → '+p.company+' '+p.job);
+  add('p','군집 → 특성 · '+p.score+'점. '+p.basis);
+  add('p','특성 → 태스크 · 업무명에 “'+p.hits.join('”, “')+'” 표현이 있어 행동지표 후보로 연결했습니다.');
+  add('p','태스크 → 직무 · '+p.quote+' ('+p.level+')');
+  const a=add('a',p.source);a.href=p.url;a.target='_blank';a.rel='noopener';box.append(d);
+ }
+}
+for(const id of ['company','cluster','job'])el(id).onchange=draw;draw();
+</script></html>
