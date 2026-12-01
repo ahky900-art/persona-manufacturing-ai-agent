@@ -17,7 +17,7 @@
 <div class="metric"><small>UMAP 시각화</small><strong id="mPoints">미업로드</strong><small>최대 15,000 표본</small></div>
 </section>
 <nav class="tabs" aria-label="대시보드 메뉴">
-<button type="button" class="tab" data-tab="overview" aria-selected="true" style="pointer-events:auto;cursor:pointer" onclick="window.showPersonaTab('overview');return false;">분석 개요</button><button type="button" class="tab" data-tab="umap" aria-selected="false" style="pointer-events:auto;cursor:pointer" onclick="window.showPersonaTab('umap');return false;">UMAP 군집 지도</button><button type="button" class="tab" data-tab="clusters" aria-selected="false" style="pointer-events:auto;cursor:pointer" onclick="window.showPersonaTab('clusters');return false;">군집 프로파일</button><button type="button" class="tab" data-tab="diagnosis" aria-selected="false" style="pointer-events:auto;cursor:pointer" onclick="window.showPersonaTab('diagnosis');return false;">개인 페르소나 진단</button><button type="button" class="tab" data-tab="jobs" aria-selected="false" style="pointer-events:auto;cursor:pointer" onclick="window.showPersonaTab('jobs');return false;">대기업 직무 온톨로지</button><button type="button" class="tab" data-tab="sources" aria-selected="false" style="pointer-events:auto;cursor:pointer" onclick="window.showPersonaTab('sources');return false;">인터뷰·데이터 연결</button><button type="button" class="tab" data-tab="legal" aria-selected="false" style="pointer-events:auto;cursor:pointer" onclick="window.showPersonaTab('legal');return false;">법적·개인정보</button>
+<button type="button" class="tab" data-tab="overview" aria-selected="true" style="pointer-events:auto;cursor:pointer" onclick="window.showPersonaTab('overview');return false;">분석 개요</button><button type="button" class="tab" data-tab="personality" aria-selected="false">성격·행동 군집 분석</button><button type="button" class="tab" data-tab="umap" aria-selected="false" style="pointer-events:auto;cursor:pointer" onclick="window.showPersonaTab('umap');return false;">UMAP 군집 지도</button><button type="button" class="tab" data-tab="clusters" aria-selected="false" style="pointer-events:auto;cursor:pointer" onclick="window.showPersonaTab('clusters');return false;">군집 프로파일</button><button type="button" class="tab" data-tab="diagnosis" aria-selected="false" style="pointer-events:auto;cursor:pointer" onclick="window.showPersonaTab('diagnosis');return false;">개인 페르소나 진단</button><button type="button" class="tab" data-tab="jobs" aria-selected="false" style="pointer-events:auto;cursor:pointer" onclick="window.showPersonaTab('jobs');return false;">대기업 직무 온톨로지</button><button type="button" class="tab" data-tab="sources" aria-selected="false" style="pointer-events:auto;cursor:pointer" onclick="window.showPersonaTab('sources');return false;">인터뷰·데이터 연결</button><button type="button" class="tab" data-tab="legal" aria-selected="false" style="pointer-events:auto;cursor:pointer" onclick="window.showPersonaTab('legal');return false;">법적·개인정보</button>
 </nav>
 <section id="overview" class="view active">
 <div class="grid">
@@ -37,6 +37,15 @@
 <div class="upload"><label for="fMetrics">metrics.json</label><input id="fMetrics" type="file" accept=".json"></div>
 </div><p class="hint">각 파일은 ZIP을 풀고 개별로 선택하세요. 개인별 배정표(age_cohort_assignments.csv.gz)는 민감한 UUID가 포함될 수 있어 이 화면에서 필수로 수집하지 않습니다.</p></div>
 <div class="panel"><h2>연령별 표본 분포</h2><div id="ageChart" class="hint">age_counts.csv를 불러오면 실제 분포를 표시합니다.</div></div>
+</section>
+<section id="personality" class="view">
+<div class="panel"><h2>성격·행동 서술 기반 군집 분석</h2><p class="muted">업로드된 「성격·행동 서술 군집 페르소나」 보고서의 결과를 사용합니다. UMAP 임베딩을 새로 계산하지 않으며, PDF에 수록된 PCA·군집 통계·36개 단서 사전을 분리해 표시합니다.</p><div class="metrics" style="margin:14px 0"><div class="metric"><small>분석 원본</small><strong id="pcTotal">168,244</strong></div><div class="metric"><small>군집 배정</small><strong id="pcAssigned">165,456</strong></div><div class="metric"><small>배정률</small><strong id="pcRate">98.34%</strong></div><div class="metric"><small>단서 부족·보류</small><strong id="pcHeld">2,788</strong></div></div>
+<div class="notice">해석 주의: 이 군집은 professional_persona + persona 서술문에서 명시적 표현을 코딩한 탐색 결과입니다. Big Five·MBTI 검사나 임상적 성격 진단이 아닙니다.</div></div>
+<div class="grid"><div class="panel"><h2>군집별 인원 분포</h2><div id="pcBars"></div></div><div class="panel"><h2>PCA 투영 기준</h2><div style="display:flex;gap:12px;align-items:center;margin:12px 0"><div style="flex:1;background:#edf2f7;border-radius:8px;padding:12px"><small>PC1 설명분산</small><h2>5.7%</h2></div><div style="flex:1;background:#edf2f7;border-radius:8px;padding:12px"><small>PC2 설명분산</small><h2>5.1%</h2></div></div><p><b>합계 10.8%</b> · 군집 계산은 36개 특징 전체를 기준으로 수행했습니다.</p><p class="hint">보고서에는 무작위 50,000건의 PCA 산점도가 수록되어 있습니다. 좌표 원본 파일은 제공되지 않았으므로 점별 탐색은 임의로 재현하지 않습니다.</p></div></div>
+<div class="panel"><h2>10개 성격·행동 군집 프로파일</h2><div class="filters"><label>군집 선택 <select id="pcClusterSelect"></select></label></div><div id="pcProfile" style="margin-top:12px"></div></div>
+<div class="panel"><h2>군집별 대표 단서 출현율</h2><p class="hint">PDF 1페이지의 14개 대표 단서 출현 비율(%)을 그대로 표시합니다. 0%는 반대 성향이 아니라 해당 단서가 관측되지 않았다는 뜻입니다.</p><div class="scroll"><table id="pcHeatTable"></table></div></div>
+<div class="panel"><h2>36개 성격·행동 단서 사전</h2><p class="hint">PDF 2페이지의 부분 문자열 키워드 사전과 전체 출현 비율입니다.</p><input id="pcTermSearch" placeholder="단서 또는 키워드 검색" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin:8px 0"><div class="scroll"><table id="pcTermsTable"></table></div></div>
+<div class="panel"><h2>방법론 및 해석 한계</h2><ul><li>36개 명시적 성격·행동 단서를 부분 문자열 방식으로 0/1 코딩했습니다.</li><li>서로 다른 단서가 2개 미만이면 군집 배정을 보류했습니다.</li><li>IDF·L2 가중치와 MiniBatch K-means를 사용했으며 K=10은 분석에서 고정한 값입니다.</li><li>군집 이름은 대표 단서를 설명하기 위한 요약이며 자연적으로 존재하는 고정 성격 유형을 의미하지 않습니다.</li><li>성향 군집과 기업 직무 태스크의 연결은 별도 근거가 확보된 경우에만 가설로 제시해야 합니다. 직군이나 직무가 이 군집의 입력 변수는 아닙니다.</li></ul></div>
 </section>
 <section id="umap" class="view"><div class="panel"><h2>UMAP 2차원 군집 지도</h2><div class="filters"><label>군집 필터 <select id="clusterFilter"><option value="ALL">전체 군집</option><option>N1</option><option>N2</option><option>N3</option><option>N4</option><option>N5</option></select></label> <span class="hint" id="umapInfo">umap_points.csv 업로드 필요</span></div><div class="legend" id="umapLegend"></div><canvas id="umapCanvas" width="1100" height="560" aria-label="UMAP scatter plot"></canvas><p class="hint">점은 분석 스크립트가 추출한 UMAP 표본입니다. 점을 클릭하면 해당 표본의 군집·좌표를 확인할 수 있습니다.</p><div id="pointInfo" class="notice">선택된 점 없음</div></div></section>
 <section id="clusters" class="view"><div class="grid"><div class="panel"><h2>군집 규모 및 과대표현 단서</h2><div id="clusterSummary" class="hint">cluster_summary.csv 업로드 필요</div></div><div class="panel"><h2>군집 선택</h2><select id="clusterSelect"><option value="N1">N1</option><option value="N2">N2</option><option value="N3">N3</option><option value="N4">N4</option><option value="N5">N5</option></select><div id="clusterProfile" class="hint">cluster_term_rates.csv 업로드 필요</div></div></div><div class="panel"><h2>95개 성격 단서 출현율·Lift</h2><div class="scroll" id="termTable">cluster_term_rates.csv 업로드 필요</div></div></section>
@@ -140,4 +149,35 @@ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>wind
 $("matchBehaviorJobs").addEventListener("click",matchBehaviorToJobs);$("clusterFilter").addEventListener("change",renderUmap);$("clusterSelect").addEventListener("change",()=>{renderProfile();renderTerms();});$("companyFilter").addEventListener("change",renderJobs);$("jobSearch").addEventListener("input",renderJobs);$("youtubeSearch").addEventListener("click",()=>window.open("https://www.youtube.com/results?search_query="+encodeURIComponent($("videoQuery").value),"_blank","noopener"));
 [...new Set(jobs.map(x=>x[0]))].forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;$("companyFilter").appendChild(o);});
 renderSources();refresh();loadBehaviorData();
+</script><script>
+(async function(){
+ const root="data/personality_cluster_report.json";
+ const $p=id=>document.getElementById(id);
+ try{
+  const res=await fetch(root); if(!res.ok) throw new Error("보고서 데이터 로딩 실패 ("+res.status+")");
+  const d=await res.json();
+  $p("pcTotal").textContent=d.cohort.toLocaleString("ko-KR");
+  $p("pcAssigned").textContent=d.assigned.toLocaleString("ko-KR");
+  $p("pcRate").textContent=d.assignment_rate+"%";
+  $p("pcHeld").textContent=d.held.toLocaleString("ko-KR");
+  const palette=["#3569a8","#239b85","#d28c29","#9369bc","#c65b61","#4f83b6","#8b7bb8","#2696a5","#b77c45","#667b9b"];
+  const max=Math.max(...d.clusters.map(x=>x.count));
+  $p("pcBars").innerHTML=d.clusters.map((c,i)=>'<div style="margin:9px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+c.id+' · '+c.name+'</b><span>'+c.count.toLocaleString("ko-KR")+' · '+c.pct+'%</span></div><div style="height:10px;background:#edf1f6;border-radius:8px;margin-top:4px"><div style="height:10px;width:'+(c.count/max*100)+'%;background:'+palette[i]+';border-radius:8px"></div></div></div>').join("");
+  const sel=$p("pcClusterSelect");
+  sel.innerHTML=d.clusters.map(c=>'<option value="'+c.id+'">'+c.id+' · '+c.name+'</option>').join("");
+  function profile(){
+   const c=d.clusters.find(x=>x.id===sel.value), vals=c.values;
+   $p("pcProfile").innerHTML='<h3>'+c.id+' · '+c.name+'</h3><p><b>'+c.count.toLocaleString("ko-KR")+'건</b> · 전체 원본의 '+c.pct+'%</p>'+d.heatmapColumns.map((n,i)=>'<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>'+n+'</span><b>'+vals[i]+'%</b></div><div style="height:8px;background:#edf1f6;border-radius:8px"><div style="height:8px;width:'+vals[i]+'%;background:'+palette[d.clusters.indexOf(c)]+';border-radius:8px"></div></div></div>').join("");
+  }
+  sel.addEventListener("change",profile);profile();
+  $p("pcHeatTable").innerHTML='<thead><tr><th>군집</th>'+d.heatmapColumns.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+d.clusters.map((c,i)=>'<tr><th>'+c.id+' '+c.name+'</th>'+c.values.map(v=>'<td style="background:rgba(40,100,165,'+(v/120)+');text-align:center">'+v+'</td>').join("")+'</tr>').join("")+'</tbody>';
+  function terms(q=""){
+   const rows=d.features.filter(x=>(x.name+" "+x.keywords).toLowerCase().includes(q.toLowerCase()));
+   $p("pcTermsTable").innerHTML='<thead><tr><th>단서</th><th>키워드(부분 문자열)</th><th>전체 출현</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+x.name+'</b></td><td>'+x.keywords+'</td><td>'+x.prevalence.toFixed(1)+'%</td></tr>').join("")+'</tbody>';
+  }
+  $p("pcTermSearch").addEventListener("input",e=>terms(e.target.value));terms();
+ }catch(e){
+  const el=$p("pcBars"); if(el)el.innerHTML='<div class="notice">성격 군집 데이터 로딩 오류: '+e.message+' · 페이지를 새로고침해 주세요.</div>';
+ }
+})();
 </script></body></html>
