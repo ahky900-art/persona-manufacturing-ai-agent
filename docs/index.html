@@ -257,7 +257,7 @@ loadBehaviorData().catch(error=>{console.error("대시보드 초기 데이터 �
  if(!document.getElementById("ontoCompanyFilter")){const l=document.createElement("label");l.textContent="기업 필터 ";const s=document.createElement("select");s.id="ontoCompanyFilter";s.innerHTML='<option value="ALL">전체 기업</option>'+[...new Set(jobs.map(j=>j.company))].map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");l.appendChild(s);controls.appendChild(l);}
  const companyFilter=document.getElementById("ontoCompanyFilter");
  const legend=document.getElementById("ontoLegend");
- legend.innerHTML='<span><i class="dot" style="background:#3569a8"></i>페르소나 군집</span><span><i class="dot" style="background:#b27a32"></i>행동 차원</span><span><i class="dot" style="background:#159c98"></i>직무 Task</span><span><i class="dot" style="background:#7055a5"></i>기업·직무</span><span>점선: 평가표 기반 Persona→Trait 후보 및 규칙 기반 Trait→Task 후보</span>';
+ legend.innerHTML='<b>데이터 범위: '+new Set(jobs.map(j=>j.company)).size+'개 기업·그룹 · '+jobs.length+'개 직무 · '+tasks.length+'개 Task</b><br><span><i class="dot" style="background:#3569a8"></i>페르소나 군집</span><span><i class="dot" style="background:#b27a32"></i>행동 차원</span><span><i class="dot" style="background:#159c98"></i>직무 Task</span><span><i class="dot" style="background:#7055a5"></i>기업·직무</span><span>점선: 평가표 기반 Persona→Trait 후보 및 규칙 기반 Trait→Task 후보</span>';
  svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.style.minWidth="1200px";svg.style.height="auto";
  function draw(){
   const csel=clusterFilter.value,co=companyFilter.value,mode= edgeFilter.value;
