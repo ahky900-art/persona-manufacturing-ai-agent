@@ -178,20 +178,56 @@ loadBehaviorData().catch(error=>{console.error("대시보드 초기 데이터 �
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const parseCSV=t=>{const rows=[];let row=[],v="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(c==='"'&&q&&t[i+1]==='"'){v+='"';i++;}else if(c==='"')q=!q;else if(c===','&&!q){row.push(v);v="";}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&t[i+1]==='\n')i++;row.push(v);if(row.some(x=>x.trim()))rows.push(row);row=[];v="";}else v+=c;}row.push(v);if(row.some(x=>x.trim()))rows.push(row);const heads=rows.shift()||[];return rows.map(r=>Object.fromEntries(heads.map((k,i)=>[k,(r[i]||"").trim()])));};
  try{
- const [pd,traitText,weightText,evidenceText]=await Promise.all(["personality_cluster_report.json","trait_ontology.csv","job_trait_weights.csv","interview_evidence.csv"].map((n,i)=>fetch(new URL("./data/"+n,window.location.href),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error(n+" HTTP "+r.status);return i===0?r.json():r.text();})));
+ const [pd,traitText,weightText,evidenceText,taskText,youtubeText,instagramText,candidateText]=await Promise.all([
+  fetch(new URL("./data/personality_cluster_report.json",window.location.href),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("personality_cluster_report.json HTTP "+r.status);return r.json();}),
+  ...["trait_ontology.csv","job_trait_weights.csv","interview_evidence.csv","task_keywords.csv","youtube_task_keywords.csv","instagram_task_keywords.csv","persona-trait-link-candidates.csv"].map(n=>fetch(new URL("./data/"+n,window.location.href),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error(n+" HTTP "+r.status);return r.text();}))
+ ]);
  const traits=parseCSV(traitText),weights=parseCSV(weightText),evidence=parseCSV(evidenceText);
+ const taskRows=[...parseCSV(taskText),...parseCSV(youtubeText),...parseCSV(instagramText)];
+ const candidateRows=parseCSV(candidateText);
  const traitNameToId=Object.fromEntries(traits.map(t=>[t.trait_name,t.trait_id]));
- const jobMap=new Map();
- weights.forEach(w=>{const id=w.company+"|"+w.job;if(!jobMap.has(id))jobMap.set(id,{id,company:w.company,job:w.job});});
- const jobs=[...jobMap.values()];
- // Create one reusable Task node per distinct behavior keyword from interview evidence.
- const taskMap=new Map();
- evidence.forEach(e=>String(e.behavior_keywords||"").split("|").map(s=>s.trim()).filter(Boolean).forEach(k=>{
-   if(!taskMap.has(k))taskMap.set(k,{id:"TASK_"+taskMap.size,keyword:k,evidence:[],traits:new Set(),jobs:new Set()});
-   const t=taskMap.get(k);t.evidence.push(e);t.jobs.add(e.company+"|"+e.job);
-   String(e.trait_dimensions||"").split("|").map(s=>s.trim()).filter(Boolean).forEach(n=>{if(traitNameToId[n])t.traits.add(traitNameToId[n]);});
+ const jobMap=new Map(),taskMap=new Map();
+ taskRows.forEach(r=>{
+  const company=(r.company||"").trim(),job=(r.job||"").trim(),taskId=(r.task_id||"").trim();
+  if(!company||!job||!taskId)return;
+  const jid=company+"|"+job;
+  if(!jobMap.has(jid))jobMap.set(jid,{id:jid,company,job,sourceCount:0});
+  jobMap.get(jid).sourceCount++;
+  const id="TASK_"+taskId;
+  if(!taskMap.has(id))taskMap.set(id,{id,taskId,keyword:r.task_name||taskId,evidence:[],traits:new Set(),jobs:new Set(),sourceRows:[]});
+  const t=taskMap.get(id);
+  t.jobs.add(jid);
+  const src={company,job,evidence_summary:r.source_statement||r.task_description||"",behavior_keywords:r.keywords||"",trait_dimensions:"",confidence:r.evidence_level||"출처 기반 Task",source_url:r.source_url||"",source_title:r.source_title||"",task_group:r.task_group||"",evidence_level:r.evidence_level||"미분류"};
+  if(!t.sourceRows.some(x=>x.company===src.company&&x.job===src.job&&x.source_url===src.source_url))t.sourceRows.push(src);
+  t.evidence=t.sourceRows;
+ });
+ evidence.forEach(e=>String(e.behavior_keywords||"").split("|").map(x=>x.trim()).filter(Boolean).forEach(k=>{
+  const id="INTERVIEW_"+e.company+"_"+e.job+"_"+k;
+  if(!taskMap.has(id))taskMap.set(id,{id,taskId:id,keyword:k,evidence:[],traits:new Set(),jobs:new Set(),sourceRows:[]});
+  const t=taskMap.get(id);t.jobs.add(e.company+"|"+e.job);t.evidence.push(e);
+  String(e.trait_dimensions||"").split("|").map(x=>x.trim()).filter(Boolean).forEach(n=>{if(traitNameToId[n])t.traits.add(traitNameToId[n]);});
  }));
+ const jobs=[...jobMap.values()];
  const tasks=[...taskMap.values()];
+ const hypothesis=candidateRows.filter(r=>r.status==="연결 후보"&&Number(r.score)>0&&pd.clusters.some(c=>c.id===r.cluster)&&traits.some(t=>t.trait_id===r.trait_id)).map(r=>({source:r.cluster,target:r.trait_id,type:"hypothesis",weight:Number(r.score),label:"평가 후보 "+r.score+"점",basis:r.basis,status:r.status}));
+ const traitRules={
+  T01:["의견 조율","부서 조율","협업","협의","협상","공동 목표"],
+  T02:["돌발 이슈 대응","신속 파악","신속·정확 대응","리스크 발굴 및 대응","이상 트렌드 대응","생산 차질","현장 대응","변수 제거"],
+  T04:["개선","신공법 개발","공법 혁신","대안 설계","고도화"],
+  T05:["점검","검사","검수","검토","정합화","품질시험","품질 검증","설계 품질 관리","설계 완성도 관리","규제 부합"],
+  T06:["책임 운영","후속 조치","성과 책임"],
+  T08:["재시도","실패 후","재도전"]
+ };
+ tasks.forEach(t=>{
+  const textValue=[t.keyword,...t.evidence.map(e=>e.behavior_keywords||"")].join(" ");
+  Object.entries(traitRules).forEach(([tid,terms])=>{if(terms.some(term=>textValue.includes(term)))t.traits.add(tid);});
+ });
+ const taskTrait=[],taskJob=[];
+ tasks.forEach(t=>{
+  t.traits.forEach(tid=>taskTrait.push({source:tid,target:t.id,type:t.evidence.some(e=>e.trait_dimensions&&String(e.trait_dimensions).split("|").map(x=>x.trim()).some(n=>traitNameToId[n]===tid))?"direct":"rule_candidate",task:t}));
+  t.jobs.forEach(jid=>taskJob.push({source:t.id,target:jid,type:"evidence",task:t}));
+ });
+ const allEdges=[...hypothesis,...taskTrait,...taskJob];
  const colors=["#3569a8","#239b85","#d28c29","#9369bc","#c65b61","#4f83b6","#8b7bb8","#2696a5","#b77c45","#667b9b"];
  const W=1580,H=Math.max(980,80+tasks.length*35);
  const cols={cluster:125,trait:470,task:900,job:1390};
