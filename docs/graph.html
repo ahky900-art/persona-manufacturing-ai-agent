@@ -47,7 +47,7 @@ const id="YT_"+e.task_id;taskMap.set(id,{id,word:e.task_name,evidence:[item],tra
 });
 
 const sourceTasks=[...masterTasks.map(e=>({...e,_source:"공식 직무 DB",_prefix:"DB_"})),...youtubeTasks.map(e=>({...e,_source:"YouTube 직무 영상",_prefix:"YT_"})),...instagramTasks.map(e=>({...e,_source:"Instagram 직무 콘텐츠",_prefix:"IG_"}))];
-function norm(v){return String(v||"").toLowerCase().replace(/[\\s·,，、/()（）\\-_:]/g,"");}
+function norm(v){return String(v||"").toLowerCase().replace(/[\s·,，、/()（）\-_:]/g,"");}
 function scoreTaskTrait(task,trait){
  const blob=norm([task.task_name,task.task_description,task.keywords,task.source_statement,task.task_group].join(" "));
  const indicators=String(trait.behavioral_indicators||"").split("|").map(x=>x.trim()).filter(Boolean);
@@ -120,7 +120,7 @@ edges.forEach(e=>{const a=pos[e.a],b=pos[e.b];if(!a||!b)return;const hyp=e.type=
 nodes.forEach(n=>{let visible=true;if(n.type==="cluster"||n.type==="persona")visible=cluster==="ALL"||cluster===n.id;if(n.type==="job")visible=allowedJobs.has(n.id);if(n.type==="task")visible=company==="ALL"||[...n.data.jobs].some(j=>allowedJobs.has(j));if(n.type==="trait")visible=m==="hypothesis"?evHyp.some(e=>e.b===n.id):evTrait.some(e=>e.a===n.id)||evHyp.some(e=>e.b===n.id);const p=pos[n.id],w=n.type==="job"?205:n.type==="task"?180:n.type==="trait"?200:190,ht=n.type==="task"?24:38,fill=n.type==="cluster"?"#eaf1fb":n.type==="persona"?"#e3f4f1":n.type==="trait"?"#fff3df":n.type==="task"?"#e4f6f3":"#f0ebf8",stroke=n.type==="cluster"?"#3569a8":n.type==="persona"?"#0f766e":n.type==="trait"?"#b27a32":n.type==="task"?"#159c98":"#7055a5";out+='<g data-id="'+esc(n.id)+'" style="cursor:pointer" opacity="'+(visible?1:.12)+'"><rect x="'+(p.x-w/2)+'" y="'+(p.y-ht/2)+'" width="'+w+'" height="'+ht+'" rx="8" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.4"/><text x="'+p.x+'" y="'+(p.y+4)+'" text-anchor="middle" font-size="'+(n.type==="task"?10.5:11.5)+'" font-weight="650" fill="#243449">'+esc(n.label.length>27?n.label.slice(0,26)+"…":n.label)+'</text></g>';});
 svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.innerHTML=out;
 svg.querySelectorAll("[data-id]").forEach(g=>g.addEventListener("click",()=>show(g.getAttribute("data-id"))));
-status.textContent="데이터 로딩 완료 · P 페르소나 "+personas.length+"종 · PDF 군집 "+pd.clusters.length+"개 · Trait "+traits.length+"개 · Task "+tasks.length+"개(공식 DB "+masterTasks.length+" + YouTube "+youtubeTasks.length+" + Instagram "+instagramTasks.length+" + 인터뷰 키워드) · 직무 "+jobs.length+"개 · 인터뷰 "+evidence.length+"건 | 영상 Task는 원문 근거로 직무에 연결하고, 직접 근거 없는 Trait 연결은 만들지 않았습니다.";
+status.textContent="데이터 로딩 완료 · P 페르소나 "+personas.length+"종 · PDF 군집 "+pd.clusters.length+"개 · Trait "+traits.length+"개 · Task "+tasks.length+"개(공식 DB "+masterTasks.length+" + YouTube "+youtubeTasks.length+" + Instagram "+instagramTasks.length+" + 인터뷰 키워드) · 직무 "+jobs.length+"개 · 인터뷰 "+evidence.length+"건 | Task–Trait 엣지는 텍스트 일치 점수 10점 이상만 표시합니다. 점수와 매칭 용어는 노드 클릭 시 확인할 수 있습니다.";
 }
 function show(id){const n=byId[id];if(!n)return;let html="<b>"+esc(n.label)+"</b><p>"+esc(n.sub||"")+"</p>";
 if(n.type==="persona"){html+="<b>db.html의 페르소나 정의</b><p>"+esc(n.data.tasks)+"</p><b>연결된 Trait (해석 가설)</b><ul>"+hypothesis.filter(e=>e.a===id).map(e=>"<li>"+esc(traits.find(t=>t.trait_id===e.b)?.trait_name||e.b)+" — "+esc(e.label)+"</li>").join("")+"</ul><small>근거: db.html의 유튜브 7편 기반 페르소나·태스크 해석. 심리검사나 통계적 군집 소속을 의미하지 않습니다.</small>";}
