@@ -241,7 +241,6 @@ loadBehaviorData().catch(error=>{console.error("대시보드 초기 데이터 �
  tasks.forEach((t,i)=>nodes.push({id:t.id,type:"task",x:cols.task,y:taskY[i],label:t.keyword,sub:t.evidence.map(e=>e.company+" "+e.job).join(" / "),data:t}));
  jobs.forEach((j,i)=>nodes.push({id:j.id,type:"job",x:cols.job,y:jobY[i],label:j.company+" · "+j.job,sub:"직무 노드",data:j}));
  const byId=Object.fromEntries(nodes.map(n=>[n.id,n]));
- const allEdges=[...hypothesis,...taskTrait,...taskJob];
  const clusterFilter=document.getElementById("ontoClusterFilter"),edgeFilter=document.getElementById("ontoEdgeFilter"),detail=document.getElementById("ontoNodeDetail");
  clusterFilter.innerHTML='<option value="ALL">전체 군집</option>'+pd.clusters.map(c=>'<option value="'+c.id+'">'+esc(c.id+" "+c.name)+'</option>').join("");
  const controls=clusterFilter.parentElement.parentElement;
