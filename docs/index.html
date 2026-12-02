@@ -270,9 +270,9 @@ loadBehaviorData().catch(error=>{console.error("대시보드 초기 데이터 �
   const visibleIds=new Set(edges.flatMap(e=>[e.source,e.target]));
   const kept=nodes.filter(n=>visibleIds.has(n.id));
   const byType={cluster:kept.filter(n=>n.type==="cluster"),trait:kept.filter(n=>n.type==="trait"),task:kept.filter(n=>n.type==="task"),job:kept.filter(n=>n.type==="job")};
-  const rowGap=22,top=76;
+  const rowGap=14,top=58;
   const maxRows=Math.max(1,...Object.values(byType).map(a=>a.length));
-  const H=Math.max(620,top+maxRows*rowGap+65);
+  const H=Math.max(480,top+maxRows*rowGap+55);
   const W=1580;
   const cols={cluster:140,trait:485,task:900,job:1400};
   Object.entries(byType).forEach(([type,list])=>{
@@ -291,9 +291,9 @@ loadBehaviorData().catch(error=>{console.error("대시보드 초기 데이터 �
   kept.forEach(n=>{
    const fill=n.type==="cluster"?colors[pd.clusters.findIndex(c=>c.id===n.id)]:n.type==="trait"?"#fff2dc":n.type==="task"?"#e5f5f2":"#f0ebf8";
    const stroke=n.type==="cluster"?colors[pd.clusters.findIndex(c=>c.id===n.id)]:n.type==="trait"?"#b27a32":n.type==="task"?"#159c98":"#7055a5";
-   const width=n.type==="job"?190:n.type==="task"?175:n.type==="trait"?190:180,height=n.type==="task"?19:34;
+   const width=n.type==="job"?190:n.type==="task"?175:n.type==="trait"?190:180,height=n.type==="task"?13:30;
    const label=n.label.length>(n.type==="task"?23:26)?n.label.slice(0,n.type==="task"?22:25)+"…":n.label;
-   out+='<g data-node="'+esc(n.id)+'" style="cursor:pointer"><rect x="'+(n.x-width/2)+'" y="'+(n.y-height/2)+'" width="'+width+'" height="'+height+'" rx="7" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+(n.id===selectedNodeId?3:1.2)+'"/><text x="'+n.x+'" y="'+(n.y+4)+'" text-anchor="middle" font-size="'+(n.type==="task"?9.5:11)+'" font-weight="650" fill="#26384b">'+esc(label)+'</text></g>';
+   out+='<g data-node="'+esc(n.id)+'" style="cursor:pointer"><rect x="'+(n.x-width/2)+'" y="'+(n.y-height/2)+'" width="'+width+'" height="'+height+'" rx="7" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+(n.id===selectedNodeId?3:1.2)+'"/><text x="'+n.x+'" y="'+(n.y+4)+'" text-anchor="middle" font-size="'+(n.type==="task"?8.5:10.5)+'" font-weight="650" fill="#26384b">'+esc(label)+'</text></g>';
   });
   svg.innerHTML=out;
   svg.querySelectorAll("[data-node]").forEach(g=>g.addEventListener("click",()=>{
@@ -312,7 +312,9 @@ loadBehaviorData().catch(error=>{console.error("대시보드 초기 데이터 �
   if(n.type==="job"){const ws=weights.filter(w=>w.company+"|"+w.job===id);const evs=tasks.filter(t=>t.jobs.has(id));body+='<p>등록 Task 수: '+evs.length+'건</p><b>직무별 행동 차원 중요도(인터뷰 확보 범위)</b><ul>'+ws.map(w=>'<li>'+esc(traits.find(t=>t.trait_id===w.trait_id)?.trait_name||w.trait_id)+' '+esc(w.weight)+'/5 — '+esc(w.weight_basis)+'</li>').join("")+'</ul><b>연결된 Task 목록</b>'+evs.map(t=>'<p>'+esc(t.keyword)+'<br>'+esc(t.evidence.map(e=>e.evidence_summary||e.task_description||"").filter(Boolean).join(" / "))+'</p>').join("");}
   detail.innerHTML=body;
  }
- [clusterFilter,edgeFilter,companyFilter].forEach(el=>el.addEventListener("change",draw));draw();
+ [clusterFilter,edgeFilter,companyFilter].forEach(el=>el.addEventListener("change",()=>{selectedNodeId=null;draw();}));
+ const showAllButton=document.getElementById("ontoShowAll");if(showAllButton)showAllButton.addEventListener("click",()=>{selectedNodeId=null;detail.innerHTML="노드를 선택하면 연결된 성향·직무 및 근거를 확인할 수 있습니다.";draw();});
+ draw();
  }catch(e){svg.innerHTML='<text x="24" y="42" fill="#b42318">온톨로지 로딩 오류: '+esc(e.message)+'</text>';}
 })();
 </script><script>
