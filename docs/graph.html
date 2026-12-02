@@ -19,7 +19,7 @@ a.back{display:inline-block;margin-top:8px;color:#245e9c;text-decoration:none;fo
 <div class="legend"><span><i class="dot" style="background:var(--blue)"></i>페르소나 군집</span><span><i class="dot" style="background:var(--amber)"></i>행동 성향</span><span><i class="dot" style="background:var(--teal)"></i>실제 Task 키워드</span><span><i class="dot" style="background:var(--purple)"></i>기업·직무</span><span>점선: 성향 해석 가설 · 실선: 인터뷰 기반 관계</span></div>
 <div id="status" class="hint">온톨로지 데이터를 불러오는 중입니다.</div><div class="graphwrap"><svg id="graph" viewBox="0 0 1600 1000" role="img" aria-label="페르소나와 직무 온톨로지 그래프"></svg></div><p class="hint"><a href="company-paths.html">기업별 Persona → Trait → Task → 기업·직무 경로 분석 보기</a></p></section>
 <section class="panel"><h2>선택한 노드와 근거</h2><div id="detail" class="detail">그래프의 노드를 선택하면 연결 관계와 원문 근거가 표시됩니다.</div></section>
-<section class="panel"><h2>해석 원칙</h2><p class="hint">C→성향은 PDF의 대표 단서를 행동 차원에 의미상 연결한 탐색 가설입니다. 성향→Task→직무는 공개 인터뷰에 기록된 행동 키워드 및 출처를 연결합니다. 이는 채용 적합도 점수나 개인의 실제 역량 판정이 아닙니다. 원문 인터뷰에서 확인되지 않은 관계를 사실처럼 표시하지 않습니다.</p></section>
+<section class="panel"><h2>해석 원칙</h2><p class="hint">C→성향은 PDF의 대표 단서를 행동 차원에 의미상 연결한 탐색 가설입니다. 기존 인터뷰 Task는 인터뷰에 기록된 행동 키워드·Trait와 연결합니다. 복원한 YouTube 직무 Task는 원문에 명시된 Task→기업·직무까지만 연결했으며, 직접 근거가 없는 Trait 연결은 임의로 만들지 않았습니다. 이는 채용 적합도 점수나 개인의 실제 역량 판정이 아닙니다.</p></section>
 </main>
 <script>
 (async function(){
@@ -27,8 +27,8 @@ const $=id=>document.getElementById(id),svg=$("graph"),status=$("status"),detail
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function csv(text){const rows=[];let row=[],v="",q=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&q&&text[i+1]==='"'){v+='"';i++;}else if(c==='"')q=!q;else if(c===","&&!q){row.push(v);v="";}else if((c==="\n"||c==="\r")&&!q){if(c==="\r"&&text[i+1]==="\n")i++;row.push(v);if(row.some(x=>x.trim()))rows.push(row);row=[];v="";}else v+=c;}row.push(v);if(row.some(x=>x.trim()))rows.push(row);const heads=rows.shift()||[];return rows.map(r=>Object.fromEntries(heads.map((k,i)=>[k,(r[i]||"").trim()])));}
 try{
-const [pd,tt,ww,ee]=await Promise.all(["data/personality_cluster_report.json","data/trait_ontology.csv","data/job_trait_weights.csv","data/interview_evidence.csv"].map((p,i)=>fetch(p).then(r=>{if(!r.ok)throw Error(p+" ("+r.status+")");return i===0?r.json():r.text();})));
-const traits=csv(tt),weights=csv(ww),evidence=csv(ee);
+const [pd,tt,ww,ee,yt]=await Promise.all(["data/personality_cluster_report.json","data/trait_ontology.csv","data/job_trait_weights.csv","data/interview_evidence.csv","data/youtube_task_keywords.csv"].map((p,i)=>fetch(p).then(r=>{if(!r.ok)throw Error(p+" ("+r.status+")");return i===0?r.json():r.text();})));
+const traits=csv(tt),weights=csv(ww),evidence=csv(ee),youtubeTasks=csv(yt);
 const traitIds=Object.fromEntries(traits.map(t=>[t.trait_name,t.trait_id]));
 const taskMap=new Map(),jobMap=new Map();
 evidence.forEach(e=>{
@@ -38,6 +38,12 @@ if(!taskMap.has(word))taskMap.set(word,{id:"TASK_"+taskMap.size,word,evidence:[]
 const task=taskMap.get(word);task.evidence.push(e);task.jobs.add(jobId);
 String(e.trait_dimensions||"").split("|").map(x=>x.trim()).forEach(name=>{if(traitIds[name])task.traits.add(traitIds[name]);});
 });
+});
+youtubeTasks.forEach(e=>{
+const jobId=e.company+"|"+e.job;if(!jobMap.has(jobId))jobMap.set(jobId,{id:jobId,company:e.company,job:e.job,evidence:[]});
+const item={...e,behavior_keywords:e.keywords,evidence_summary:e.task_description,trait_dimensions:"",confidence:e.evidence_level,source_url:e.source_url};
+jobMap.get(jobId).evidence.push(item);
+const id="YT_"+e.task_id;taskMap.set(id,{id,word:e.task_name,evidence:[item],traits:new Set(),jobs:new Set([jobId]),sourceTask:true});
 });
 const tasks=[...taskMap.values()],jobs=[...jobMap.values()];
 const personas=[
@@ -92,7 +98,7 @@ edges.forEach(e=>{const a=pos[e.a],b=pos[e.b];if(!a||!b)return;const hyp=e.type=
 nodes.forEach(n=>{let visible=true;if(n.type==="cluster"||n.type==="persona")visible=cluster==="ALL"||cluster===n.id;if(n.type==="job")visible=allowedJobs.has(n.id);if(n.type==="task")visible=company==="ALL"||[...n.data.jobs].some(j=>allowedJobs.has(j));if(n.type==="trait")visible=m==="hypothesis"?evHyp.some(e=>e.b===n.id):evTrait.some(e=>e.a===n.id)||evHyp.some(e=>e.b===n.id);const p=pos[n.id],w=n.type==="job"?205:n.type==="task"?180:n.type==="trait"?200:190,ht=n.type==="task"?24:38,fill=n.type==="cluster"?"#eaf1fb":n.type==="persona"?"#e3f4f1":n.type==="trait"?"#fff3df":n.type==="task"?"#e4f6f3":"#f0ebf8",stroke=n.type==="cluster"?"#3569a8":n.type==="persona"?"#0f766e":n.type==="trait"?"#b27a32":n.type==="task"?"#159c98":"#7055a5";out+='<g data-id="'+esc(n.id)+'" style="cursor:pointer" opacity="'+(visible?1:.12)+'"><rect x="'+(p.x-w/2)+'" y="'+(p.y-ht/2)+'" width="'+w+'" height="'+ht+'" rx="8" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.4"/><text x="'+p.x+'" y="'+(p.y+4)+'" text-anchor="middle" font-size="'+(n.type==="task"?10.5:11.5)+'" font-weight="650" fill="#243449">'+esc(n.label.length>27?n.label.slice(0,26)+"…":n.label)+'</text></g>';});
 svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.innerHTML=out;
 svg.querySelectorAll("[data-id]").forEach(g=>g.addEventListener("click",()=>show(g.getAttribute("data-id"))));
-status.textContent="데이터 로딩 완료 · P 페르소나 "+personas.length+"종 · PDF 군집 "+pd.clusters.length+"개 · Trait "+traits.length+"개 · Task "+tasks.length+"개 · 직무 "+jobs.length+"개 · 인터뷰 "+evidence.length+"건 | P→Trait는 db.html 기반 해석 가설";
+status.textContent="데이터 로딩 완료 · P 페르소나 "+personas.length+"종 · PDF 군집 "+pd.clusters.length+"개 · Trait "+traits.length+"개 · Task "+tasks.length+"개(인터뷰 키워드 + YouTube 원본 Task "+youtubeTasks.length+"건) · 직무 "+jobs.length+"개 · 인터뷰 "+evidence.length+"건 | 영상 Task는 원문 근거로 직무에 연결하고, 직접 근거 없는 Trait 연결은 만들지 않았습니다.";
 }
 function show(id){const n=byId[id];if(!n)return;let html="<b>"+esc(n.label)+"</b><p>"+esc(n.sub||"")+"</p>";
 if(n.type==="persona"){html+="<b>db.html의 페르소나 정의</b><p>"+esc(n.data.tasks)+"</p><b>연결된 Trait (해석 가설)</b><ul>"+hypothesis.filter(e=>e.a===id).map(e=>"<li>"+esc(traits.find(t=>t.trait_id===e.b)?.trait_name||e.b)+" — "+esc(e.label)+"</li>").join("")+"</ul><small>근거: db.html의 유튜브 7편 기반 페르소나·태스크 해석. 심리검사나 통계적 군집 소속을 의미하지 않습니다.</small>";}
