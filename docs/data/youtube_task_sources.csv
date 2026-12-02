@@ -6,3 +6,7 @@ SRC-YT-04,대기업 본사(기업명 미기재),현직자 브이로그,월 530 �
 SRC-YT-05,화장품 제조사(기업명 미기재),현직자 브이로그,품질관리팀 | 출근에서 퇴근까지 | 화장품 회사 [직장인의 삶 ep.05],https://www.youtube.com/watch?v=5RYdxBAG5Zc,품질관리(QC),기업명이 특정되지 않은 브이로그. 타 산업의 QC 사례이므로 제조업 일반으로 확대 해석하지 않도록 주의.
 SRC-YT-06,대기업(기업명 미기재),현직자 직무분석 영상,(현직자) 해외영업 1편. 직무분석과 필수역량 가르쳐 드립니다,https://www.youtube.com/watch?v=gSIR6NMx2Pk,B2B 해외영업,기업명이 특정되지 않은 개인 채널 직무분석. 업무 비중 수치는 해당 영상의 발화 맥락에서만 해석.
 SRC-YT-07,현대모비스(영상 내 분석 대상),직무 전략분석 영상,현대모비스 합격 전략은 이 영상 하나로 끝냅니다,https://www.youtube.com/watch?v=7E2nFJj7cyc,공정·생산·품질,기업 공식 채널이 아닌 취업 전략 채널. 현대모비스 공식 직무 설명과 동일한 근거등급으로 취급하지 않음.
+SRC-VL-01,삼성전자,현직자 브이로그 (유튜브),삼성반도체에서 뭐하나? EP.13 패키지 공정개발 엔지니어편,https://www.youtube.com/watch?v=ymd74hK_Lf4,패키지 공정개발,원본 Markdown VL-01 기준. 삼성전자 반도체 뉴스룸의 공식 영상 소개 기사 및 일과 서술을 근거로 태스크 4건 구조화. 자막 전문 미확보.
+SRC-VL-02,LG디스플레이,현직자 브이로그 (유튜브),Deepple 공정/장비 직무군 브이로그 — 대형 TFT 공정기술 3팀,https://www.youtube.com/watch?v=CF5wlKMabdA,공정기술,원본 Markdown VL-02 기준. 영상 설명·챕터 타임라인 기반. 자막 전문 미확보.
+SRC-VL-03,현대자동차,공식 직무소개 (유튜브),"자동차의 한계를 검증하다, MSV내구시험 직무 | TEAM HMG",https://www.youtube.com/watch?v=7iRHXhOqqt4,내구시험(품질),원본 Markdown VL-03 기준. 영상 설명·챕터 타임라인 기반. 자막 전문 미확보.
+SRC-VL-04,현대자동차,공식 직무소개 (유튜브),현대자동차 수전해스택개발 직무 | TEAM HMG,https://www.youtube.com/watch?v=m6_NG6Ae9bc,연구개발(수소·수전해 스택),원본 Markdown VL-04 기준. 영상 설명·챕터 타임라인 기반. 자막 전문 미확보.
