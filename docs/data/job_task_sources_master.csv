@@ -1,11 +1,11 @@
 source_id,company,source_type,source_title,source_url,source_scope,collection_note
-SRC-MOBIS-01,현대모비스,공식 직무소개,현대모비스 JOBS 직무 소개,https://careers.mobis.com/jobs,"구매/구매개발·생산기술·생산관리·품질·SCM·영업관리·상품기획","공식 직무소개 본문에 공개된 업무를 태스크 단위로 분해"
-SRC-HYUNDAI-01,현대자동차,공식 직무 인터뷰,현대자동차 Team Hyundai 직무 인터뷰,https://talent.hyundai.com/team/list.hc,"구매·생산·품질·영업 등 직무 인터뷰","인터뷰별 원문 페이지 확인 후 업무 태스크로 구조화; 목록 페이지는 개별 인터뷰 탐색 출발점"
-SRC-POSCOFM-01,포스코퓨처엠,공식 직무소개 및 현직자 인터뷰,포스코퓨처엠 직무소개,https://www.poscofuturem.com/recruitment/recruitment.do,"구매·설비기술·설비투자·생산기술·생산관리·MES","직무 소개 문장과 현직자 인터뷰 문장을 태스크 단위로 분해"
-SRC-LGES-01,LG에너지솔루션,공식 직무소개,생산기술·품질 직무소개,https://www.lgensol.com/mobile/kr/career/job-guide-tab2,"생산운영·공정/요소기술·설비기술·품질전략·품질보증","직무 소개에서 확인한 수행 업무를 분리. 현장 행동은 인터뷰로 추가 검증 필요"
-SRC-SEA-01,삼성E&A,공식 직무소개,삼성E&A 직무소개 - 조달·사업관리·설계·시공·QHSE,https://sei.samsungena.com/kr/careers/talent-development,"조달·사업관리·설계·시공·QHSE","공식 직무소개에 명시된 역할 설명을 태스크 단위로 분해"
-SRC-POSCO-01,포스코,공식 채용 직무소개,2026 하반기 포스코그룹 채용 직무 수행업무,https://poscorecruit.com/,"생산기술·설비기술·공정기술","채용 직무별 수행업무를 기준으로 정리. 공고 시기별 직무명이 바뀔 수 있음"
-SRC-HHI-01,HD현대중공업,공식 직무소개,HD현대중공업 직무소개,https://ex-recruit.hd.com/RECRUIT_HHI/hr/rec/recruit/userhtml/controller/RecruitNowWebController/jobView.hr?company_id=100,"생산관리·설계","공식 직무 소개의 생산·설계 수행업무를 태스크 단위로 분리"
+SRC-MOBIS-01,현대모비스,공식 직무소개,현대모비스 JOBS 직무 소개,https://careers.mobis.com/jobs,구매/구매개발·생산기술·생산관리·품질·SCM·영업관리·상품기획,공식 직무소개 본문에 공개된 업무를 태스크 단위로 분해
+SRC-HYUNDAI-01,현대자동차,공식 직무 인터뷰,현대자동차 Team Hyundai 직무 인터뷰,https://talent.hyundai.com/team/list.hc,구매·생산·품질·영업 등 직무 인터뷰,인터뷰별 원문 페이지 확인 후 업무 태스크로 구조화; 목록 페이지는 개별 인터뷰 탐색 출발점
+SRC-POSCOFM-01,포스코퓨처엠,공식 직무소개 및 현직자 인터뷰,포스코퓨처엠 직무소개,https://www.poscofuturem.com/recruitment/recruitment.do,구매·설비기술·설비투자·생산기술·생산관리·MES,직무 소개 문장과 현직자 인터뷰 문장을 태스크 단위로 분해
+SRC-LGES-01,LG에너지솔루션,공식 직무소개,생산기술·품질 직무소개,https://www.lgensol.com/mobile/kr/career/job-guide-tab2,생산운영·공정/요소기술·설비기술·품질전략·품질보증,직무 소개에서 확인한 수행 업무를 분리. 현장 행동은 인터뷰로 추가 검증 필요
+SRC-SEA-01,삼성E&A,공식 직무소개,삼성E&A 직무소개 - 조달·사업관리·설계·시공·QHSE,https://sei.samsungena.com/kr/careers/talent-development,조달·사업관리·설계·시공·QHSE,공식 직무소개에 명시된 역할 설명을 태스크 단위로 분해
+SRC-POSCO-01,포스코,공식 채용 직무소개,2026 하반기 포스코그룹 채용 직무 수행업무,https://poscorecruit.com/,생산기술·설비기술·공정기술,채용 직무별 수행업무를 기준으로 정리. 공고 시기별 직무명이 바뀔 수 있음
+SRC-HHI-01,HD현대중공업,공식 직무소개,HD현대중공업 직무소개,https://ex-recruit.hd.com/RECRUIT_HHI/hr/rec/recruit/userhtml/controller/RecruitNowWebController/jobView.hr?company_id=100,생산관리·설계,공식 직무 소개의 생산·설계 수행업무를 태스크 단위로 분리
 SRC-YT-01,현대트랜시스,공식 직무소개 영상,현대트랜시스 MBTI 직무소개 talk - 생산기술 직무편,https://www.youtube.com/watch?v=xDzwfuf8qzc,생산기술·생산관리,첨부된 Gemini Work 분석 산출물 기반. 영상 타임스탬프와 자막 원문 인용은 첨부물에 없어 별도 검증 필요.
 SRC-YT-02,자동차 대기업(기업명 미기재),현직자 직무분석 영상,자동차 대기업 생산기술 직무 하는일 (.feat 생산관리와의 차이),https://www.youtube.com/watch?v=xX6gi4OAg3g,생산기술·공정기술·생산관리,기업명이 특정되지 않은 영상으로 기업 공식 직무자료와 구분. 첨부된 Gemini Work 분석 산출물 기반.
 SRC-YT-03,LG에너지솔루션,공식 직무소개 영상,[엔솔JOB담] LG에너지솔루션 공정기술 직무의 모든 것?!,https://www.youtube.com/watch?v=g0i0T3KWEvI,공정기술,첨부된 Gemini Work 분석 산출물 기반. 영상 타임스탬프와 자막 원문 인용은 첨부물에 없어 별도 검증 필요.
@@ -20,3 +20,7 @@ SRC-IG-04,SK하이닉스,공식 직무소개 (인스타 릴스),개발부터 고
 SRC-IG-05,SK하이닉스,공식 직무소개 (인스타 릴스),앰버서더 JOB로그 6편 — PE,https://www.instagram.com/reel/DPS1Eg3j5go/,PE(공정기술),"성능 검증·수율 최적화로 개발-양산 연결, 테스트 플로우 개발 | 첨부 분석자료 기반. 영상 자막 전문·타임스탬프 미확보 항목은 해석·세분화로 구분."
 SRC-IG-06,SK하이닉스,공식 직무소개 (인스타 릴스),N잡러2 EP.6 IT — 전사 혁신을 이끄는 디지털 브레인,https://www.instagram.com/reel/DfyjJP4hhuh/,IT,"인프라 구축, 제조 데이터 관리, 생성형 AI 도입·AX 추진 | 첨부 분석자료 기반. 영상 자막 전문·타임스탬프 미확보 항목은 해석·세분화로 구분."
 SRC-IG-07,현대모비스,공식 직무소개 (인스타 릴스),취뽀생 본인등판 — 구매지원실 구매전략팀,https://www.instagram.com/reel/DVNRaRUD3y_/,구매,구매전략 직무 존재와 면접관 참여 확인 수준 — 캡션이 유튜브 풀버전 티저라 태스크 근거 약함 | 첨부 분석자료 기반. 영상 자막 전문·타임스탬프 미확보 항목은 해석·세분화로 구분.
+SRC-VL-01,삼성전자,현직자 브이로그 (유튜브),삼성반도체에서 뭐하나? EP.13 패키지 공정개발 엔지니어편,https://www.youtube.com/watch?v=ymd74hK_Lf4,패키지 공정개발,원본 Markdown VL-01 기준. 삼성전자 반도체 뉴스룸의 공식 영상 소개 기사 및 일과 서술을 근거로 태스크 4건 구조화. 자막 전문 미확보.
+SRC-VL-02,LG디스플레이,현직자 브이로그 (유튜브),Deepple 공정/장비 직무군 브이로그 — 대형 TFT 공정기술 3팀,https://www.youtube.com/watch?v=CF5wlKMabdA,공정기술,원본 Markdown VL-02 기준. 영상 설명·챕터 타임라인 기반. 자막 전문 미확보.
+SRC-VL-03,현대자동차,공식 직무소개 (유튜브),"자동차의 한계를 검증하다, MSV내구시험 직무 | TEAM HMG",https://www.youtube.com/watch?v=7iRHXhOqqt4,내구시험(품질),원본 Markdown VL-03 기준. 영상 설명·챕터 타임라인 기반. 자막 전문 미확보.
+SRC-VL-04,현대자동차,공식 직무소개 (유튜브),현대자동차 수전해스택개발 직무 | TEAM HMG,https://www.youtube.com/watch?v=m6_NG6Ae9bc,연구개발(수소·수전해 스택),원본 Markdown VL-04 기준. 영상 설명·챕터 타임라인 기반. 자막 전문 미확보.
