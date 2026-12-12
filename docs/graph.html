@@ -9,7 +9,7 @@ main{max-width:1120px;padding:8px;margin:auto}header{padding:18px 22px}header p{
 <div id="quiz"></div><nav><button id="apply" class="live"></button></nav></section>
 <section id="result" hidden tabindex="-1"><div class="key" id="profile" aria-live="polite"></div><details><summary>10개 유형별 점수와 계산 방법</summary><div id="score"></div></details><nav><button id="continue" class="live">내 유형으로 업무 탐색하기 →</button><button id="revise">응답 수정</button></nav></section>
 <div id="next" hidden><section id="edit" tabindex="-1"><span class="step">02　업무 탐색</span><h2>어떤 업무를 연습할까요?</h2>
-<label>분야<label>분야<select id="industry"><option value="">전체 분야</option></select></label><label>업무 · 기업 / 직무<select id="task"></select></label><div id="legend"></div>
+<label>분야<select id="industry"><option value="">전체 분야</option></select></label><label>업무 · 기업 / 직무<select id="task"></select></label><div id="legend"></div>
 <nav><button id="toggle" aria-expanded="false" aria-controls="quick">수업·실습·프로젝트로 찾기</button><button id="clear">업무 초기화</button><span class="tags" id="n"></span></nav><div id="quick" hidden><b>아는 것과 해본 일을 각각 적어 보세요.</b><small>이름·연락처는 입력하지 마세요. 이 페이지에서만 처리하며 서버로 전송하지 않습니다.</small><div class="three"><label>전공·지식<input id="know" placeholder="고분자 재료, 원료 물성"></label><label>직접 한 작업<input id="skill" placeholder="배합비 설계 및 최적화"></label><label>수업·인턴·프로젝트 경험<input id="exp" placeholder="재료 배합 실험 프로젝트"></label></div><nav><button id="find">관련 업무 찾기</button><button id="sample">배합 실습 예시</button></nav><div id="matches" aria-live="polite"></div></div>
 </section>
 <section><span class="step">03　면접 연습 카드 · 경험 입력은 선택</span><h2>직접 해본 일을 더해 보세요</h2><small>비워 두면 상황 가정형 질문이 나옵니다. 개인정보는 적지 마세요. 입력은 이 브라우저에서만 처리합니다.</small>
@@ -124,7 +124,7 @@ progress();
 function make(){
 const t=which(),i=chosen(),act=$('action').value.trim(),res=$('proof').value.trim(),level=$('experience').selectedIndex?$('experience').value:'',past=!!(act||res||level),job=t.title;
 const frames=['품질 기준 → 확인 항목 → 누락 점검 → 검증','목표와 기준 → 자료 비교 → 판단 → 한계','목표 → 우선순위 → 실행 → 일정 점검','상대의 요구 → 설명 → 의견 조율 → 확인','대안 → 비교 기준 → 선택 이유 → 한계','상황 → 역할 → 행동 → 결과'];
-const prompts=['가장 먼저 검토할 오류는 무엇인가요?','무엇을 기준으로 결과를 판단하겠어요?','어떤 단계부터 진행하겠어요?','다른 부서에 어떻게 설명하겠어요?','어떤 대안을 비교하겠어요?','어떻게 시작하겠어요?'];
+const prompts=['가장 먼저 검토할 오류는 무엇인가요?','무엇을 기준으로 결과를 판단하겠어요?','어떤 단계부터 진행하겠어요?','어떤 기준으로 판단했는지 다른 부서에 어떻게 설명하겠어요?','어떤 대안을 비교하겠어요?','어떻게 시작하겠어요?'];
 const more=['결과가 예상과 달랐다면 무엇부터 다시 확인하겠어요?','시간을 절반만 쓸 수 있다면 무엇을 우선하겠어요?','다른 팀이 판단에 반대하면 어떤 근거를 제시하겠어요?'];
 const phase=round%4;
 const q=past&&!phase?questions[style]:prompts[style];
@@ -135,7 +135,7 @@ const cite=t.source_url&&/^https?:/.test(t.source_url);
 const evidence=cite?t.company+' · '+t.job+' / '+t.evidence_level+'\n자료에 기록된 업무 단서　'+t.source_statement+'\n'+t.source_title+' '+t.source_url:'연구 가설 · '+job+' 업무를 가정한 연습입니다. 확인된 기업 자료가 없습니다.';
 const logic=profile+' → '+styles[style]+'\n'+basis+'\n'+reason+'\n'+(phase?'선택한 업무에 상황을 추가해 대응 방식을 묻습니다.':past?'경험 유형, 행동 또는 결과를 입력해 실제 역할을 묻습니다.':'입력한 경험이 없어 업무를 처음 맡는 상황으로 구성했습니다.')+(phase?' 추가 상황은 연습용 설정입니다.':'')+(i!==style?' 직접 변경한 형식은 답변 순서에만 반영합니다.':'');
 $('cardTitle').textContent=job+' · '+(past&&!phase?'경험형':'상황 가정형');
-let rows=[['예상 질문',lead+scenario+q],['왜 이 질문이 나왔나요?',logic],['업무 근거 · '+t.id,evidence+'\n질문은 연습용 규칙으로 구성했습니다. 기업 기출 여부는 확인되지 않았습니다.'],['60초 답변 순서 · '+formats[i],frames[i]],['답변 연습 초안',past?[(level?'경험 유형　'+level+'\n':'')+'내가 직접 한 일　'+(act||'[직접 한 행동]'),res?'결과와 근거　'+res:'[확인 가능한 결과 또는 배운 점]을 설명하겠습니다.', '이 경험을 '+job+'에 적용한다면 [구체적인 적용 방법]을 먼저 시도하겠습니다.'].join('\n'):'이 업무를 직접 맡아 본 경험은 없지만, 먼저 [요구 조건]을 확인하겠습니다. 이어서 '+current.fn[1].split(' 과정을')[0]+' 작업을 진행하고 [판단 기준]으로 결과를 검토하겠습니다.'],['내 성향에 맞는 연습 팁',tips[style]],['꼬리 질문',follow],['꼬리 질문의 근거',res&&!phase?'직접 입력한 결과·근거에서 본인이 기여한 부분을 확인합니다.':'공통 연습 문항 중 '+['예상과 다른 결과에 대한 대응','시간 제약에 따른 우선순위','타 부서 설득'][phase%3]+'을 연습하는 질문입니다.']];
+let rows=[['예상 질문',lead+scenario+q],['왜 이 질문이 나왔나요?',logic],['업무 근거 · '+t.id,evidence+'\n질문은 연습용 규칙으로 구성했습니다. 기업 기출 여부는 확인되지 않았습니다.'],['60초 답변 순서 · '+formats[i],frames[i]],['답변 연습 초안',past?[(level?'경험 유형　'+level+'\n':'')+'내가 직접 한 일　'+(act||'[직접 한 행동]'),res?'결과와 근거　'+res:'[확인 가능한 결과 또는 배운 점]을 설명하겠습니다.', '이 경험을 '+job+'에 적용한다면 [구체적인 적용 방법]을 먼저 시도하겠습니다.'].join('\n'):'이 업무를 직접 맡아 본 경험은 없지만, 먼저 [요구 조건]을 확인하겠습니다. 이어서 다음 작업을 진행하겠습니다.\n· '+current.fn[1].split(' 과정을')[0]+'\n마지막으로 [판단 기준]으로 결과를 검토하겠습니다.'],['내 성향에 맞는 연습 팁',tips[style]],['꼬리 질문',follow],['꼬리 질문의 근거',res&&!phase?'직접 입력한 결과·근거에서 본인이 기여한 부분을 확인합니다.':'공통 연습 문항 중 '+['예상과 다른 결과에 대한 대응','시간 제약에 따른 우선순위','타 부서 설득'][phase%3]+'을 연습하는 질문입니다.']];
 $('card').innerHTML=rows.map(([k,v],j)=>'<h3>'+esc(k)+'</h3><p class="'+(!j?'lead':[1,2,7].includes(j)?'why':'')+'">'+(j===2&&cite?esc(v).replace(esc(t.source_url),'<a href="'+esc(t.source_url)+'" target="_blank" rel="noopener">'+esc(t.source_url)+'</a>'):esc(v))+'</p>').join('');
 $('done').textContent='면접 연습 카드  ·  '+String(++version).padStart(2,'0')+'  /  생성 완료';
 $('status').textContent='카드를 만들었습니다. 대괄호 부분은 본인 경험에 맞게 채워 보세요.';$('make').textContent='면접 연습 카드 다시 만들기 →';$('out').hidden=false;
